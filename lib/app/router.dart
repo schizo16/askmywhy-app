@@ -1,0 +1,150 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import '../core/storage/local_storage.dart';
+import '../core/theme/app_colors.dart';
+import '../features/onboarding/presentation/onboarding_screen.dart';
+import '../features/mood_checkin/presentation/mood_checkin_screen.dart';
+import '../features/tarot/presentation/daily_tarot_screen.dart';
+import '../features/calm/presentation/breathing_screen.dart';
+import '../features/calm/presentation/grounding_screen.dart';
+import '../features/calm/presentation/body_scan_screen.dart';
+import '../features/insight/presentation/mood_calendar_screen.dart';
+import '../features/insight/presentation/weekly_insight_screen.dart';
+import '../features/settings/presentation/sensory_settings_screen.dart';
+import '../features/settings/presentation/settings_screen.dart';
+import '../features/profile/presentation/profile_screen.dart';
+import 'today_screen.dart';
+
+/// Creates the app router with all routes.
+GoRouter createRouter(LocalStorage storage) {
+  // Verify onboarding data actually exists, not just the flag
+  final hasOnboardingData = storage.isOnboardingComplete && storage.getString('onboarding_state') != null;
+  return GoRouter(
+    initialLocation: hasOnboardingData ? '/home' : '/onboarding',
+    routes: [
+      GoRoute(
+        path: '/onboarding',
+        builder: (context, state) => OnboardingScreen(storage: storage),
+      ),
+      GoRoute(
+        path: '/home',
+        builder: (context, state) => const TodayScreen(),
+      ),
+      GoRoute(
+        path: '/mood-checkin',
+        builder: (context, state) => const MoodCheckinScreen(),
+      ),
+      GoRoute(
+        path: '/daily-reading',
+        builder: (context, state) => const DailyTarotScreen(),
+      ),
+      GoRoute(
+        path: '/calm',
+        builder: (context, state) => const _CalmHubScreen(),
+      ),
+      GoRoute(
+        path: '/calm/breathing',
+        builder: (context, state) => const BreathingScreen(),
+      ),
+      GoRoute(
+        path: '/calm/grounding',
+        builder: (context, state) => const GroundingScreen(),
+      ),
+      GoRoute(
+        path: '/calm/body-scan',
+        builder: (context, state) => const BodyScanScreen(),
+      ),
+      GoRoute(
+        path: '/calendar',
+        builder: (context, state) => const MoodCalendarScreen(),
+      ),
+      GoRoute(
+        path: '/insight',
+        builder: (context, state) => const WeeklyInsightScreen(),
+      ),
+      GoRoute(
+        path: '/profile',
+        builder: (context, state) => const ProfileScreen(),
+      ),
+      GoRoute(
+        path: '/settings',
+        builder: (context, state) => const SettingsScreen(),
+      ),
+      GoRoute(
+        path: '/settings/sensory',
+        builder: (context, state) => const SensorySettingsScreen(),
+      ),
+    ],
+  );
+}
+
+/// Simple calm hub screen to browse exercises.
+class _CalmHubScreen extends StatelessWidget {
+  const _CalmHubScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Thư giãn')),
+      body: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Chọn bài tập', style: Theme.of(context).textTheme.headlineSmall),
+            const SizedBox(height: 20),
+            _buildModuleCard(
+              context,
+              icon: Icons.air,
+              title: 'Thở chậm',
+              subtitle: '4s hít vào - 2s giữ - 6s thở ra',
+              color: AppColors.primary,
+              route: '/calm/breathing',
+            ),
+            const SizedBox(height: 12),
+            _buildModuleCard(
+              context,
+              icon: Icons.touch_app,
+              title: 'Grounding',
+              subtitle: 'Kỹ thuật 5-4-3-2-1 giác quan',
+              color: AppColors.gold,
+              route: '/calm/grounding',
+            ),
+            const SizedBox(height: 12),
+            _buildModuleCard(
+              context,
+              icon: Icons.self_improvement,
+              title: 'Body Scan',
+              subtitle: 'Thả lỏng từng phần cơ thể',
+              color: AppColors.auraTired,
+              route: '/calm/body-scan',
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildModuleCard(
+    BuildContext context, {
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required Color color,
+    required String route,
+  }) {
+    return Card(
+      child: ListTile(
+        contentPadding: const EdgeInsets.all(16),
+        leading: CircleAvatar(
+          backgroundColor: color.withValues(alpha: 0.15),
+          child: Icon(icon, color: color),
+        ),
+        title: Text(title, style: Theme.of(context).textTheme.titleMedium),
+        subtitle: Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => context.push(route),
+      ),
+    );
+  }
+}
