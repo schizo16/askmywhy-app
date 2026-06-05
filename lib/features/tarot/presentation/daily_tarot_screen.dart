@@ -56,22 +56,29 @@ class _TarotPool {
       'Chia sẻ niềm vui của bạn với một người bạn yêu quý.'),
   ];
 
-  static _CardData get random => _cards[Random().nextInt(_cards.length)];
+  static _CardData get random {
+    final card = _cards[Random().nextInt(_cards.length)];
+    final reversed = Random().nextInt(10) < 3;
+    return _CardData(card.name, card.number, card.meaning, card.message, card.keywords, card.question, card.action,
+      reversed ? 'reversed' : 'upright');
+  }
 
   /// Pick card based on latest mood context.
   static _CardData pickForMood(String mood) {
+    _CardData pick(List<_CardData> pool) {
+      final card = pool[Random().nextInt(pool.length)];
+      final reversed = Random().nextInt(10) < 3;
+      return _CardData(card.name, card.number, card.meaning, card.message, card.keywords, card.question, card.action,
+        reversed ? 'reversed' : 'upright');
+    }
     if (mood == 'stressed' || mood == 'angry') {
-      // Cards that acknowledge pressure gently
-      final pool = [_cards[0], _cards[3], _cards[4]]; // Moon, Empress, High Priestess
-      return pool[Random().nextInt(pool.length)];
+      return pick([_cards[0], _cards[3], _cards[4]]);
     }
     if (mood == 'anxious' || mood == 'unmotivated') {
-      final pool = [_cards[1], _cards[2], _cards[4]]; // Star, Hermit, High Priestess
-      return pool[Random().nextInt(pool.length)];
+      return pick([_cards[1], _cards[2], _cards[4]]);
     }
     if (mood == 'sad' || mood == 'empty') {
-      final pool = [_cards[1], _cards[3], _cards[5]]; // Star, Empress, Sun
-      return pool[Random().nextInt(pool.length)];
+      return pick([_cards[1], _cards[3], _cards[5]]);
     }
     return random;
   }
@@ -85,7 +92,9 @@ class _CardData {
   final List<String> keywords;
   final String question;
   final String action;
-  const _CardData(this.name, this.number, this.meaning, this.message, this.keywords, this.question, this.action);
+  final String orientation; // "upright" or "reversed"
+
+  const _CardData(this.name, this.number, this.meaning, this.message, this.keywords, this.question, this.action, [this.orientation = 'upright']);
 
   /// Create from real API DailyCardResult.
   factory _CardData.fromApi(DailyCardResult r) {
@@ -98,6 +107,7 @@ class _CardData {
       c.keywords,
       'Điều gì hôm nay khiến bạn suy nghĩ nhiều nhất?',
       'Dành một phút yên tĩnh để cảm nhận.',
+      r.isReversed ? 'reversed' : 'upright',
     );
   }
 
@@ -110,6 +120,7 @@ class _CardData {
     [if (r.reflectionQuestion != null) r.reflectionQuestion!],
     r.reflectionQuestion ?? 'Hãy dành một chút thời gian để lắng nghe.',
     r.suggestedAction ?? 'Dành một phút yên tĩnh để cảm nhận.',
+    r.tarotCard.orientation,
   );
 }
 
@@ -243,6 +254,7 @@ class _DailyTarotScreenState extends State<DailyTarotScreen>
       cardNumber: _cardData.number,
       meaning: _cardData.meaning,
       revealed: _revealed,
+      orientation: _cardData.orientation,
       onTap: () => setState(() => _revealed = true),
     );
   }

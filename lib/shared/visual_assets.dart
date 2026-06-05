@@ -205,6 +205,7 @@ class DailyReadingVisualCard extends StatelessWidget {
   final String meaning;
   final bool revealed;
   final VoidCallback onTap;
+  final String? orientation; // "upright" or "reversed"
 
   const DailyReadingVisualCard({
     super.key,
@@ -213,6 +214,7 @@ class DailyReadingVisualCard extends StatelessWidget {
     required this.meaning,
     required this.revealed,
     required this.onTap,
+    this.orientation,
   });
 
   @override
@@ -242,6 +244,20 @@ class DailyReadingVisualCard extends StatelessWidget {
             style: DesignTypography.hero.copyWith(fontSize: 22, color: DesignColors.warmIvory),
             textAlign: TextAlign.center),
           SizedBox(height: DesignSpacing.sm),
+          // Orientation badge
+          if (orientation != null)
+            Container(
+              padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              decoration: BoxDecoration(
+                color: DesignColors.pearlCTA.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: DesignColors.pearlCTA.withValues(alpha: 0.2)),
+              ),
+              child: Text(
+                orientation == 'reversed' ? 'Ngược' : 'Xuôi',
+                style: TextStyle(fontSize: 10, color: DesignColors.pearlCTA)),
+            ),
+          SizedBox(height: orientation != null ? DesignSpacing.lg : DesignSpacing.sm),
           // Divider
           Container(height: 1, color: DesignColors.softBorder),
           SizedBox(height: DesignSpacing.lg),
