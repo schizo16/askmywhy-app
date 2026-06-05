@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import '../../../core/design/design_colors.dart';
 import '../../../core/design/design_spacing.dart';
 import '../../../core/design/design_radius.dart';
@@ -9,8 +10,8 @@ import '../../../core/storage/local_storage.dart';
 import '../../../core/notifications/local_reminder_service.dart';
 import '../data/sleep_winddown_model.dart';
 import '../data/sleep_winddown_store.dart';
+import '../data/sleep_copy.dart';
 
-/// Sleep wind-down screen — 3-step bedtime ritual.
 class SleepWinddownScreen extends StatefulWidget {
   const SleepWinddownScreen({super.key});
 
@@ -24,18 +25,7 @@ class _SleepWinddownScreenState extends State<SleepWinddownScreen> {
   bool _loading = true;
   bool _complete = false;
 
-  static const _notePrompts = [
-    'Một điều hôm nay mình muốn đặt xuống là…',
-    'Một điều nhỏ mình biết ơn là…',
-    'Ngày mai, mình chỉ cần bắt đầu bằng…',
-  ];
-
-  static const _gentlePrompts = [
-    'Ngày mai sẽ nhẹ hơn.',
-    'Mình đã làm đủ rồi.',
-    'Cơ thể mình đang được nghỉ ngơi.',
-    'Những gì chưa xong, để ngày mai.',
-  ];
+  String get _todaySeed => DateFormat('yyyy-MM-dd').format(DateTime.now());
 
   final _selectedPrompt = ValueNotifier<String?>(null);
 
@@ -112,18 +102,19 @@ class _SleepWinddownScreenState extends State<SleepWinddownScreen> {
   }
 
   Widget _buildBody() {
+    final notePrompts = SleepCopy.notePrompts(seed: _todaySeed);
+    final gentlePrompts = SleepCopy.gentlePrompts(seed: _todaySeed);
+
     return SingleChildScrollView(
       padding: EdgeInsets.all(DesignSpacing.screen),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        // Intro
-        Text('Không cần khép lại mọi thứ hoàn hảo.',
+        Text(SleepCopy.introLine(seed: _todaySeed),
           style: TextStyle(fontSize: 17, fontWeight: FontWeight.w500, color: DesignColors.warmIvory)),
         SizedBox(height: DesignSpacing.sm),
-        Text('Chỉ cần để ngày hôm nay nhẹ hơn một chút.',
+        Text(SleepCopy.introSubtitle(seed: _todaySeed),
           style: TextStyle(fontSize: 14, color: DesignColors.softMuted, height: 1.5)),
         SizedBox(height: DesignSpacing.xxl),
 
-        // Step 1: Breathe
         _ritualCard(
           step: 1,
           title: 'Thở chậm 1 phút',
@@ -134,7 +125,6 @@ class _SleepWinddownScreenState extends State<SleepWinddownScreen> {
         ),
         SizedBox(height: DesignSpacing.md),
 
-        // Step 2: Write
         _ritualCard(
           step: 2,
           title: 'Viết một dòng',
@@ -142,9 +132,8 @@ class _SleepWinddownScreenState extends State<SleepWinddownScreen> {
           done: _log!.completedSteps.contains('write'),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             SizedBox(height: DesignSpacing.sm),
-            // Note prompts
             Wrap(spacing: 6, runSpacing: 6,
-              children: _notePrompts.map((p) => GestureDetector(
+              children: notePrompts.map((p) => GestureDetector(
                 onTap: () {
                   _noteCtrl.text = p;
                   _saveNote();
@@ -173,7 +162,7 @@ class _SleepWinddownScreenState extends State<SleepWinddownScreen> {
                 maxLines: 3,
                 onChanged: (_) => _saveNote(),
                 decoration: InputDecoration(
-                  hintText: 'Viết một dòng rồi đặt xuống…',
+                  hintText: SleepCopy.noteHint(seed: _todaySeed),
                   hintStyle: TextStyle(color: DesignColors.softMuted.withValues(alpha: 0.4), fontSize: 13),
                   border: InputBorder.none,
                   contentPadding: EdgeInsets.zero,
@@ -187,7 +176,6 @@ class _SleepWinddownScreenState extends State<SleepWinddownScreen> {
         ),
         SizedBox(height: DesignSpacing.md),
 
-        // Step 3: Choose gentle reminder
         _ritualCard(
           step: 3,
           title: 'Chọn lời nhắc nhẹ cho tối nay',
@@ -196,7 +184,7 @@ class _SleepWinddownScreenState extends State<SleepWinddownScreen> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             SizedBox(height: DesignSpacing.sm),
             Wrap(spacing: 6, runSpacing: 6,
-              children: _gentlePrompts.map((p) {
+              children: gentlePrompts.map((p) {
                 return GestureDetector(
                   onTap: () {
                     _selectedPrompt.value = p;
@@ -231,17 +219,14 @@ class _SleepWinddownScreenState extends State<SleepWinddownScreen> {
         ),
         SizedBox(height: DesignSpacing.xl),
 
-        // Reminder toggle
         _reminderToggle(),
         SizedBox(height: DesignSpacing.xl),
 
-        // Completion card
         if (_complete) ...[
           _completionCard(),
           SizedBox(height: DesignSpacing.xl),
         ],
 
-        // Safety
         Container(
           width: double.infinity,
           padding: EdgeInsets.all(DesignSpacing.md),
@@ -357,7 +342,7 @@ class _SleepWinddownScreenState extends State<SleepWinddownScreen> {
         SizedBox(width: DesignSpacing.md),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Bạn đã dành một chút dịu dàng cho mình rồi.',
+            Text(SleepCopy.completionMessage(seed: _todaySeed),
               style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: DesignColors.warmIvory)),
             if (_selectedPrompt.value != null) ...[
               SizedBox(height: DesignSpacing.sm),

@@ -71,23 +71,23 @@ class LocalInsightGenerator {
 
   String _generateCopy(int count, MoodType mood, List<ReasonTag> tags, String state) {
     if (count == 0) {
-      return 'Check-in thêm vài ngày nữa, mình sẽ bắt đầu nhận ra nhịp cảm xúc của bạn.';
+      return 'Check-in thêm vài ngày nữa để bắt đầu thấy nhịp cảm xúc của bạn.';
     }
     if (count == 1) {
-      return 'Hôm nay bạn đã lắng nghe mình. Một ngày là khởi đầu — hãy tiếp tục nhé.';
+      return 'Bạn đã check-in hôm nay. Một ngày là khởi đầu — hãy tiếp tục nhé.';
     }
 
     final moodLabel = mood.uiLabel.toLowerCase();
     final tagText = tags.isNotEmpty ? ', thường đi cùng ${tags.map((t) => t.uiLabel.toLowerCase()).join(" và ")}' : '';
 
     if (state == 'stress' || state == 'anxiety') {
-      return 'Tuần này bạn đã lắng nghe mình $count lần. Có vẻ bạn đang giữ hơi nhiều áp lực, đặc biệt là cảm xúc "$moodLabel"$tagText. Hãy dành thời gian cho những điều nhỏ nuôi dưỡng mình.';
+      return 'Tuần này bạn đã check-in $count lần. Có vẻ bạn đang giữ hơi nhiều áp lực, đặc biệt là cảm xúc "$moodLabel"$tagText. Hãy dành thời gian cho những điều nhỏ giúp bạn nhẹ hơn.';
     }
     if (state == 'low_mood') {
-      return 'Tuần này bạn đã lắng nghe mình $count lần. Cảm xúc "$moodLabel" xuất hiện nhiều$tagText. Không sao cả — những ngày nhẹ nhàng cũng là một phần của hành trình.';
+      return 'Tuần này bạn đã check-in $count lần. Cảm xúc "$moodLabel" xuất hiện nhiều$tagText. Không sao cả — những ngày nhẹ nhàng cũng là một phần của hành trình.';
     }
 
-    return 'Tuần này bạn đã lắng nghe mình $count lần. Cảm xúc xuất hiện nhiều nhất là "$moodLabel"$tagText.';
+      return 'Tuần này bạn đã check-in $count lần. Cảm xúc xuất hiện nhiều nhất là "$moodLabel"$tagText.';
   }
 }
 
@@ -114,5 +114,5 @@ class LocalInsight {
       topReasonTags = const [],
       dominantState = 'stable',
       avgStressLevel = 0,
-      summary = 'Check-in thêm vài ngày nữa, mình sẽ bắt đầu nhận ra nhịp cảm xúc của bạn.';
+      summary = 'Check-in thêm vài ngày nữa để bắt đầu thấy nhịp cảm xúc của bạn.';
 }

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import '../../../core/design/design_colors.dart';
 import '../../../core/design/design_spacing.dart';
 import '../../../core/design/design_radius.dart';
@@ -10,8 +11,8 @@ import '../../../core/storage/local_storage.dart';
 import '../../../core/notifications/local_reminder_service.dart';
 import '../data/daily_care_model.dart';
 import '../data/daily_care_store.dart';
+import '../data/daily_care_copy.dart';
 
-/// Daily care screen — water tracking + care checklist.
 class DailyCareScreen extends StatefulWidget {
   const DailyCareScreen({super.key});
 
@@ -23,6 +24,8 @@ class _DailyCareScreenState extends State<DailyCareScreen> {
   DailyCareLog? _log;
   bool _loading = true;
   bool _reminderEnabled = false;
+
+  String get _todaySeed => DateFormat('yyyy-MM-dd').format(DateTime.now());
 
   @override
   void didChangeDependencies() {
@@ -104,16 +107,13 @@ class _DailyCareScreenState extends State<DailyCareScreen> {
     return SingleChildScrollView(
       padding: EdgeInsets.all(DesignSpacing.screen),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        // Subtitle
-        Text('Một vài điều nhỏ để cơ thể và cảm xúc được nhẹ hơn.',
+        Text(DailyCareCopy.subtitle(seed: _todaySeed),
           style: TextStyle(fontSize: 14, color: DesignColors.softMuted, height: 1.5)),
         SizedBox(height: DesignSpacing.xxl),
 
-        // Water card
         _waterCard(log),
         SizedBox(height: DesignSpacing.lg),
 
-        // Checklist
         Text('Những điều nhỏ', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: DesignColors.lavenderMist, letterSpacing: 0.5)),
         SizedBox(height: DesignSpacing.md),
         ...CareAction.all.map((a) => Padding(
@@ -122,11 +122,9 @@ class _DailyCareScreenState extends State<DailyCareScreen> {
         )),
         SizedBox(height: DesignSpacing.xl),
 
-        // Reminder toggle
         _reminderToggle(),
         SizedBox(height: DesignSpacing.xl),
 
-        // Sleep wind-down entry
         GestureDetector(
           onTap: () => context.push('/sleep-winddown'),
           child: Container(
@@ -155,14 +153,12 @@ class _DailyCareScreenState extends State<DailyCareScreen> {
         ),
         SizedBox(height: DesignSpacing.xl),
 
-        // Gentle copy
         Center(
-          child: Text('Bạn đã chăm mình thêm một chút hôm nay.',
+          child: Text(DailyCareCopy.careEncouragement(seed: _todaySeed),
             style: TextStyle(fontSize: 13, color: DesignColors.softMuted, fontStyle: FontStyle.italic)),
         ),
         SizedBox(height: DesignSpacing.md),
 
-        // Safety
         Container(
           width: double.infinity,
           padding: EdgeInsets.all(DesignSpacing.md),
@@ -198,7 +194,6 @@ class _DailyCareScreenState extends State<DailyCareScreen> {
         border: Border.all(color: DesignColors.softBorder),
       ),
       child: Column(children: [
-        // Header
         Row(children: [
           Icon(Icons.water_drop_outlined, color: DesignColors.lavenderMist, size: 20),
           SizedBox(width: 8),
@@ -209,7 +204,6 @@ class _DailyCareScreenState extends State<DailyCareScreen> {
         ]),
         SizedBox(height: DesignSpacing.lg),
 
-        // Progress ring (simplified bar)
         ClipRRect(
           borderRadius: BorderRadius.circular(DesignRadius.pill),
           child: Container(
@@ -223,15 +217,13 @@ class _DailyCareScreenState extends State<DailyCareScreen> {
         ),
         SizedBox(height: DesignSpacing.sm),
 
-        // Remaining copy
         Text(
           remaining > 0
-              ? 'Còn $remaining ml nữa — một ngụm nhỏ cũng tính.'
-              : 'Đủ nước rồi! Tuyệt vời.',
+              ? DailyCareCopy.waterRemaining(remaining, seed: _todaySeed)
+              : DailyCareCopy.waterComplete(seed: _todaySeed),
           style: TextStyle(fontSize: 12, color: DesignColors.softMuted, fontStyle: FontStyle.italic)),
         SizedBox(height: DesignSpacing.lg),
 
-        // Quick add buttons
         Row(children: [
           Expanded(child: _waterBtn('+100', 100)),
           SizedBox(width: DesignSpacing.sm),

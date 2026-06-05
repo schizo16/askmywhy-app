@@ -108,7 +108,11 @@ class ApiClient {
   ) async {
     try {
       final response = await request();
-      final json = response.data as Map<String, dynamic>;
+      final data = response.data;
+      if (data is! Map<String, dynamic>) {
+        throw ApiException(response.statusCode ?? 500, 'Invalid API response format');
+      }
+      final json = data;
 
       if (json['success'] == true) {
         return ApiResponse(

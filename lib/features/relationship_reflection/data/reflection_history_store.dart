@@ -84,7 +84,7 @@ class HistoryEntry {
     reflectionQuestion: j['reflection_question'] ?? '',
     gentleAction: j['gentle_action'] ?? '',
     safetyNote: j['safety_note'] ?? '',
-    createdAt: DateTime.parse(j['created_at']),
+    createdAt: _parseDate(j['created_at']),
   );
 
   RefResult toResult() => RefResult(
@@ -96,4 +96,11 @@ class HistoryEntry {
     gentleAction: gentleAction,
     safetyNote: safetyNote.isNotEmpty ? safetyNote : 'Đây là gợi ý phản tư, không phải kết luận chắc chắn về bạn hay người khác.',
   );
+
+  static DateTime _parseDate(dynamic value) {
+    if (value is String) {
+      return DateTime.tryParse(value) ?? DateTime.now();
+    }
+    return DateTime.now();
+  }
 }

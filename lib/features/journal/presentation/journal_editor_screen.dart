@@ -8,12 +8,12 @@ import '../../../core/design/design_typography.dart';
 import '../../../core/storage/local_storage.dart';
 import '../../../core/utils/haptic_service.dart';
 import '../domain/journal_entry.dart';
-import '../domain/journal_prompt.dart';
+import '../data/journal_prompts.dart';
 import '../data/local_journal_store.dart';
 
-/// New journal entry screen.
 class JournalEditorScreen extends StatefulWidget {
-  const JournalEditorScreen({super.key});
+  final JournalSource? source;
+  const JournalEditorScreen({super.key, this.source});
 
   @override
   State<JournalEditorScreen> createState() => _JournalEditorScreenState();
@@ -55,6 +55,7 @@ class _JournalEditorScreenState extends State<JournalEditorScreen> {
     final entry = JournalEntry(
       id: now.millisecondsSinceEpoch.toString(),
       body: _bodyCtrl.text.trim(),
+      source: widget.source,
       prompt: _selectedPrompt,
       tags: List.from(_tags),
       createdAt: now,
@@ -70,6 +71,8 @@ class _JournalEditorScreenState extends State<JournalEditorScreen> {
   @override
   Widget build(BuildContext context) {
     final hasBody = _bodyCtrl.text.trim().isNotEmpty;
+    final sourceName = widget.source?.name ?? 'free_write';
+    final prompts = JournalPrompts.allFor(sourceName);
 
     return Container(
       color: DesignColors.deepAubergine,
@@ -104,14 +107,13 @@ class _JournalEditorScreenState extends State<JournalEditorScreen> {
         body: SingleChildScrollView(
           padding: EdgeInsets.all(DesignSpacing.screen),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            // Prompt chips
             Text('Gợi ý', style: TextStyle(fontSize: 12, color: DesignColors.softMuted)),
             SizedBox(height: DesignSpacing.sm),
             Wrap(spacing: 6, runSpacing: 6,
-              children: JournalPrompt.prompts.map((p) {
-                final sel = _selectedPrompt == p.text;
+              children: prompts.map((text) {
+                final sel = _selectedPrompt == text;
                 return GestureDetector(
-                  onTap: () => _selectPrompt(sel ? null : p.text),
+                  onTap: () => _selectPrompt(sel ? null : text),
                   child: Container(
                     padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     decoration: BoxDecoration(
@@ -121,7 +123,7 @@ class _JournalEditorScreenState extends State<JournalEditorScreen> {
                         color: sel ? DesignColors.lavenderMist.withValues(alpha: 0.4) : DesignColors.softBorder,
                       ),
                     ),
-                    child: Text(p.text,
+                    child: Text(text,
                       style: TextStyle(fontSize: 12, color: sel ? DesignColors.lavenderMist : DesignColors.mutedBeige)),
                   ),
                 );
@@ -129,7 +131,6 @@ class _JournalEditorScreenState extends State<JournalEditorScreen> {
             ),
             SizedBox(height: DesignSpacing.lg),
 
-            // Selected prompt banner
             if (_selectedPrompt != null) ...[
               Container(
                 width: double.infinity,
@@ -151,7 +152,6 @@ class _JournalEditorScreenState extends State<JournalEditorScreen> {
               SizedBox(height: DesignSpacing.md),
             ],
 
-            // Text area
             Container(
               width: double.infinity,
               padding: EdgeInsets.all(DesignSpacing.md),
@@ -179,7 +179,6 @@ class _JournalEditorScreenState extends State<JournalEditorScreen> {
 
             SizedBox(height: DesignSpacing.lg),
 
-            // Tags
             Text('Nhãn', style: TextStyle(fontSize: 12, color: DesignColors.softMuted)),
             SizedBox(height: DesignSpacing.sm),
             Row(children: [
@@ -236,7 +235,6 @@ class _JournalEditorScreenState extends State<JournalEditorScreen> {
             ],
             SizedBox(height: DesignSpacing.xl),
 
-            // Safety note
             Container(
               width: double.infinity,
               padding: EdgeInsets.all(DesignSpacing.md),

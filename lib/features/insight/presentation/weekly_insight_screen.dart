@@ -119,7 +119,7 @@ class _WeeklyInsightScreenState extends State<WeeklyInsightScreen> {
             Text('Chưa có dữ liệu tuần này',
               style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: DesignColors.warmIvory)),
             SizedBox(height: DesignSpacing.sm),
-            Text('Check-in thêm vài ngày, mình sẽ bắt đầu\nnhận ra nhịp cảm xúc của bạn.',
+            Text('Check-in thêm vài ngày nữa để\nbắt đầu thấy nhịp cảm xúc của bạn.',
               style: TextStyle(fontSize: 14, color: DesignColors.softMuted), textAlign: TextAlign.center),
             SizedBox(height: DesignSpacing.xxl),
             // Preview card
