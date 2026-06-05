@@ -10,6 +10,7 @@ import '../features/calm/presentation/grounding_screen.dart';
 import '../features/calm/presentation/body_scan_screen.dart';
 import '../features/insight/presentation/mood_calendar_screen.dart';
 import '../features/insight/presentation/weekly_insight_screen.dart';
+import '../features/relationship_reflection/presentation/reflection_screen.dart';
 import '../features/settings/presentation/sensory_settings_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
@@ -73,6 +74,10 @@ GoRouter createRouter(LocalStorage storage) {
       GoRoute(
         path: '/settings/sensory',
         builder: (context, state) => const SensorySettingsScreen(),
+      ),
+      GoRoute(
+        path: '/relationship-reflection',
+        builder: (context, state) => const RelationshipReflectionScreen(),
       ),
     ],
   );

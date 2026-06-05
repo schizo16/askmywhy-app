@@ -170,6 +170,28 @@ class _TodayScreenState extends State<TodayScreen>
           ]),
         ),
       ),
+      SizedBox(height: DesignSpacing.md),
+      // Relationship reflection entry
+      GestureDetector(
+        onTap: () => context.push('/relationship-reflection'),
+        child: Container(
+          padding: EdgeInsets.all(DesignSpacing.lg),
+          decoration: BoxDecoration(
+            color: DesignColors.plumTaupe,
+            borderRadius: BorderRadius.circular(DesignRadius.md),
+            border: Border.all(color: DesignColors.softBorder),
+          ),
+          child: Row(children: [
+            Icon(Icons.favorite_outline_rounded, color: DesignColors.lavenderMist.withValues(alpha: 0.5), size: 18),
+            SizedBox(width: DesignSpacing.sm),
+            Expanded(
+              child: Text('Thấu hiểu kết nối',
+                style: const TextStyle(fontSize: 13, color: DesignColors.mutedBeige)),
+            ),
+            Icon(Icons.chevron_right, color: DesignColors.softMuted, size: 16),
+          ]),
+        ),
+      ),
     ]);
   }
 
