@@ -23,22 +23,13 @@ flutter pub get
 
 # Run on connected device / emulator
 flutter run
-
-# Run với production API
-flutter run --dart-define=PRODUCTION=true
 ```
 
 ### Backend
 
-Backend production: https://api.askmewhy.com
+Backend production: https://askmywhy.com
 
 Backend repo: https://git.genoract.com/genoract/askmywhy.com-api
-
-Nếu chạy backend local:
-```bash
-# Backend chạy ở http://localhost:8080
-# App tự động dùng base URL này ở chế độ debug
-```
 
 ### Mock mode
 
