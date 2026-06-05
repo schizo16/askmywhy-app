@@ -64,6 +64,17 @@ class _MoodCheckinScreenState extends State<MoodCheckinScreen> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final extra = GoRouterState.of(context).extra;
+      if (extra is MoodType) {
+        setState(() => _selected = extra);
+      }
+    });
+  }
+
+  @override
   void dispose() {
     _noteCtrl.dispose();
     super.dispose();

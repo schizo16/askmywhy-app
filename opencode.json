@@ -1,18 +1,12 @@
 {
-  "model": "deepseek-v4-pro",
-  "subagents": {
-    "enabled": true,
-    "engineer": {
-      "model": "deepseek-v4-pro",
-      "description": "Code implementation, debugging, refactoring"
+  "$schema": "https://opencode.ai/config.json",
+  "model": "deepseek/deepseek-chat",
+  "agent": {
+    "build": {
+      "model": "deepseek/deepseek-chat"
     },
-    "explore": {
-      "model": "deepseek-v4-pro",
-      "description": "Codebase exploration and search"
-    },
-    "general": {
-      "model": "deepseek-v4-pro",
-      "description": "Multi-step research and execution"
+    "plan": {
+      "model": "deepseek/deepseek-chat"
     }
   }
 }

@@ -32,13 +32,13 @@ class LocalReminderService {
   static const int _sleepId = 200;
   static const int _waterIdBase = 100;
 
-  /// Gentler reminder copy — no guilt, no streak pressure.
+  /// Mood-first reminder copy — gentle, no guilt, no streak pressure.
   static const List<String> _gentleMessages = [
-    'Tối nay, bạn muốn dành 1 phút để lắng nghe mình không?',
-    'Một thông điệp nhỏ đang chờ bạn mở.',
-    'Hôm nay bạn đã đi qua những cảm xúc nào?',
+    'Hôm nay bạn đang thấy thế nào?',
+    'Mở Ask My Why để check-in một chút với mình.',
+    'Một phút để ghi nhận cảm xúc hôm nay.',
+    'Cảm xúc của bạn hôm nay là gì?',
     'Mình vẫn ở đây khi bạn muốn quay lại.',
-    'Chỉ một phút để nhìn lại ngày hôm nay thôi...',
   ];
 
   static const List<String> _waterMessages = [
@@ -125,7 +125,7 @@ class LocalReminderService {
 
       await _plugin.zonedSchedule(
         _ritualId,
-        'Ask My Why',
+        'Mở Ask My Why để check-in một chút với mình.',
         message,
         tz.TZDateTime.from(scheduled, tz.local),
         const NotificationDetails(
