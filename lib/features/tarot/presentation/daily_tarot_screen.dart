@@ -12,6 +12,7 @@ import '../../../core/design/design_gradients.dart';
 import '../../../core/storage/local_storage.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_fallback.dart';
+import '../../../core/utils/haptic_service.dart';
 import '../../../shared/components/mystic_components.dart';
 import '../../../shared/visual_assets.dart';
 import '../../mood_checkin/data/local_mood_checkin.dart';
@@ -246,7 +247,13 @@ class _DailyTarotScreenState extends State<DailyTarotScreen>
       meaning: _cardData.meaning,
       revealed: _revealed,
       orientation: _cardData.orientation,
-      onTap: () => setState(() => _revealed = true),
+      onTap: () {
+        if (!_revealed) {
+          final storage = context.read<LocalStorage>();
+          HapticService.medium(storage);
+        }
+        setState(() => _revealed = true);
+      },
     );
   }
 

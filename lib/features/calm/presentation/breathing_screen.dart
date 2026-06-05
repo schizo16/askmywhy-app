@@ -1,12 +1,15 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+import '../../../core/storage/local_storage.dart';
 import '../../../shared/components/mystic_components.dart';
 import '../../../core/design/design_colors.dart';
 import '../../../core/design/design_spacing.dart';
 import '../../../core/design/design_radius.dart';
 import '../../../core/design/design_typography.dart';
 import '../../../core/design/design_motion.dart';
+import '../../../core/utils/haptic_service.dart';
 
 /// Premium breathing exercise — sensory silence, one focus object.
 class BreathingScreen extends StatefulWidget {
@@ -53,6 +56,7 @@ class _BreathingScreenState extends State<BreathingScreen>
   void _nextCycle() {
     _cycleCount++;
     if (_cycleCount >= _totalCycles) {
+      HapticService.success(context.read<LocalStorage>());
       setState(() { _complete = true; _running = false; });
       _phaseTimer?.cancel();
       return;

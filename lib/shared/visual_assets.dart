@@ -3,6 +3,7 @@ import '../core/design/design_colors.dart';
 import '../core/design/design_radius.dart';
 import '../core/design/design_spacing.dart';
 import '../core/design/design_typography.dart';
+import '../core/design/design_motion.dart';
 
 // ═══════════════════════════════════════════════════════════
 // VISUAL ASSETS — Warm Lunar Editorial
@@ -199,7 +200,7 @@ class LineArtMoodMark extends StatelessWidget {
 }
 
 /// 5. Daily reading visual card — for tarot screen.
-class DailyReadingVisualCard extends StatelessWidget {
+class DailyReadingVisualCard extends StatefulWidget {
   final String cardName;
   final String cardNumber;
   final String meaning;
@@ -218,9 +219,30 @@ class DailyReadingVisualCard extends StatelessWidget {
   });
 
   @override
+  State<DailyReadingVisualCard> createState() => _DailyReadingVisualCardState();
+}
+
+class _DailyReadingVisualCardState extends State<DailyReadingVisualCard> {
+  late bool _prevRevealed;
+
+  @override
+  void initState() {
+    super.initState();
+    _prevRevealed = widget.revealed;
+  }
+
+  @override
+  void didUpdateWidget(DailyReadingVisualCard old) {
+    super.didUpdateWidget(old);
+    _prevRevealed = old.revealed;
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final justRevealed = widget.revealed && !_prevRevealed;
+
     return GestureDetector(
-      onTap: onTap,
+      onTap: widget.onTap,
       child: Container(
         width: double.infinity,
         padding: EdgeInsets.all(DesignSpacing.xxl),
@@ -233,19 +255,16 @@ class DailyReadingVisualCard extends StatelessWidget {
           border: Border.all(color: DesignColors.softBorder, width: 1),
         ),
         child: Column(children: [
-          // Card number
-          Text(cardNumber,
+          Text(widget.cardNumber,
             style: TextStyle(
               fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: 4,
               color: DesignColors.pearlCTA)),
           SizedBox(height: DesignSpacing.lg),
-          // Card name
-          Text(cardName,
+          Text(widget.cardName,
             style: DesignTypography.hero.copyWith(fontSize: 22, color: DesignColors.warmIvory),
             textAlign: TextAlign.center),
           SizedBox(height: DesignSpacing.sm),
-          // Orientation badge
-          if (orientation != null)
+          if (widget.orientation != null)
             Container(
               padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
               decoration: BoxDecoration(
@@ -254,21 +273,29 @@ class DailyReadingVisualCard extends StatelessWidget {
                 border: Border.all(color: DesignColors.pearlCTA.withValues(alpha: 0.2)),
               ),
               child: Text(
-                orientation == 'reversed' ? 'Ngược' : 'Xuôi',
+                widget.orientation == 'reversed' ? 'Ngược' : 'Xuôi',
                 style: TextStyle(fontSize: 10, color: DesignColors.pearlCTA)),
             ),
-          SizedBox(height: orientation != null ? DesignSpacing.lg : DesignSpacing.sm),
-          // Divider
+          SizedBox(height: widget.orientation != null ? DesignSpacing.lg : DesignSpacing.sm),
           Container(height: 1, color: DesignColors.softBorder),
           SizedBox(height: DesignSpacing.lg),
-          // Meaning
-          Text(
-            revealed ? meaning : 'Chạm để lật bài',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: revealed ? DesignColors.warmIvory : DesignColors.softMuted,
-              fontSize: 15, height: 1.6,
-              fontStyle: revealed ? FontStyle.normal : FontStyle.italic,
+          AnimatedOpacity(
+            opacity: widget.revealed ? 1.0 : 0.0,
+            duration: Duration(milliseconds: DesignMotion.ritual),
+            curve: Curves.easeOut,
+            child: AnimatedScale(
+              scale: widget.revealed ? 1.0 : 0.92,
+              duration: Duration(milliseconds: DesignMotion.ritual),
+              curve: Curves.easeOut,
+              child: Text(
+                widget.revealed ? widget.meaning : 'Chạm để lật bài',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: widget.revealed ? DesignColors.warmIvory : DesignColors.softMuted,
+                  fontSize: 15, height: 1.6,
+                  fontStyle: widget.revealed ? FontStyle.normal : FontStyle.italic,
+                ),
+              ),
             ),
           ),
         ]),

@@ -8,6 +8,7 @@ import '../../../core/storage/local_storage.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/auth/auth_state.dart';
 import '../../../core/network/api_fallback.dart';
+import '../../../core/utils/haptic_service.dart';
 import '../domain/mood.dart';
 import '../domain/reason_tag.dart';
 import '../domain/checkin_result.dart';
@@ -379,6 +380,7 @@ class _MoodCheckinScreenState extends State<MoodCheckinScreen> {
     }
 
     await Future.delayed(const Duration(milliseconds: 300));
+    await HapticService.success(storage);
     if (mounted) setState(() { _result = result; _submitting = false; });
   }
 

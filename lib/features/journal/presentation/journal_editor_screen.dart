@@ -6,6 +6,7 @@ import '../../../core/design/design_spacing.dart';
 import '../../../core/design/design_radius.dart';
 import '../../../core/design/design_typography.dart';
 import '../../../core/storage/local_storage.dart';
+import '../../../core/utils/haptic_service.dart';
 import '../domain/journal_entry.dart';
 import '../domain/journal_prompt.dart';
 import '../data/local_journal_store.dart';
@@ -62,6 +63,7 @@ class _JournalEditorScreenState extends State<JournalEditorScreen> {
 
     final storage = context.read<LocalStorage>();
     await LocalJournalStore.save(storage, entry);
+    await HapticService.medium(storage);
     if (mounted) context.pop(true);
   }
 
