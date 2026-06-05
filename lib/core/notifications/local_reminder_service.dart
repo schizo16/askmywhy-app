@@ -1,5 +1,9 @@
+import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:timezone/timezone.dart' as tz;
+import 'package:timezone/data/latest.dart' as tz_data;
 
 /// Gentle daily reminder notification service.
 /// Uses local notifications only — no backend, no push server.
@@ -15,6 +19,13 @@ class LocalReminderService {
   static const String _channelName = 'Nhắc nhở hàng ngày';
   static const String _channelDesc = 'Nhắc nhở nhẹ nhàng để check-in cảm xúc';
 
+  static const String _waterChannelId = 'daily_water';
+  static const String _waterChannelName = 'Nhắc uống nước';
+  static const String _waterChannelDesc = 'Nhắc nhẹ mỗi 2 giờ để uống nước';
+
+  // Water notification IDs start at 100
+  static const int _waterIdBase = 100;
+
   /// Gentler reminder copy — no guilt, no streak pressure.
   static const List<String> _gentleMessages = [
     'Tối nay, bạn muốn dành 1 phút để lắng nghe mình không?',
@@ -24,10 +35,20 @@ class LocalReminderService {
     'Chỉ một phút để nhìn lại ngày hôm nay thôi...',
   ];
 
+  static const List<String> _waterMessages = [
+    'Dừng lại một chút. Uống vài ngụm nước nhé.',
+    'Nhấp một ngụm nước — cơ thể bạn đang cần đó.',
+    'Một ngụm nước nhỏ cũng tính. Hãy uống nhé.',
+    'Cơ thể của bạn — hãy cho nó một chút nước.',
+  ];
+
   /// Initialize the notification plugin.
   /// Call once at app startup.
   Future<void> init() async {
     if (_initialized) return;
+
+    // Initialize timezone data (for zonedSchedule)
+    tz_data.initializeTimeZones();
 
     const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
     const iosSettings = DarwinInitializationSettings(
@@ -140,5 +161,79 @@ class LocalReminderService {
       return granted ?? false;
     }
     return true;
+  }
+
+  // ─── Water Reminders ──────────────────────────────────────
+
+  /// Schedule water reminders every 2 hours for the rest of the day.
+  /// Each gets a unique ID (_waterIdBase + hour) so they can be cancelled individually.
+  Future<void> scheduleWaterReminders() async {
+    if (kIsWeb) return; // Not supported on web
+    try {
+      await _ensureWaterChannel();
+
+      final now = DateTime.now();
+      final startHour = now.hour + 1;
+      final endHour = 22; // Stop at 10 PM
+
+      for (var hour = startHour; hour <= endHour; hour += 2) {
+        final id = _waterIdBase + hour;
+        final message = _waterMessages[hour % _waterMessages.length];
+
+        // Schedule at this hour today
+        final scheduledDate = DateTime(now.year, now.month, now.day, hour, 0);
+        if (scheduledDate.isBefore(now)) continue;
+
+        await _plugin.zonedSchedule(
+          id,
+          'Nhắc uống nước',
+          message,
+          tz.TZDateTime.from(scheduledDate, tz.local),
+          const NotificationDetails(
+            android: AndroidNotificationDetails(
+              _waterChannelId,
+              _waterChannelName,
+              channelDescription: _waterChannelDesc,
+              importance: Importance.low,
+              priority: Priority.low,
+              icon: '@mipmap/ic_launcher',
+            ),
+          ),
+          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
+          payload: 'water_$hour',
+          androidAllowWhileIdle: true,
+        );
+      }
+    } catch (e) {
+      debugPrint('[WaterReminder] Schedule error: $e');
+    }
+  }
+
+  /// Cancel all water reminders.
+  Future<void> cancelWaterReminders() async {
+    for (var hour = 6; hour <= 22; hour += 2) {
+      await _plugin.cancel(_waterIdBase + hour);
+    }
+  }
+
+  Future<void> _ensureWaterChannel() async {
+    const androidDetails = AndroidNotificationDetails(
+      _waterChannelId,
+      _waterChannelName,
+      channelDescription: _waterChannelDesc,
+      importance: Importance.low,
+      priority: Priority.low,
+      icon: '@mipmap/ic_launcher',
+    );
+    await _plugin.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>()?.createNotificationChannel(
+      const AndroidNotificationChannel(
+        _waterChannelId,
+        _waterChannelName,
+        description: _waterChannelDesc,
+        importance: Importance.low,
+      ),
+    );
   }
 }

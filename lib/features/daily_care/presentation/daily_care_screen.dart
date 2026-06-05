@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
@@ -6,6 +7,7 @@ import '../../../core/design/design_spacing.dart';
 import '../../../core/design/design_radius.dart';
 import '../../../core/design/design_typography.dart';
 import '../../../core/storage/local_storage.dart';
+import '../../../core/notifications/local_reminder_service.dart';
 import '../data/daily_care_model.dart';
 import '../data/daily_care_store.dart';
 
@@ -63,9 +65,16 @@ class _DailyCareScreenState extends State<DailyCareScreen> {
     setState(() => _reminderEnabled = v);
     final storage = context.read<LocalStorage>();
     await storage.setBool('daily_care_reminder', v);
-    // Notification scheduling: MVP saves preference only.
-    // Actual notification requires mobile platform (flutter_local_notifications).
-    // See: docs/android_release_smoke_test.md — known limitation on web.
+    if (v) {
+      if (!kIsWeb) {
+        await LocalReminderService().requestPermission();
+        await LocalReminderService().scheduleWaterReminders();
+      }
+    } else {
+      if (!kIsWeb) {
+        await LocalReminderService().cancelWaterReminders();
+      }
+    }
   }
 
   @override
