@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
-import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/navigation_utils.dart';
+import '../../../shared/components/mystic_components.dart';
+import '../../../core/design/design_colors.dart';
+import '../../../core/design/design_spacing.dart';
+import '../../../core/design/design_typography.dart';
 
-/// Grounding exercise using 5-4-3-2-1 senses technique.
 class GroundingScreen extends StatefulWidget {
   const GroundingScreen({super.key});
 
@@ -25,7 +27,7 @@ class _GroundingScreenState extends State<GroundingScreen> {
     if (_currentStep < _steps.length - 1) {
       setState(() => _currentStep++);
     } else {
-      context.pop();
+      context.safePop();
     }
   }
 
@@ -34,87 +36,76 @@ class _GroundingScreenState extends State<GroundingScreen> {
     final step = _steps[_currentStep];
     final isLast = _currentStep == _steps.length - 1;
 
-    return Scaffold(
-      backgroundColor: _softNightBg,
-      appBar: AppBar(
-        title: Text('Grounding'),
+    return MysticBackground(
+      child: Scaffold(
         backgroundColor: Colors.transparent,
-      ),
-      body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.all(24),
-          child: Column(
-            children: [
+        body: SafeArea(
+          child: Padding(
+            padding: EdgeInsets.all(DesignSpacing.screen),
+            child: Column(children: [
+              // Top bar
+              Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                GestureDetector(
+                  onTap: () => context.safePop(),
+                  child: Icon(Icons.close, color: DesignColors.softMuted, size: 22),
+                ),
+                Text('Grounding',
+                  style: DesignTypography.caption.copyWith(color: DesignColors.softMuted)),
+              ]),
+              SizedBox(height: DesignSpacing.lg),
+
               // Progress
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: List.generate(_steps.length, (i) {
-                  return Container(
+                  return AnimatedContainer(
+                    duration: const Duration(milliseconds: 300),
                     margin: EdgeInsets.symmetric(horizontal: 3),
                     width: i == _currentStep ? 24 : 8,
                     height: 8,
                     decoration: BoxDecoration(
                       color: i <= _currentStep
-                          ? AppColors.primaryLight
-                          : Colors.white24,
+                          ? DesignColors.lavenderMist
+                          : DesignColors.softBorder.withValues(alpha: 0.3),
                       borderRadius: BorderRadius.circular(4),
                     ),
                   );
                 }),
               ),
-              SizedBox(height: 48),
+              SizedBox(height: DesignSpacing.section),
 
               // Step content
               Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(step['icon'] as IconData,
-                        size: 64, color: AppColors.primaryLight),
-                    SizedBox(height: 24),
-                    Text(
-                      step['label'] as String,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 24,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    SizedBox(height: 16),
-                    Text(
-                      step['prompt'] as String,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.7),
-                        fontSize: 16,
-                        height: 1.5,
-                      ),
-                    ),
-                  ],
-                ),
+                child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  Icon(step['icon'] as IconData,
+                    size: 64, color: DesignColors.lavenderMist),
+                  SizedBox(height: DesignSpacing.xl),
+                  Text(
+                    step['label'] as String,
+                    style: DesignTypography.title,
+                  ),
+                  SizedBox(height: DesignSpacing.lg),
+                  Text(
+                    step['prompt'] as String,
+                    textAlign: TextAlign.center,
+                    style: DesignTypography.body.copyWith(height: 1.6),
+                  ),
+                ]),
               ),
 
               // Next button
               SizedBox(
                 width: double.infinity,
-                child: ElevatedButton(
+                child: MysticButton(
+                  label: isLast ? 'Hoàn thành' : 'Tiếp theo',
                   onPressed: _nextStep,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primaryLight,
-                    foregroundColor: AppColors.surface,
-                    padding: EdgeInsets.symmetric(vertical: 16),
-                  ),
-                  child: Text(isLast ? 'Hoàn thành' : 'Tiếp theo'),
                 ),
               ),
-              SizedBox(height: 16),
-            ],
+              SizedBox(height: DesignSpacing.lg),
+            ]),
           ),
         ),
       ),
     );
   }
 }
-
-/// Soft night background color for grounding screen.
-const Color _softNightBg = Color(0xFF1a1a2e);

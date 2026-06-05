@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/utils/navigation_utils.dart';
 import '../../../core/auth/auth_state.dart';
 import '../../../core/design/design_colors.dart';
 import '../../../core/design/design_spacing.dart';
@@ -24,7 +25,7 @@ class ProfileScreen extends StatelessWidget {
         appBar: AppBar(
           title: Text('Cá nhân', style: DesignTypography.title),
           leading: GestureDetector(
-            onTap: () => context.pop(),
+            onTap: () => context.safePop(),
             child: Icon(Icons.close, color: DesignColors.mutedBeige, size: 22),
           ),
         ),
@@ -60,27 +61,18 @@ class ProfileScreen extends StatelessWidget {
                     Text('Đăng nhập để đồng bộ hồ sơ và lưu dữ liệu lên đám mây.',
                       style: DesignTypography.bodySmall),
                     SizedBox(height: DesignSpacing.md),
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton.icon(
-                        onPressed: () async {
-                          final ok = await auth.login();
-                          if (context.mounted && !ok) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Không thể đăng nhập. Vui lòng thử lại sau.'),
-                                backgroundColor: DesignColors.error),
-                            );
-                          }
-                        },
-                        icon: Icon(Icons.login, size: 18),
-                        label: Text('Đăng nhập'),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: DesignColors.lavenderMist,
-                          foregroundColor: DesignColors.ctaText,
-                          padding: EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DesignRadius.lg)),
-                        ),
-                      ),
+                    MysticButton(
+                      label: 'Đăng nhập',
+                      icon: Icons.login,
+                      onPressed: () async {
+                        final ok = await auth.login();
+                        if (context.mounted && !ok) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Không thể đăng nhập. Vui lòng thử lại sau.'),
+                              backgroundColor: DesignColors.error),
+                          );
+                        }
+                      },
                     ),
                   ])
                 else
@@ -93,19 +85,10 @@ class ProfileScreen extends StatelessWidget {
                       ],
                     ),
                     SizedBox(height: DesignSpacing.md),
-                    SizedBox(
-                      width: double.infinity,
-                      child: OutlinedButton.icon(
-                        onPressed: () => auth.logout(),
-                        icon: Icon(Icons.logout, size: 16),
-                        label: Text('Đăng xuất'),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: DesignColors.moodStressed,
-                          side: BorderSide(color: DesignColors.moodStressed),
-                          padding: EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DesignRadius.lg)),
-                        ),
-                      ),
+                    GhostButton(
+                      label: 'Đăng xuất',
+                      icon: Icons.logout,
+                      onPressed: () => auth.logout(),
                     ),
                   ]),
               ]),
@@ -121,7 +104,7 @@ class ProfileScreen extends StatelessWidget {
             Container(
               padding: EdgeInsets.all(DesignSpacing.lg),
               decoration: BoxDecoration(
-                color: DesignColors.ctaText.withValues(alpha: 0.5),
+                color: DesignColors.plumTaupe.withValues(alpha: 0.5),
                 borderRadius: BorderRadius.circular(DesignRadius.md),
               ),
               child: Text(

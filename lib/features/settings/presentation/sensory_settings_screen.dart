@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:go_router/go_router.dart';
+import '../../../core/utils/navigation_utils.dart';
 import '../../../core/storage/local_storage.dart';
 import '../../../core/design/design_colors.dart';
 import '../../../core/design/design_spacing.dart';
@@ -8,6 +8,7 @@ import '../../../core/design/design_radius.dart';
 import '../../../core/design/design_typography.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/notifications/local_reminder_service.dart';
+import '../../../shared/components/mystic_components.dart';
 
 /// Settings with local persistence — sound, haptic, theme, notifications.
 class SensorySettingsScreen extends StatefulWidget {
@@ -68,7 +69,7 @@ class _SensorySettingsScreenState extends State<SensorySettingsScreen> {
       await LocalReminderService().requestPermission();
       _scheduleReminder();
     } else {
-      await LocalReminderService().cancelAll();
+      await LocalReminderService().cancelRitualReminder();
     }
   }
 
@@ -87,15 +88,14 @@ class _SensorySettingsScreenState extends State<SensorySettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      color: DesignColors.deepAubergine,
+    return MysticBackground(
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           title: Text('Cảm biến & Âm thanh', style: DesignTypography.title),
           leading: GestureDetector(
-            onTap: () => context.pop(),
+            onTap: () => context.safePop(),
             child: Icon(Icons.close, color: DesignColors.softMuted, size: 22),
           ),
         ),
@@ -105,23 +105,25 @@ class _SensorySettingsScreenState extends State<SensorySettingsScreen> {
             // Sound
             _sectionHeader('Âm thanh'),
             SizedBox(height: DesignSpacing.md),
-            _sectionCard(
-              children: [
+            MysticCard(
+              child: Column(children: [
                 SwitchListTile(
                   title: Text('Bật âm thanh', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: DesignColors.warmIvory)),
-                  subtitle: Text('Âm thanh nền khi tập trung', style: TextStyle(fontSize: 12, color: DesignColors.softMuted)),
+                  subtitle: Text('Âm thanh nền khi tập trung', style: DesignTypography.bodySmall),
                   value: _soundEnabled,
                   onChanged: (v) => setState(() { _soundEnabled = v; _setBool('setting_sound', v); }),
                   activeColor: DesignColors.lavenderMist,
+                  inactiveThumbColor: DesignColors.softBorder,
+                  inactiveTrackColor: DesignColors.deepAubergine,
                 ),
                 if (_soundEnabled) ...[
-                  Divider(height: 1, color: DesignColors.softBorder, indent: DesignSpacing.lg, endIndent: DesignSpacing.lg),
+                  Divider(height: 1, color: DesignColors.softBorder),
                   Padding(
-                    padding: EdgeInsets.fromLTRB(DesignSpacing.lg, DesignSpacing.sm, DesignSpacing.lg, DesignSpacing.lg),
+                    padding: EdgeInsets.fromLTRB(0, DesignSpacing.sm, 0, DesignSpacing.lg),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Âm thanh mặc định', style: TextStyle(fontSize: 13, color: DesignColors.mutedBeige)),
+                        Text('Âm thanh mặc định', style: DesignTypography.body.copyWith(fontWeight: FontWeight.w500)),
                         SizedBox(height: DesignSpacing.sm),
                         Wrap(spacing: 8, runSpacing: 8,
                           children: _soundscapes.map((s) {
@@ -141,81 +143,80 @@ class _SensorySettingsScreenState extends State<SensorySettingsScreen> {
                     ),
                   ),
                 ],
-              ],
+              ]),
             ),
             SizedBox(height: DesignSpacing.xl),
 
             // Haptic
             _sectionHeader('Rung'),
             SizedBox(height: DesignSpacing.md),
-            _sectionCard(
-              children: [
+            MysticCard(
+              child: Column(children: [
                 SwitchListTile(
                   title: Text('Bật rung', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: DesignColors.warmIvory)),
-                  subtitle: Text('Rung nhẹ khi tập thở và hoàn thành', style: TextStyle(fontSize: 12, color: DesignColors.softMuted)),
+                  subtitle: Text('Rung nhẹ khi tập thở và hoàn thành', style: DesignTypography.bodySmall),
                   value: _hapticEnabled,
                   onChanged: (v) => setState(() { _hapticEnabled = v; _setBool('setting_haptic', v); }),
                   activeColor: DesignColors.lavenderMist,
+                  inactiveThumbColor: DesignColors.softBorder,
+                  inactiveTrackColor: DesignColors.deepAubergine,
                 ),
-              ],
+              ]),
             ),
             SizedBox(height: DesignSpacing.xl),
 
             // Theme
             _sectionHeader('Giao diện'),
             SizedBox(height: DesignSpacing.md),
-            _sectionCard(
-              children: [
-                Padding(
-                  padding: EdgeInsets.all(DesignSpacing.lg),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Chủ đề', style: TextStyle(fontSize: 13, color: DesignColors.mutedBeige)),
-                      SizedBox(height: DesignSpacing.sm),
-                      Wrap(spacing: 8,
-                        children: _themeOptions.map((t) {
-                          final sel = _selectedTheme == t;
-                          return ChoiceChip(
-                            label: Text(_themeLabels[t] ?? t, style: TextStyle(color: sel ? DesignColors.lavenderMist : DesignColors.mutedBeige)),
-                            selected: sel,
-                            onSelected: (v) => setState(() { _selectedTheme = t; _setString('setting_theme', t); }),
-                            selectedColor: DesignColors.lavenderMist.withValues(alpha: 0.15),
-                            backgroundColor: DesignColors.plumTaupe,
-                            side: BorderSide(color: sel ? DesignColors.lavenderMist : DesignColors.softBorder),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DesignRadius.pill)),
-                          );
-                        }).toList(),
-                      ),
-                    ],
+            MysticCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Chủ đề', style: DesignTypography.body.copyWith(fontWeight: FontWeight.w500)),
+                  SizedBox(height: DesignSpacing.sm),
+                  Wrap(spacing: 8,
+                    children: _themeOptions.map((t) {
+                      final sel = _selectedTheme == t;
+                      return ChoiceChip(
+                        label: Text(_themeLabels[t] ?? t, style: TextStyle(color: sel ? DesignColors.lavenderMist : DesignColors.mutedBeige)),
+                        selected: sel,
+                        onSelected: (v) => setState(() { _selectedTheme = t; _setString('setting_theme', t); }),
+                        selectedColor: DesignColors.lavenderMist.withValues(alpha: 0.15),
+                        backgroundColor: DesignColors.plumTaupe,
+                        side: BorderSide(color: sel ? DesignColors.lavenderMist : DesignColors.softBorder),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DesignRadius.pill)),
+                      );
+                    }).toList(),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
             SizedBox(height: DesignSpacing.xl),
 
             // Notification
             _sectionHeader('Nhắc nhở'),
             SizedBox(height: DesignSpacing.md),
-            _sectionCard(
-              children: [
+            MysticCard(
+              child: Column(children: [
                 SwitchListTile(
                   title: Text('Nhắc nhở hàng ngày', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: DesignColors.warmIvory)),
-                  subtitle: Text('Thông báo nhẹ nhàng vào buổi tối để check-in cảm xúc', style: TextStyle(fontSize: 12, color: DesignColors.softMuted)),
+                  subtitle: Text('Thông báo nhẹ nhàng vào buổi tối để check-in cảm xúc', style: DesignTypography.bodySmall),
                   value: _reminderEnabled,
                   onChanged: _toggleReminder,
                   activeColor: DesignColors.lavenderMist,
+                  inactiveThumbColor: DesignColors.softBorder,
+                  inactiveTrackColor: DesignColors.deepAubergine,
                 ),
                 if (_reminderEnabled) ...[
-                  Divider(height: 1, color: DesignColors.softBorder, indent: DesignSpacing.lg, endIndent: DesignSpacing.lg),
+                  Divider(height: 1, color: DesignColors.softBorder),
                   ListTile(
                     title: Text('Giờ nhắc', style: TextStyle(fontSize: 14, color: DesignColors.warmIvory)),
-                    subtitle: Text(_reminderTime.format(context), style: TextStyle(fontSize: 12, color: DesignColors.softMuted)),
+                    subtitle: Text(_reminderTime.format(context), style: DesignTypography.bodySmall),
                     trailing: Icon(Icons.access_time, color: DesignColors.softMuted, size: 20),
                     onTap: _pickReminderTime,
                   ),
                 ],
-              ],
+              ]),
             ),
             SizedBox(height: DesignSpacing.xl),
 
@@ -230,7 +231,7 @@ class _SensorySettingsScreenState extends State<SensorySettingsScreen> {
                     const SnackBar(content: Text('Đã reset onboarding. Khởi động lại app để thấy thay đổi.')),
                   );
                 },
-                child: Text('Reset onboarding', style: TextStyle(color: DesignColors.softMuted, fontSize: 12)),
+                child: Text('Reset onboarding', style: DesignTypography.bodySmall),
               ),
             ),
 
@@ -246,7 +247,7 @@ class _SensorySettingsScreenState extends State<SensorySettingsScreen> {
               ),
               child: Text(
                 AppConfig().disclaimer,
-                style: TextStyle(fontSize: 11, color: DesignColors.softMuted, height: 1.5),
+                style: DesignTypography.bodySmall.copyWith(fontSize: 11),
                 textAlign: TextAlign.center,
               ),
             ),
@@ -259,18 +260,6 @@ class _SensorySettingsScreenState extends State<SensorySettingsScreen> {
 
   Widget _sectionHeader(String title) {
     return Text(title,
-      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: DesignColors.lavenderMist, letterSpacing: 0.5));
-  }
-
-  Widget _sectionCard({required List<Widget> children}) {
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: DesignColors.plumTaupe,
-        borderRadius: BorderRadius.circular(DesignRadius.md),
-        border: Border.all(color: DesignColors.softBorder),
-      ),
-      child: Column(children: children),
-    );
+      style: DesignTypography.label.copyWith(fontWeight: FontWeight.w600, letterSpacing: 0.5));
   }
 }

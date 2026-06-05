@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import '../../../core/utils/navigation_utils.dart';
 import '../../../core/design/design_colors.dart';
 import '../../../core/design/design_spacing.dart';
 import '../../../core/design/design_radius.dart';
@@ -55,7 +56,7 @@ class _BirthInputScreenState extends State<BirthInputScreen> {
     LocalBirthStore.save(storage, profile);
     if (_isSettingsMode) {
       // Save-only: go back to Settings
-      context.pop();
+      context.safePop();
     } else {
       context.push('/composite-chart/result', extra: profile);
     }
@@ -71,7 +72,7 @@ class _BirthInputScreenState extends State<BirthInputScreen> {
           backgroundColor: Colors.transparent,
           title: Text('Thông tin sinh', style: DesignTypography.title),
           leading: GestureDetector(
-            onTap: () => context.pop(),
+            onTap: () => context.safePop(),
             child: Icon(Icons.close, color: DesignColors.softMuted, size: 22),
           ),
         ),
@@ -102,7 +103,22 @@ class _BirthInputScreenState extends State<BirthInputScreen> {
                       onTap: () async {
                         final d = await showDatePicker(
                           context: context, initialDate: DateTime(1990),
-                          firstDate: DateTime(1920), lastDate: DateTime.now());
+                          firstDate: DateTime(1920), lastDate: DateTime.now(),
+                          builder: (context, child) {
+                            return Theme(
+                              data: Theme.of(context).copyWith(
+                                colorScheme: ColorScheme.dark(
+                                  primary: DesignColors.lavenderMist,
+                                  onPrimary: DesignColors.deepAubergine,
+                                  surface: DesignColors.plumTaupe,
+                                  onSurface: DesignColors.warmIvory,
+                                ),
+                                dialogTheme: DialogThemeData(backgroundColor: DesignColors.plumTaupe),
+                              ),
+                              child: child!,
+                            );
+                          },
+                        );
                         if (d != null) setState(() => _birthDate = d);
                       },
                       child: Padding(
@@ -123,7 +139,22 @@ class _BirthInputScreenState extends State<BirthInputScreen> {
                     child: InkWell(
                       onTap: () async {
                         final t = await showTimePicker(
-                          context: context, initialTime: TimeOfDay(hour: 7, minute: 0));
+                          context: context, initialTime: TimeOfDay(hour: 7, minute: 0),
+                          builder: (context, child) {
+                            return Theme(
+                              data: Theme.of(context).copyWith(
+                                colorScheme: ColorScheme.dark(
+                                  primary: DesignColors.lavenderMist,
+                                  onPrimary: DesignColors.deepAubergine,
+                                  surface: DesignColors.plumTaupe,
+                                  onSurface: DesignColors.warmIvory,
+                                ),
+                                dialogTheme: DialogThemeData(backgroundColor: DesignColors.plumTaupe),
+                              ),
+                              child: child!,
+                            );
+                          },
+                        );
                         if (t != null) setState(() => _birthTime = t);
                       },
                       child: Padding(

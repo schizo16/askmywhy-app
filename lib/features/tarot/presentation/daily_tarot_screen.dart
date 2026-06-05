@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import '../../../core/utils/navigation_utils.dart';
 import '../../../core/design/design_colors.dart';
 import '../../../core/design/design_spacing.dart';
 import '../../../core/design/design_radius.dart';
@@ -230,7 +231,7 @@ class _DailyTarotScreenState extends State<DailyTarotScreen>
   Widget _header() {
     return Row(children: [
       GestureDetector(
-        onTap: () => context.pop(),
+        onTap: () => context.safePop(),
         child: Icon(Icons.close, color: DesignColors.softMuted, size: 22),
       ),
       Spacer(),

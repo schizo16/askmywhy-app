@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import '../../../core/utils/navigation_utils.dart';
 import '../../../core/design/design_colors.dart';
 import '../../../core/design/design_spacing.dart';
 import '../../../core/design/design_radius.dart';
@@ -70,7 +71,7 @@ class _JournalHomeScreenState extends State<JournalHomeScreen> {
           backgroundColor: Colors.transparent,
           title: Text('Nhật ký phản tư', style: DesignTypography.title),
           leading: GestureDetector(
-            onTap: () => context.pop(),
+            onTap: () => context.safePop(),
             child: Icon(Icons.close, color: DesignColors.softMuted, size: 22),
           ),
           actions: [

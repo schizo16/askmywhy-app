@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
-import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/navigation_utils.dart';
+import '../../../shared/components/mystic_components.dart';
+import '../../../core/design/design_colors.dart';
+import '../../../core/design/design_spacing.dart';
+import '../../../core/design/design_typography.dart';
 
-/// Body scan exercise — guided relaxation.
 class BodyScanScreen extends StatefulWidget {
   const BodyScanScreen({super.key});
 
@@ -26,67 +28,65 @@ class _BodyScanScreenState extends State<BodyScanScreen> {
     final step = _steps[_currentStep];
     final isLast = _currentStep == _steps.length - 1;
 
-    return Scaffold(
-      backgroundColor: const Color(0xFF1E1B4B),
-      appBar: AppBar(
-        title: Text('Body Scan'),
+    return MysticBackground(
+      child: Scaffold(
         backgroundColor: Colors.transparent,
-      ),
-      body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.all(24),
-          child: Column(
-            children: [
-              Text(
-                'Bước ${_currentStep + 1} / ${_steps.length}',
-                style: const TextStyle(color: Colors.white54, fontSize: 14),
-              ),
-              SizedBox(height: 32),
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      step['label'] as String,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 26,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    SizedBox(height: 24),
-                    Text(
-                      step['instruction'] as String,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: Colors.white70,
-                        fontSize: 16,
-                        height: 1.6,
-                      ),
-                    ),
-                  ],
+        body: SafeArea(
+          child: Padding(
+            padding: EdgeInsets.all(DesignSpacing.screen),
+            child: Column(children: [
+              // Top bar
+              Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                GestureDetector(
+                  onTap: () => context.safePop(),
+                  child: Icon(Icons.close, color: DesignColors.softMuted, size: 22),
+                ),
+                Text('Body Scan',
+                  style: DesignTypography.caption.copyWith(color: DesignColors.softMuted)),
+              ]),
+              SizedBox(height: DesignSpacing.lg),
+
+              // Step counter
+              Center(
+                child: Text(
+                  'Bước ${_currentStep + 1} / ${_steps.length}',
+                  style: DesignTypography.bodySmall,
                 ),
               ),
+              SizedBox(height: DesignSpacing.section),
+
+              // Step content
+              Expanded(
+                child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  Text(
+                    step['label'] as String,
+                    style: DesignTypography.title.copyWith(fontSize: 24),
+                  ),
+                  SizedBox(height: DesignSpacing.xl),
+                  Text(
+                    step['instruction'] as String,
+                    textAlign: TextAlign.center,
+                    style: DesignTypography.body.copyWith(height: 1.7),
+                  ),
+                ]),
+              ),
+
+              // Next/complete button
               SizedBox(
                 width: double.infinity,
-                child: ElevatedButton(
+                child: MysticButton(
+                  label: isLast ? 'Hoàn thành' : 'Tiếp theo',
                   onPressed: () {
                     if (isLast) {
-                      context.pop();
+                      context.safePop();
                     } else {
                       setState(() => _currentStep++);
                     }
                   },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primaryLight,
-                    foregroundColor: AppColors.surface,
-                    padding: EdgeInsets.symmetric(vertical: 16),
-                  ),
-                  child: Text(isLast ? 'Hoàn thành' : 'Tiếp theo'),
                 ),
               ),
-              SizedBox(height: 16),
-            ],
+              SizedBox(height: DesignSpacing.lg),
+            ]),
           ),
         ),
       ),

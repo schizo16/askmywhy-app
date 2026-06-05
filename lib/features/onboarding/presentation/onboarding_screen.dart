@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/storage/local_storage.dart';
+import '../../../core/design/design_colors.dart';
 import '../../../features/mood_checkin/domain/mood.dart';
 import '../data/onboarding_repository.dart';
 import '../domain/onboarding_state.dart';
@@ -318,7 +319,24 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               _warmField(
                 child: InkWell(
                   onTap: () async {
-                    final d = await showDatePicker(context: context, initialDate: DateTime(1990), firstDate: DateTime(1920), lastDate: DateTime.now());
+                    final d = await showDatePicker(
+                      context: context, initialDate: DateTime(1990),
+                      firstDate: DateTime(1920), lastDate: DateTime.now(),
+                      builder: (context, child) {
+                        return Theme(
+                          data: Theme.of(context).copyWith(
+                            colorScheme: ColorScheme.dark(
+                              primary: DesignColors.lavenderMist,
+                              onPrimary: DesignColors.deepAubergine,
+                              surface: DesignColors.plumTaupe,
+                              onSurface: DesignColors.warmIvory,
+                            ),
+                            dialogTheme: DialogThemeData(backgroundColor: DesignColors.plumTaupe),
+                          ),
+                          child: child!,
+                        );
+                      },
+                    );
                     if (d != null) setState(() => _birthDate = d);
                   },
                   child: Padding(
@@ -336,7 +354,23 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               _warmField(
                 child: InkWell(
                   onTap: () async {
-                    final t = await showTimePicker(context: context, initialTime: const TimeOfDay(hour: 7, minute: 0));
+                    final t = await showTimePicker(
+                      context: context, initialTime: const TimeOfDay(hour: 7, minute: 0),
+                      builder: (context, child) {
+                        return Theme(
+                          data: Theme.of(context).copyWith(
+                            colorScheme: ColorScheme.dark(
+                              primary: DesignColors.lavenderMist,
+                              onPrimary: DesignColors.deepAubergine,
+                              surface: DesignColors.plumTaupe,
+                              onSurface: DesignColors.warmIvory,
+                            ),
+                            dialogTheme: DialogThemeData(backgroundColor: DesignColors.plumTaupe),
+                          ),
+                          child: child!,
+                        );
+                      },
+                    );
                     if (t != null) setState(() => _birthTime = t);
                   },
                   child: Padding(

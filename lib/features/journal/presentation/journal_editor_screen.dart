@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/utils/navigation_utils.dart';
 import '../../../core/design/design_colors.dart';
 import '../../../core/design/design_spacing.dart';
 import '../../../core/design/design_radius.dart';
@@ -22,14 +23,27 @@ class JournalEditorScreen extends StatefulWidget {
 class _JournalEditorScreenState extends State<JournalEditorScreen> {
   final _bodyCtrl = TextEditingController();
   final _tagCtrl = TextEditingController();
+  final _bodyFocus = FocusNode();
+  final _tagFocus = FocusNode();
   String? _selectedPrompt;
   List<String> _tags = [];
   bool _saving = false;
+  bool _bodyFocused = false;
+  bool _tagFocused = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _bodyFocus.addListener(() => setState(() => _bodyFocused = _bodyFocus.hasFocus));
+    _tagFocus.addListener(() => setState(() => _tagFocused = _tagFocus.hasFocus));
+  }
 
   @override
   void dispose() {
     _bodyCtrl.dispose();
     _tagCtrl.dispose();
+    _bodyFocus.dispose();
+    _tagFocus.dispose();
     super.dispose();
   }
 
@@ -82,7 +96,7 @@ class _JournalEditorScreenState extends State<JournalEditorScreen> {
           backgroundColor: Colors.transparent,
           title: Text('Bài viết mới', style: DesignTypography.title),
           leading: GestureDetector(
-            onTap: () => context.pop(),
+            onTap: () => context.safePop(),
             child: Icon(Icons.close, color: DesignColors.softMuted, size: 22),
           ),
           actions: [
@@ -107,7 +121,7 @@ class _JournalEditorScreenState extends State<JournalEditorScreen> {
         body: SingleChildScrollView(
           padding: EdgeInsets.all(DesignSpacing.screen),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Gợi ý', style: TextStyle(fontSize: 12, color: DesignColors.softMuted)),
+            Text('Gợi ý', style: DesignTypography.bodySmall),
             SizedBox(height: DesignSpacing.sm),
             Wrap(spacing: 6, runSpacing: 6,
               children: prompts.map((text) {
@@ -152,22 +166,34 @@ class _JournalEditorScreenState extends State<JournalEditorScreen> {
               SizedBox(height: DesignSpacing.md),
             ],
 
+            // ─── Writing card ───
+            Text('Viết một chút thôi', style: DesignTypography.bodySmall),
+            SizedBox(height: DesignSpacing.sm),
             Container(
               width: double.infinity,
-              padding: EdgeInsets.all(DesignSpacing.md),
+              padding: EdgeInsets.all(DesignSpacing.lg + 2),
               decoration: BoxDecoration(
                 color: DesignColors.plumTaupe,
                 borderRadius: BorderRadius.circular(DesignRadius.md),
-                border: Border.all(color: DesignColors.softBorder),
+                border: Border.all(
+                  color: _bodyFocused
+                      ? DesignColors.lavenderMist.withValues(alpha: 0.3)
+                      : DesignColors.softBorder.withValues(alpha: 0.5),
+                ),
               ),
               child: TextField(
                 controller: _bodyCtrl,
-                maxLines: 8,
-                minLines: 4,
+                focusNode: _bodyFocus,
+                maxLines: 12,
+                minLines: 5,
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
-                  hintText: 'Viết vài dòng...',
-                  hintStyle: TextStyle(color: DesignColors.softMuted.withValues(alpha: 0.4), fontSize: 14),
+                  hintText: 'Một câu cũng được. Viết điều đang ở lại trong lòng…',
+                  hintStyle: TextStyle(
+                    color: DesignColors.softMuted.withValues(alpha: 0.35),
+                    fontSize: 14,
+                    height: 1.6,
+                  ),
                   border: InputBorder.none,
                   contentPadding: EdgeInsets.zero,
                   isCollapsed: true,
@@ -179,7 +205,8 @@ class _JournalEditorScreenState extends State<JournalEditorScreen> {
 
             SizedBox(height: DesignSpacing.lg),
 
-            Text('Nhãn', style: TextStyle(fontSize: 12, color: DesignColors.softMuted)),
+            // ─── Tags ───
+            Text('Nhãn', style: DesignTypography.bodySmall),
             SizedBox(height: DesignSpacing.sm),
             Row(children: [
               Expanded(
@@ -187,14 +214,22 @@ class _JournalEditorScreenState extends State<JournalEditorScreen> {
                   padding: EdgeInsets.symmetric(horizontal: DesignSpacing.md),
                   decoration: BoxDecoration(
                     color: DesignColors.plumTaupe,
-                    borderRadius: BorderRadius.circular(DesignRadius.sm),
-                    border: Border.all(color: DesignColors.softBorder),
+                    borderRadius: BorderRadius.circular(DesignRadius.pill),
+                    border: Border.all(
+                      color: _tagFocused
+                          ? DesignColors.lavenderMist.withValues(alpha: 0.25)
+                          : DesignColors.softBorder.withValues(alpha: 0.4),
+                    ),
                   ),
                   child: TextField(
                     controller: _tagCtrl,
+                    focusNode: _tagFocus,
                     decoration: InputDecoration(
-                      hintText: 'Thêm nhãn...',
-                      hintStyle: TextStyle(color: DesignColors.softMuted.withValues(alpha: 0.4), fontSize: 13),
+                      hintText: 'Thêm nhãn…',
+                      hintStyle: TextStyle(
+                        color: DesignColors.softMuted.withValues(alpha: 0.35),
+                        fontSize: 13,
+                      ),
                       border: InputBorder.none,
                       contentPadding: EdgeInsets.symmetric(vertical: 10),
                       isCollapsed: true,
@@ -209,10 +244,11 @@ class _JournalEditorScreenState extends State<JournalEditorScreen> {
               GestureDetector(
                 onTap: _addTag,
                 child: Container(
-                  padding: EdgeInsets.all(10),
+                  width: 40, height: 40,
                   decoration: BoxDecoration(
                     color: DesignColors.lavenderMist.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(DesignRadius.sm),
+                    borderRadius: BorderRadius.circular(DesignRadius.pill),
+                    border: Border.all(color: DesignColors.lavenderMist.withValues(alpha: 0.2)),
                   ),
                   child: Icon(Icons.add, color: DesignColors.lavenderMist, size: 18),
                 ),
@@ -220,16 +256,22 @@ class _JournalEditorScreenState extends State<JournalEditorScreen> {
             ]),
             if (_tags.isNotEmpty) ...[
               SizedBox(height: DesignSpacing.sm),
-              Wrap(spacing: 4, runSpacing: 4,
-                children: _tags.map((t) => Chip(
-                  label: Text(t, style: TextStyle(fontSize: 11, color: DesignColors.softMuted)),
-                  deleteIcon: Icon(Icons.close, size: 14, color: DesignColors.softMuted),
-                  onDeleted: () => _removeTag(t),
-                  backgroundColor: DesignColors.plumTaupe,
-                  side: BorderSide(color: DesignColors.softBorder),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DesignRadius.pill)),
-                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  visualDensity: VisualDensity.compact,
+              Wrap(spacing: 6, runSpacing: 6,
+                children: _tags.map((t) => Container(
+                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: DesignColors.lavenderMist.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(DesignRadius.pill),
+                    border: Border.all(color: DesignColors.lavenderMist.withValues(alpha: 0.15)),
+                  ),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Text(t, style: TextStyle(fontSize: 12, color: DesignColors.lavenderMist)),
+                    SizedBox(width: 6),
+                    GestureDetector(
+                      onTap: () => _removeTag(t),
+                      child: Icon(Icons.close, size: 14, color: DesignColors.lavenderMist.withValues(alpha: 0.5)),
+                    ),
+                  ]),
                 )).toList(),
               ),
             ],

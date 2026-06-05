@@ -14,8 +14,6 @@ import '../../mood_checkin/data/local_mood_checkin.dart';
 import '../../mood_checkin/data/server_mood_models.dart';
 import '../../mood_checkin/domain/mood.dart';
 
-/// Weekly insight — backend API when authenticated, local fallback always.
-/// Premium card hierarchy: summary → mood → tags → suggestion.
 class WeeklyInsightScreen extends StatefulWidget {
   const WeeklyInsightScreen({super.key});
 
@@ -103,6 +101,21 @@ class _WeeklyInsightScreenState extends State<WeeklyInsightScreen> {
     }
   }
 
+  String _moodLabel(MoodType m) {
+    switch (m) {
+      case MoodType.happy: return 'Vui';
+      case MoodType.peaceful: return 'Bình yên';
+      case MoodType.neutral: return 'Bình ổn';
+      case MoodType.tired: return 'Mệt';
+      case MoodType.anxious: return 'Lo lắng';
+      case MoodType.stressed: return 'Căng';
+      case MoodType.sad: return 'Buồn';
+      case MoodType.angry: return 'Cáu';
+      case MoodType.empty: return 'Trống';
+      case MoodType.unmotivated: return 'Thiếu ĐL';
+    }
+  }
+
   Widget _buildEmptyInsight() {
     return Container(
       decoration: const BoxDecoration(
@@ -122,7 +135,6 @@ class _WeeklyInsightScreenState extends State<WeeklyInsightScreen> {
             Text('Check-in thêm vài ngày nữa để\nbắt đầu thấy nhịp cảm xúc của bạn.',
               style: TextStyle(fontSize: 14, color: DesignColors.softMuted), textAlign: TextAlign.center),
             SizedBox(height: DesignSpacing.xxl),
-            // Preview card
             Container(
               padding: EdgeInsets.all(DesignSpacing.lg),
               decoration: BoxDecoration(
@@ -154,21 +166,6 @@ class _WeeklyInsightScreenState extends State<WeeklyInsightScreen> {
         ),
       ),
     );
-  }
-
-  String _moodLabel(MoodType m) {
-    switch (m) {
-      case MoodType.happy: return 'Vui vẻ';
-      case MoodType.peaceful: return 'Bình yên';
-      case MoodType.neutral: return 'Bình thường';
-      case MoodType.tired: return 'Mệt';
-      case MoodType.anxious: return 'Lo lắng';
-      case MoodType.stressed: return 'Căng thẳng';
-      case MoodType.sad: return 'Buồn';
-      case MoodType.angry: return 'Cáu';
-      case MoodType.empty: return 'Trống rỗng';
-      case MoodType.unmotivated: return 'Thiếu động lực';
-    }
   }
 
   @override
@@ -213,7 +210,7 @@ class _WeeklyInsightScreenState extends State<WeeklyInsightScreen> {
         ])),
         SizedBox(height: DesignSpacing.xl),
 
-        // Weekly summary — most important card
+        // Weekly summary
         RitualCard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
@@ -227,7 +224,7 @@ class _WeeklyInsightScreenState extends State<WeeklyInsightScreen> {
         ),
         SizedBox(height: DesignSpacing.md),
 
-        // Suggestion (if present)
+        // Suggestion (from server)
         if (_suggestion.isNotEmpty)
           Padding(
             padding: EdgeInsets.only(bottom: DesignSpacing.md),
@@ -244,7 +241,7 @@ class _WeeklyInsightScreenState extends State<WeeklyInsightScreen> {
           SizedBox(width: DesignSpacing.md),
           _statCard('Tâm trạng', _moodLabel(_dominantMood), Icons.spa_outlined),
           SizedBox(width: DesignSpacing.md),
-          _statCard('Stress', '$_avgStress', Icons.opacity_outlined),
+          _statCard('Stress', '$_avgStress/100', Icons.opacity_outlined),
         ]),
         SizedBox(height: DesignSpacing.md),
 
@@ -268,6 +265,45 @@ class _WeeklyInsightScreenState extends State<WeeklyInsightScreen> {
               )).toList(),
             ),
           ])),
+        SizedBox(height: DesignSpacing.md),
+
+        // Một điều nên để ý
+        MysticCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Icon(Icons.lightbulb_outline, color: DesignColors.moodPeaceful, size: 16),
+            SizedBox(width: 8),
+            Text('Một điều nên để ý', style: DesignTypography.caption),
+          ]),
+          SizedBox(height: DesignSpacing.md),
+          Text(
+            _suggestion.isNotEmpty
+                ? _suggestion
+                : 'Nhìn lại vài ngày gần đây, bạn có thể chọn một điều nhỏ để chăm mình nhẹ hơn.',
+            style: DesignTypography.body.copyWith(height: 1.5),
+          ),
+        ])),
+        SizedBox(height: DesignSpacing.xl),
+
+        // Safety note
+        Container(
+          width: double.infinity,
+          padding: EdgeInsets.all(DesignSpacing.md),
+          decoration: BoxDecoration(
+            color: DesignColors.plumTaupe.withValues(alpha: 0.5),
+            borderRadius: BorderRadius.circular(DesignRadius.sm),
+          ),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Icon(Icons.shield_outlined, color: DesignColors.softMuted, size: 12),
+            SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'Tổng kết này dựa trên những gì bạn tự ghi lại, không phải đánh giá tâm lý.',
+                style: TextStyle(fontSize: 11, color: DesignColors.softMuted, height: 1.4),
+              ),
+            ),
+          ]),
+        ),
+        SizedBox(height: DesignSpacing.xxl),
       ],
     );
   }
@@ -276,7 +312,7 @@ class _WeeklyInsightScreenState extends State<WeeklyInsightScreen> {
     return Expanded(child: MysticCard(child: Column(children: [
       Icon(icon, color: DesignColors.lavenderMist.withValues(alpha: 0.6), size: 20),
       SizedBox(height: DesignSpacing.sm),
-      Text(value, style: DesignTypography.statNumber.copyWith(fontSize: 22)),
+      Text(value, style: DesignTypography.statNumber.copyWith(fontSize: 20), textAlign: TextAlign.center, overflow: TextOverflow.ellipsis),
       Text(label, style: DesignTypography.caption),
     ])));
   }

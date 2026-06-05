@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import '../../../core/utils/navigation_utils.dart';
 import '../../../core/storage/local_storage.dart';
 import '../../../shared/components/mystic_components.dart';
 import '../../../core/design/design_colors.dart';
@@ -106,7 +107,7 @@ class _BreathingScreenState extends State<BreathingScreen>
         padding: EdgeInsets.fromLTRB(DesignSpacing.screen, DesignSpacing.sm, DesignSpacing.screen, 0),
         child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
           GestureDetector(
-            onTap: () => context.pop(),
+            onTap: () => context.safePop(),
             child: Icon(Icons.close, color: DesignColors.softMuted, size: 22),
           ),
           Text('$_cycleCount/$_totalCycles',
@@ -228,7 +229,7 @@ class _BreathingScreenState extends State<BreathingScreen>
           SizedBox(height: DesignSpacing.xxl),
           MysticButton(
             label: 'Trở về',
-            onPressed: () => context.pop(),
+            onPressed: () => context.safePop(),
           ),
         ]),
       ),

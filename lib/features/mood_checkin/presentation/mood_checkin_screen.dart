@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/utils/navigation_utils.dart';
 import '../../../core/design/design_colors.dart';
 import '../../../core/design/design_spacing.dart';
 import '../../../core/design/design_radius.dart';
@@ -112,7 +113,7 @@ class _MoodCheckinScreenState extends State<MoodCheckinScreen> {
               padding: EdgeInsets.fromLTRB(DesignSpacing.screen, DesignSpacing.md, DesignSpacing.screen, 0),
               child: Row(children: [
                 GestureDetector(
-                  onTap: () => context.pop(),
+                  onTap: () => context.safePop(),
                   child: Icon(Icons.close, color: DesignColors.softMuted, size: 22),
                 ),
                 Spacer(),
@@ -487,7 +488,7 @@ class _MoodCheckinScreenState extends State<MoodCheckinScreen> {
               ),
               SizedBox(height: DesignSpacing.md),
               TextButton(
-                onPressed: () => context.pop(),
+                onPressed: () => context.safePop(),
                 child: Text('Quay lại', style: TextStyle(color: DesignColors.softMuted, fontSize: 13)),
               ),
               Spacer(),

@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/utils/navigation_utils.dart';
 import '../../../core/design/design_colors.dart';
 import '../../../core/design/design_spacing.dart';
 import '../../../core/design/design_radius.dart';
 import '../../../core/design/design_typography.dart';
 import '../../../core/storage/local_storage.dart';
+import '../../../shared/components/mystic_components.dart';
 
 /// Main settings screen with Warm Lunar UI — sound, haptic, birth profile, etc.
 class SettingsScreen extends StatelessWidget {
@@ -16,15 +18,14 @@ class SettingsScreen extends StatelessWidget {
     final storage = context.read<LocalStorage>();
     final onboardingData = storage.getJson('onboarding_state');
 
-    return Container(
-      color: DesignColors.deepAubergine,
+    return MysticBackground(
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           title: Text('Cài đặt', style: DesignTypography.title),
           leading: GestureDetector(
-            onTap: () => context.pop(),
+            onTap: () => context.safePop(),
             child: Icon(Icons.close, color: DesignColors.softMuted, size: 22),
           ),
         ),
@@ -32,8 +33,8 @@ class SettingsScreen extends StatelessWidget {
           padding: EdgeInsets.all(DesignSpacing.screen),
           child: Column(children: [
             // Birth profile section
-            _sectionCard(
-              children: [
+            MysticCard(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
                   Icon(Icons.cake_outlined, color: DesignColors.lavenderMist.withValues(alpha: 0.7), size: 18),
                   SizedBox(width: 8),
@@ -49,45 +50,33 @@ class SettingsScreen extends StatelessWidget {
                   Padding(
                     padding: EdgeInsets.only(top: DesignSpacing.sm),
                     child: Text('Thêm thông tin sinh để cá nhân hóa trải nghiệm.',
-                      style: TextStyle(fontSize: 12, color: DesignColors.softMuted)),
+                      style: DesignTypography.bodySmall),
                   ),
                 SizedBox(height: DesignSpacing.md),
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton(
-                    onPressed: () => context.push('/composite-chart/input', extra: 'settings'),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: DesignColors.lavenderMist,
-                      side: BorderSide(color: DesignColors.softBorder),
-                      padding: EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DesignRadius.sm)),
-                    ),
-                    child: Text('Chỉnh sửa thông tin sinh',
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
-                  ),
+                GhostButton(
+                  label: 'Chỉnh sửa thông tin sinh',
+                  onPressed: () => context.push('/composite-chart/input', extra: 'settings'),
                 ),
-              ],
+              ]),
             ),
             SizedBox(height: DesignSpacing.lg),
 
             // Sensory settings
-            _sectionCard(
+            MysticCard(
               onTap: () => context.push('/settings/sensory'),
-              children: [
-                Row(children: [
-                  Icon(Icons.tune, color: DesignColors.lavenderMist.withValues(alpha: 0.7), size: 18),
-                  SizedBox(width: 8),
-                  Expanded(child: Text('Cảm biến & Âm thanh', style: DesignTypography.caption)),
-                  Icon(Icons.chevron_right, color: DesignColors.softMuted, size: 16),
-                ]),
-              ],
+              child: Row(children: [
+                Icon(Icons.tune, color: DesignColors.lavenderMist.withValues(alpha: 0.7), size: 18),
+                SizedBox(width: 8),
+                Expanded(child: Text('Cảm biến & Âm thanh', style: DesignTypography.caption)),
+                Icon(Icons.chevron_right, color: DesignColors.softMuted, size: 16),
+              ]),
             ),
             SizedBox(height: DesignSpacing.md),
 
             // Notification
-            _sectionCard(
+            MysticCard(
               onTap: () {},
-              children: [
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
                   Icon(Icons.notifications_outlined, color: DesignColors.lavenderMist.withValues(alpha: 0.7), size: 18),
                   SizedBox(width: 8),
@@ -96,15 +85,15 @@ class SettingsScreen extends StatelessWidget {
                 ]),
                 SizedBox(height: DesignSpacing.sm),
                 Text('Nhắc nhở check-in hàng ngày',
-                  style: TextStyle(fontSize: 12, color: DesignColors.softMuted)),
-              ],
+                  style: DesignTypography.bodySmall),
+              ]),
             ),
             SizedBox(height: DesignSpacing.md),
 
             // Privacy
-            _sectionCard(
+            MysticCard(
               onTap: () {},
-              children: [
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
                   Icon(Icons.shield_outlined, color: DesignColors.lavenderMist.withValues(alpha: 0.7), size: 18),
                   SizedBox(width: 8),
@@ -113,15 +102,15 @@ class SettingsScreen extends StatelessWidget {
                 ]),
                 SizedBox(height: DesignSpacing.sm),
                 Text('Dữ liệu và bảo mật',
-                  style: TextStyle(fontSize: 12, color: DesignColors.softMuted)),
-              ],
+                  style: DesignTypography.bodySmall),
+              ]),
             ),
             SizedBox(height: DesignSpacing.md),
 
             // About
-            _sectionCard(
+            MysticCard(
               onTap: () {},
-              children: [
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
                   Icon(Icons.info_outline, color: DesignColors.lavenderMist.withValues(alpha: 0.7), size: 18),
                   SizedBox(width: 8),
@@ -130,8 +119,8 @@ class SettingsScreen extends StatelessWidget {
                 ]),
                 SizedBox(height: DesignSpacing.sm),
                 Text('Phiên bản 1.0.0',
-                  style: TextStyle(fontSize: 12, color: DesignColors.softMuted)),
-              ],
+                  style: DesignTypography.bodySmall),
+              ]),
             ),
 
             SizedBox(height: DesignSpacing.xxl),
@@ -146,31 +135,12 @@ class SettingsScreen extends StatelessWidget {
               child: Text(
                 'Nội dung trong app chỉ mang tính tham khảo và hỗ trợ tự nhìn lại bản thân. '
                 'App không thay thế tư vấn y tế hoặc trị liệu chuyên nghiệp.',
-                style: TextStyle(fontSize: 11, color: DesignColors.softMuted, height: 1.5),
+                style: DesignTypography.bodySmall.copyWith(fontSize: 11),
                 textAlign: TextAlign.center,
               ),
             ),
           ]),
         ),
-      ),
-    );
-  }
-
-  Widget _sectionCard({
-    VoidCallback? onTap,
-    required List<Widget> children,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: double.infinity,
-        padding: EdgeInsets.all(DesignSpacing.lg),
-        decoration: BoxDecoration(
-          color: DesignColors.plumTaupe,
-          borderRadius: BorderRadius.circular(DesignRadius.md),
-          border: Border.all(color: DesignColors.softBorder),
-        ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
       ),
     );
   }
@@ -181,8 +151,8 @@ class SettingsScreen extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: TextStyle(fontSize: 12, color: DesignColors.softMuted)),
-          Text(value, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: DesignColors.mutedBeige)),
+          Text(label, style: DesignTypography.bodySmall),
+          Text(value, style: DesignTypography.body.copyWith(fontWeight: FontWeight.w500)),
         ],
       ),
     );

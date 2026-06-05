@@ -108,36 +108,48 @@ class LocalReminderService {
     );
   }
 
-  /// Schedule a daily notification at the given hour and minute.
+  /// Schedule a daily ritual notification at the given hour and minute.
   Future<void> scheduleDaily(int hour, int minute) async {
-    await _ensureChannel();
+    if (kIsWeb) return; // Not supported on web
+    try {
+      await _ensureChannel();
+      await _plugin.cancel(_ritualId);
 
-    // Cancel existing ritual notification only (not water reminders)
-    await _plugin.cancel(0);
+      final now = DateTime.now();
+      var scheduled = DateTime(now.year, now.month, now.day, hour, minute);
+      if (scheduled.isBefore(now)) {
+        scheduled = scheduled.add(const Duration(days: 1));
+      }
 
-    // Pick a random gentle message
-    final message = _gentleMessages[DateTime.now().millisecondsSinceEpoch % _gentleMessages.length];
+      final message = _gentleMessages[DateTime.now().millisecondsSinceEpoch % _gentleMessages.length];
 
-    // Schedule daily at the specified time
-    // flutter_local_notifications doesn't have a direct "daily at time" API,
-    // so we schedule one periodic notification that repeats every day.
-    await _plugin.periodicallyShow(
-      0, // notification ID
-      'Ask My Why',
-      message,
-      RepeatInterval.daily,
-      const NotificationDetails(
-        android: AndroidNotificationDetails(
-          _channelId,
-          _channelName,
-          channelDescription: _channelDesc,
-          importance: Importance.low,
-          priority: Priority.low,
-          icon: '@mipmap/ic_launcher',
+      await _plugin.zonedSchedule(
+        _ritualId,
+        'Ask My Why',
+        message,
+        tz.TZDateTime.from(scheduled, tz.local),
+        const NotificationDetails(
+          android: AndroidNotificationDetails(
+            _channelId,
+            _channelName,
+            channelDescription: _channelDesc,
+            importance: Importance.low,
+            priority: Priority.low,
+            icon: '@mipmap/ic_launcher',
+          ),
         ),
-      ),
-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-    );
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        matchDateTimeComponents: DateTimeComponents.time,
+        uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
+      );
+    } catch (e) {
+      debugPrint('[RitualReminder] Schedule error: $e');
+    }
+  }
+
+  /// Cancel the daily ritual reminder only (not water or sleep).
+  Future<void> cancelRitualReminder() async {
+    await _plugin.cancel(_ritualId);
   }
 
   /// Cancel all scheduled notifications.
