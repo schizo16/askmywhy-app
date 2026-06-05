@@ -16,6 +16,10 @@ import '../features/relationship_reflection/presentation/reflection_screen.dart'
 import '../features/tarot/domain/tarot_topic.dart';
 import '../features/settings/presentation/sensory_settings_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
+import '../features/composite_chart/presentation/entry_screen.dart';
+import '../features/composite_chart/presentation/birth_input_screen.dart';
+import '../features/composite_chart/presentation/result_screen.dart';
+import '../features/composite_chart/domain/birth_profile.dart';
 import '../features/profile/presentation/profile_screen.dart';
 import 'today_screen.dart';
 
@@ -91,6 +95,21 @@ GoRouter createRouter(LocalStorage storage) {
         builder: (context, state) {
           final topic = state.extra as TarotTopic;
           return TarotTopicReadingScreen(topic: topic);
+        },
+      ),
+      GoRoute(
+        path: '/composite-chart',
+        builder: (context, state) => const CompositeChartEntryScreen(),
+      ),
+      GoRoute(
+        path: '/composite-chart/input',
+        builder: (context, state) => const BirthInputScreen(),
+      ),
+      GoRoute(
+        path: '/composite-chart/result',
+        builder: (context, state) {
+          final profile = state.extra as BirthProfile?;
+          return CompositeChartResultScreen(profile: profile);
         },
       ),
     ],

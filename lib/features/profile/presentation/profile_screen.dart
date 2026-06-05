@@ -155,6 +155,7 @@ class ProfileScreen extends StatelessWidget {
             ),
 
             SizedBox(height: DesignSpacing.lg),
+            _linkItem(Icons.auto_stories_rounded, 'Lá số tổng hợp', () => context.push('/composite-chart')),
             _linkItem(Icons.settings_outlined, 'Cài đặt', () => context.push('/settings')),
             _linkItem(Icons.shield_outlined, 'Quyền riêng tư', () {}),
             _linkItem(Icons.info_outline, 'Giới thiệu', () {}),

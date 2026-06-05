@@ -1,0 +1,227 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:go_router/go_router.dart';
+import '../../../core/design/design_colors.dart';
+import '../../../core/design/design_spacing.dart';
+import '../../../core/design/design_radius.dart';
+import '../../../core/design/design_typography.dart';
+import '../../../core/storage/local_storage.dart';
+import '../../../core/auth/auth_state.dart';
+import '../../../core/network/api_client.dart';
+import '../../../core/network/api_fallback.dart';
+import '../domain/birth_profile.dart';
+import '../domain/composite_result.dart';
+import '../domain/local_chart_usecase.dart';
+import '../data/composite_api_service.dart';
+import '../data/local_birth_store.dart';
+
+/// Composite chart result screen.
+/// Tries backend API if available, falls back to local placeholder.
+class CompositeChartResultScreen extends StatefulWidget {
+  final BirthProfile? profile;
+  const CompositeChartResultScreen({super.key, this.profile});
+
+  @override
+  State<CompositeChartResultScreen> createState() => _CompositeChartResultScreenState();
+}
+
+class _CompositeChartResultScreenState extends State<CompositeChartResultScreen> {
+  CompositeChartResult? _result;
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  BirthProfile get _profile => widget.profile ?? BirthProfile(birthDate: '');
+
+  Future<void> _load() async {
+    final profile = _profile;
+    final storage = context.read<LocalStorage>();
+
+    // Save profile locally
+    if (profile.birthDate.isNotEmpty) {
+      await LocalBirthStore.save(storage, profile);
+    }
+
+    // Try backend if auth allows
+    final auth = context.read<AuthState>();
+    if (auth.canCallApi && profile.birthDate.isNotEmpty) {
+      final api = context.read<ApiClient>();
+      await apiWithFallback(
+        apiCall: () async {
+          final svc = CompositeChartApiService(api);
+          final server = await svc.generate(profile);
+          // Map server response to local result
+          if (mounted) setState(() {
+            _result = CompositeChartResult(
+              overview: server.overview ?? 'Đã nhận được dữ liệu từ máy chủ.',
+              energy: 'Dữ liệu biểu đồ đã được tải.',
+              strengths: [],
+              watchOut: [],
+              reflectionSuggestion: '',
+              reflectionQuestion: 'Điều gì trong bản đồ này khiến bạn chú ý nhất?',
+              isBackendGenerated: true,
+            );
+            _loading = false;
+          });
+        },
+        fallback: () async { _generateLocal(profile); },
+        logLabel: 'composite-chart',
+      );
+    } else {
+      _generateLocal(profile);
+    }
+  }
+
+  void _generateLocal(BirthProfile profile) {
+    final uc = LocalChartUseCase();
+    if (mounted) setState(() {
+      _result = uc.generate(profile);
+      _loading = false;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: DesignColors.deepAubergine,
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          title: Text('Lá số tổng hợp', style: DesignTypography.title),
+          leading: GestureDetector(
+            onTap: () => context.pop(),
+            child: Icon(Icons.close, color: DesignColors.softMuted, size: 22),
+          ),
+        ),
+        body: _loading
+            ? Center(child: CircularProgressIndicator(strokeWidth: 2, color: DesignColors.lavenderMist))
+            : _buildBody(),
+      ),
+    );
+  }
+
+  Widget _buildBody() {
+    final r = _result!;
+    return SingleChildScrollView(
+      padding: EdgeInsets.all(DesignSpacing.screen),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        // Source badge
+        if (r.isLocalPlaceholder)
+          Center(
+            child: Container(
+              padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              decoration: BoxDecoration(
+                color: DesignColors.plumTaupe,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text('Bản xem trước phản tư · chế độ khách',
+                style: TextStyle(fontSize: 10, color: DesignColors.softMuted)),
+            ),
+          ),
+        if (r.isBackendGenerated)
+          Center(
+            child: Container(
+              padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              decoration: BoxDecoration(
+                color: DesignColors.plumTaupe,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text('Từ máy chủ',
+                style: TextStyle(fontSize: 10, color: DesignColors.lavenderMist)),
+            ),
+          ),
+        SizedBox(height: DesignSpacing.xl),
+
+        // Overview
+        _section('Tổng quan nhẹ', r.overview, icon: Icons.spa_outlined),
+        SizedBox(height: DesignSpacing.md),
+
+        // Energy
+        _section('Năng lượng nổi bật', r.energy, icon: Icons.wb_sunny_outlined),
+        SizedBox(height: DesignSpacing.md),
+
+        // Strengths
+        if (r.strengths.isNotEmpty)
+          _section('Điểm mạnh', r.strengths.join('\n'), icon: Icons.favorite_outline),
+        if (r.strengths.isNotEmpty) SizedBox(height: DesignSpacing.md),
+
+        // Watch out
+        if (r.watchOut.isNotEmpty)
+          _section('Điều cần để ý', r.watchOut.join('\n'), icon: Icons.edit_note_rounded, color: DesignColors.moodAnxious),
+        if (r.watchOut.isNotEmpty) SizedBox(height: DesignSpacing.md),
+
+        // Reflection
+        if (r.reflectionSuggestion.isNotEmpty)
+          _section('Gợi ý phản tư', r.reflectionSuggestion, icon: Icons.auto_awesome, color: DesignColors.pearlCTA),
+        if (r.reflectionSuggestion.isNotEmpty) SizedBox(height: DesignSpacing.md),
+
+        // Question
+        if (r.reflectionQuestion.isNotEmpty)
+          _section('Câu hỏi hôm nay', r.reflectionQuestion, icon: Icons.edit_note_rounded, color: DesignColors.lavenderMist),
+        if (r.reflectionQuestion.isNotEmpty) SizedBox(height: DesignSpacing.xl),
+
+        // Missing fields notes
+        if (r.missingHour)
+          Padding(
+            padding: EdgeInsets.only(bottom: DesignSpacing.sm),
+            child: Text('⚠ Giờ sinh chưa có nên phần phân tích chỉ nên xem như gợi ý rất nhẹ.',
+              style: TextStyle(fontSize: 12, color: DesignColors.moodAnxious, height: 1.4)),
+          ),
+        if (r.missingPlace)
+          Padding(
+            padding: EdgeInsets.only(bottom: DesignSpacing.sm),
+            child: Text('Nơi sinh có thể giúp cá nhân hóa thêm trong các phiên bản sau.',
+              style: TextStyle(fontSize: 12, color: DesignColors.softMuted, height: 1.4)),
+          ),
+
+        // Safety note
+        Container(
+          width: double.infinity,
+          padding: EdgeInsets.all(DesignSpacing.md),
+          decoration: BoxDecoration(
+            color: DesignColors.plumTaupe.withValues(alpha: 0.5),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Icon(Icons.shield_outlined, color: DesignColors.softMuted, size: 14),
+            SizedBox(width: 8),
+            Expanded(
+              child: Text(r.safetyNote,
+                style: TextStyle(fontSize: 11, color: DesignColors.softMuted, height: 1.4)),
+            ),
+          ]),
+        ),
+        SizedBox(height: DesignSpacing.xl),
+      ]),
+    );
+  }
+
+  Widget _section(String title, String text, {IconData? icon, Color? color}) {
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(DesignSpacing.lg),
+      decoration: BoxDecoration(
+        color: DesignColors.plumTaupe,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: DesignColors.softBorder),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        if (icon != null)
+          Padding(
+            padding: EdgeInsets.only(bottom: 8),
+            child: Row(children: [
+              Icon(icon, color: color ?? DesignColors.lavenderMist, size: 16),
+              SizedBox(width: 8),
+              Text(title, style: TextStyle(fontSize: 11, color: color ?? DesignColors.lavenderMist)),
+            ]),
+          ),
+        Text(text, style: TextStyle(fontSize: 14, color: DesignColors.mutedBeige, height: 1.6)),
+      ]),
+    );
+  }
+}
