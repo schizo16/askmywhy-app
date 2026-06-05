@@ -21,6 +21,7 @@ import '../features/composite_chart/presentation/birth_input_screen.dart';
 import '../features/composite_chart/presentation/result_screen.dart';
 import '../features/composite_chart/domain/birth_profile.dart';
 import '../features/profile/presentation/profile_screen.dart';
+import '../features/reflect/presentation/reflect_hub_screen.dart';
 import 'today_screen.dart';
 
 /// Creates the app router with all routes.
@@ -37,6 +38,10 @@ GoRouter createRouter(LocalStorage storage) {
       GoRoute(
         path: '/home',
         builder: (context, state) => const TodayScreen(),
+      ),
+      GoRoute(
+        path: '/reflect-hub',
+        builder: (context, state) => const ReflectHubScreen(),
       ),
       GoRoute(
         path: '/mood-checkin',

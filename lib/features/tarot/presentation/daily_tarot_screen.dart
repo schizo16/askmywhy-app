@@ -10,7 +10,6 @@ import '../../../core/design/design_typography.dart';
 import '../../../core/design/design_shadows.dart';
 import '../../../core/design/design_gradients.dart';
 import '../../../core/storage/local_storage.dart';
-import '../../../core/auth/auth_state.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_fallback.dart';
 import '../../../shared/components/mystic_components.dart';
@@ -172,42 +171,34 @@ class _DailyTarotScreenState extends State<DailyTarotScreen>
       }
     } catch (_) {}
 
-    final auth = context.read<AuthState>();
     final today = DateFormat('yyyy-MM-dd').format(DateTime.now());
 
-    // If authenticated, try backend first
-    if (auth.canCallApi) {
-      final api = context.read<ApiClient>();
-      await apiWithFallback(
-        apiCall: () async {
-          final svc = DailyReadingApiService(api);
-          // Try GET today first
-          final existing = await svc.getTodayReading(date: today);
-          if (existing != null) {
-            if (mounted) setState(() { _cardData = _CardData.fromServer(existing); _loading = false; });
-            return;
-          }
-          // No reading for today yet — create one with mood context
-          final created = await svc.createDailyReading(
-            mood: moodContext.isNotEmpty ? moodContext : null,
-            predictedState: predictedState.isNotEmpty ? predictedState : null,
-            localDate: today,
-          );
-          if (mounted) setState(() { _cardData = _CardData.fromServer(created); _loading = false; });
-        },
-        fallback: () async {
-          _cardData = _TarotPool.pickForMood(moodContext);
-          await Future.delayed(const Duration(milliseconds: 400));
-          if (mounted) setState(() => _loading = false);
-        },
-        logLabel: 'daily-reading',
-      );
-    } else {
-      // Guest mode — local fallback
-      _cardData = _TarotPool.pickForMood(moodContext);
-      await Future.delayed(const Duration(milliseconds: 400));
-      if (mounted) setState(() => _loading = false);
-    }
+    // Always try backend first — guest-accessible endpoints
+    final api = context.read<ApiClient>();
+    await apiWithFallback(
+      apiCall: () async {
+        final svc = DailyReadingApiService(api);
+        // Try GET today first
+        final existing = await svc.getTodayReading(date: today);
+        if (existing != null) {
+          if (mounted) setState(() { _cardData = _CardData.fromServer(existing); _loading = false; });
+          return;
+        }
+        // No reading for today yet — create one with mood context
+        final created = await svc.createDailyReading(
+          mood: moodContext.isNotEmpty ? moodContext : null,
+          predictedState: predictedState.isNotEmpty ? predictedState : null,
+          localDate: today,
+        );
+        if (mounted) setState(() { _cardData = _CardData.fromServer(created); _loading = false; });
+      },
+      fallback: () async {
+        _cardData = _TarotPool.pickForMood(moodContext);
+        await Future.delayed(const Duration(milliseconds: 400));
+        if (mounted) setState(() => _loading = false);
+      },
+      logLabel: 'daily-reading',
+    );
   }
 
   @override

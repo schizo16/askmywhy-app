@@ -6,8 +6,6 @@ import '../../../core/design/design_colors.dart';
 import '../../../core/design/design_spacing.dart';
 import '../../../core/design/design_radius.dart';
 import '../../../core/design/design_typography.dart';
-import '../../../core/storage/local_storage.dart';
-import '../../../core/auth/auth_state.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_fallback.dart';
 import '../../../shared/visual_assets.dart';
@@ -44,48 +42,44 @@ class _TarotTopicReadingScreenState extends State<TarotTopicReadingScreen> {
   }
 
   Future<void> _load() async {
-    final auth = context.read<AuthState>();
     final topic = widget.topic;
     final today = DateFormat('yyyy-MM-dd').format(DateTime.now());
     final readingType = _topicReadingTypes[topic] ?? 'daily_tarot';
 
-    if (auth.canCallApi) {
-      final api = context.read<ApiClient>();
-      await apiWithFallback(
-        apiCall: () async {
-          final svc = DailyReadingApiService(api);
-          // Try GET today first
-          final existing = await svc.getTodayReading(
-            date: today,
-            readingType: readingType,
-          );
-          if (existing != null) {
-            if (mounted) setState(() {
-              _reading = _fromServer(existing, topic);
-              _revealed = true;
-              _loading = false;
-            });
-            return;
-          }
-          // No reading yet — create one
-          final created = await svc.createDailyReading(
-            readingType: readingType,
-            localDate: today,
-          );
+    // Always try backend first — guest-accessible endpoints
+    final api = context.read<ApiClient>();
+    await apiWithFallback(
+      apiCall: () async {
+        final svc = DailyReadingApiService(api);
+        // Try GET today first
+        final existing = await svc.getTodayReading(
+          date: today,
+          readingType: readingType,
+        );
+        if (existing != null) {
           if (mounted) setState(() {
-            _reading = _fromServer(created, topic);
+            _reading = _fromServer(existing, topic);
             _revealed = true;
             _loading = false;
           });
-        },
-        fallback: () async {
-          _useLocal();
-        },
-        logLabel: 'topic-reading',
-      );
-    } else {
-      _useLocal();
-    }
+          return;
+        }
+        // No reading yet — create one
+        final created = await svc.createDailyReading(
+          readingType: readingType,
+          localDate: today,
+        );
+        if (mounted) setState(() {
+          _reading = _fromServer(created, topic);
+          _revealed = true;
+          _loading = false;
+        });
+      },
+      fallback: () async {
+        _useLocal();
+      },
+      logLabel: 'topic-reading',
+    );
   }
 
   void _useLocal() {

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
-import '../../../core/storage/local_storage.dart';
 import '../../../core/auth/auth_state.dart';
 import '../../../core/design/design_colors.dart';
 import '../../../core/design/design_spacing.dart';
@@ -17,9 +16,7 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final storage = context.read<LocalStorage>();
     final auth = context.watch<AuthState>();
-    final onboardingData = storage.getJson('onboarding_state');
 
     return MysticBackground(
       child: Scaffold(
@@ -46,21 +43,6 @@ class ProfileScreen extends StatelessWidget {
               child: Icon(Icons.person, color: DesignColors.ctaText, size: 32),
             ),
             SizedBox(height: DesignSpacing.lg),
-            Text(
-              onboardingData?['nickname'] ?? (auth.isAuthenticated ? 'Đã đăng nhập' : 'Hành trình của bạn'),
-              style: DesignTypography.heading, textAlign: TextAlign.center),
-            SizedBox(height: DesignSpacing.sm),
-            Text(
-              auth.isAuthenticated
-                  ? 'Đã đồng bộ hồ sơ'
-                  : onboardingData != null
-                      ? 'Đã hoàn thành thiết lập'
-                      : 'Thông tin cá nhân sẽ xuất hiện ở đây sau khi bạn thiết lập hồ sơ.',
-              style: DesignTypography.bodySmall,
-              textAlign: TextAlign.center,
-            ),
-
-            SizedBox(height: DesignSpacing.xxl),
 
             // Auth section
             MysticCard(
@@ -131,31 +113,6 @@ class ProfileScreen extends StatelessWidget {
 
             SizedBox(height: DesignSpacing.lg),
 
-            // Birth profile
-            MysticCard(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [
-                  Icon(Icons.cake_outlined, color: DesignColors.lavenderMist.withValues(alpha: 0.7), size: 18),
-                  SizedBox(width: 8),
-                  Text('Hồ sơ sinh', style: DesignTypography.caption),
-                ]),
-                SizedBox(height: DesignSpacing.lg),
-                _infoRow('Tên', onboardingData?['nickname'] ?? '—'),
-                _infoRow('Ngày sinh', onboardingData?['birth_date'] ?? '—'),
-                _infoRow('Giờ sinh', onboardingData?['birth_time'] ?? '—'),
-                _infoRow('Nơi sinh', onboardingData?['birth_place'] ?? '—'),
-                _infoRow('Giới tính', onboardingData?['gender'] ?? '—'),
-                if (onboardingData == null)
-                  Padding(
-                    padding: EdgeInsets.only(top: DesignSpacing.md),
-                    child: Text('Bạn có thể thêm thông tin sinh để cá nhân hóa thông điệp hơn.',
-                      style: DesignTypography.bodySmall.copyWith(color: DesignColors.softMuted)),
-                  ),
-              ]),
-            ),
-
-            SizedBox(height: DesignSpacing.lg),
-            _linkItem(Icons.auto_stories_rounded, 'Lá số tổng hợp', () => context.push('/composite-chart')),
             _linkItem(Icons.settings_outlined, 'Cài đặt', () => context.push('/settings')),
             _linkItem(Icons.shield_outlined, 'Quyền riêng tư', () {}),
             _linkItem(Icons.info_outline, 'Giới thiệu', () {}),
@@ -175,19 +132,6 @@ class ProfileScreen extends StatelessWidget {
             ),
           ]),
         ),
-      ),
-    );
-  }
-
-  Widget _infoRow(String label, String value) {
-    return Padding(
-      padding: EdgeInsets.only(bottom: DesignSpacing.sm),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(label, style: DesignTypography.bodySmall.copyWith(color: DesignColors.softMuted)),
-          Text(value, style: DesignTypography.body.copyWith(fontWeight: FontWeight.w500, color: DesignColors.mutedBeige)),
-        ],
       ),
     );
   }

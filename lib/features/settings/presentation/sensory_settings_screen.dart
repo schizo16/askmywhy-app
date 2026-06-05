@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:go_router/go_router.dart';
 import '../../../core/storage/local_storage.dart';
 import '../../../core/design/design_colors.dart';
 import '../../../core/design/design_spacing.dart';
@@ -86,165 +87,188 @@ class _SensorySettingsScreenState extends State<SensorySettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: DesignColors.ctaText,
-      appBar: AppBar(
+    return Container(
+      color: DesignColors.deepAubergine,
+      child: Scaffold(
         backgroundColor: Colors.transparent,
-        title: Text('Cảm biến & Âm thanh', style: DesignTypography.title),
-      ),
-      body: ListView(
-        padding: EdgeInsets.all(DesignSpacing.screen),
-        children: [
-          // Sound
-          Text('Âm thanh', style: DesignTypography.title),
-          SizedBox(height: DesignSpacing.md),
-          _buildGlassCard([
-            SwitchListTile(
-              title: Text('Bật âm thanh', style: DesignTypography.body),
-              subtitle: Text('Âm thanh nền khi tập trung', style: DesignTypography.bodySmall),
-              value: _soundEnabled,
-              onChanged: (v) => setState(() { _soundEnabled = v; _setBool('setting_sound', v); }),
-              activeColor: DesignColors.lavenderMist,
-            ),
-            if (_soundEnabled) ...[
-              Divider(height: 1, color: DesignColors.softBorder),
-              Padding(
-                padding: EdgeInsets.all(DesignSpacing.lg),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Âm thanh mặc định', style: DesignTypography.body),
-                    SizedBox(height: DesignSpacing.sm),
-                    Wrap(spacing: 8, runSpacing: 8,
-                      children: _soundscapes.map((s) {
-                        final sel = _selectedSoundscape == s;
-                        return ChoiceChip(
-                          label: Text(_soundscapeLabels[s] ?? s, style: TextStyle(fontSize: 12, color: sel ? DesignColors.lavenderMist : DesignColors.mutedBeige)),
-                          selected: sel,
-                          onSelected: (v) => setState(() { _selectedSoundscape = s; _setString('setting_soundscape', s); }),
-                          selectedColor: DesignColors.lavenderMist.withValues(alpha: 0.15),
-                          backgroundColor: DesignColors.plumTaupe,
-                          side: BorderSide(color: sel ? DesignColors.lavenderMist : DesignColors.softBorder),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DesignRadius.pill)),
-                        );
-                      }).toList(),
-                    ),
-                  ],
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          title: Text('Cảm biến & Âm thanh', style: DesignTypography.title),
+          leading: GestureDetector(
+            onTap: () => context.pop(),
+            child: Icon(Icons.close, color: DesignColors.softMuted, size: 22),
+          ),
+        ),
+        body: ListView(
+          padding: EdgeInsets.all(DesignSpacing.screen),
+          children: [
+            // Sound
+            _sectionHeader('Âm thanh'),
+            SizedBox(height: DesignSpacing.md),
+            _sectionCard(
+              children: [
+                SwitchListTile(
+                  title: Text('Bật âm thanh', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: DesignColors.warmIvory)),
+                  subtitle: Text('Âm thanh nền khi tập trung', style: TextStyle(fontSize: 12, color: DesignColors.softMuted)),
+                  value: _soundEnabled,
+                  onChanged: (v) => setState(() { _soundEnabled = v; _setBool('setting_sound', v); }),
+                  activeColor: DesignColors.lavenderMist,
                 ),
-              ),
-            ],
-          ]),
-          SizedBox(height: DesignSpacing.xl),
-
-          // Haptic
-          Text('Rung', style: DesignTypography.title),
-          SizedBox(height: DesignSpacing.md),
-          _buildGlassCard([
-            SwitchListTile(
-              title: Text('Bật rung', style: DesignTypography.body),
-              subtitle: Text('Rung nhẹ khi tập thở và hoàn thành', style: DesignTypography.bodySmall),
-              value: _hapticEnabled,
-              onChanged: (v) => setState(() { _hapticEnabled = v; _setBool('setting_haptic', v); }),
-              activeColor: DesignColors.lavenderMist,
-            ),
-          ]),
-          SizedBox(height: DesignSpacing.xl),
-
-          // Theme
-          Text('Giao diện', style: DesignTypography.title),
-          SizedBox(height: DesignSpacing.md),
-          _buildGlassCard([
-            Padding(
-              padding: EdgeInsets.all(DesignSpacing.lg),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Chủ đề', style: DesignTypography.body),
-                  SizedBox(height: DesignSpacing.sm),
-                  Wrap(spacing: 8,
-                    children: _themeOptions.map((t) {
-                      final sel = _selectedTheme == t;
-                      return ChoiceChip(
-                        label: Text(_themeLabels[t] ?? t, style: TextStyle(color: sel ? DesignColors.lavenderMist : DesignColors.mutedBeige)),
-                        selected: sel,
-                        onSelected: (v) => setState(() { _selectedTheme = t; _setString('setting_theme', t); }),
-                        selectedColor: DesignColors.lavenderMist.withValues(alpha: 0.15),
-                        backgroundColor: DesignColors.plumTaupe,
-                        side: BorderSide(color: sel ? DesignColors.lavenderMist : DesignColors.softBorder),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DesignRadius.pill)),
-                      );
-                    }).toList(),
+                if (_soundEnabled) ...[
+                  Divider(height: 1, color: DesignColors.softBorder, indent: DesignSpacing.lg, endIndent: DesignSpacing.lg),
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(DesignSpacing.lg, DesignSpacing.sm, DesignSpacing.lg, DesignSpacing.lg),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Âm thanh mặc định', style: TextStyle(fontSize: 13, color: DesignColors.mutedBeige)),
+                        SizedBox(height: DesignSpacing.sm),
+                        Wrap(spacing: 8, runSpacing: 8,
+                          children: _soundscapes.map((s) {
+                            final sel = _selectedSoundscape == s;
+                            return ChoiceChip(
+                              label: Text(_soundscapeLabels[s] ?? s, style: TextStyle(fontSize: 12, color: sel ? DesignColors.lavenderMist : DesignColors.mutedBeige)),
+                              selected: sel,
+                              onSelected: (v) => setState(() { _selectedSoundscape = s; _setString('setting_soundscape', s); }),
+                              selectedColor: DesignColors.lavenderMist.withValues(alpha: 0.15),
+                              backgroundColor: DesignColors.plumTaupe,
+                              side: BorderSide(color: sel ? DesignColors.lavenderMist : DesignColors.softBorder),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DesignRadius.pill)),
+                            );
+                          }).toList(),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
+              ],
+            ),
+            SizedBox(height: DesignSpacing.xl),
+
+            // Haptic
+            _sectionHeader('Rung'),
+            SizedBox(height: DesignSpacing.md),
+            _sectionCard(
+              children: [
+                SwitchListTile(
+                  title: Text('Bật rung', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: DesignColors.warmIvory)),
+                  subtitle: Text('Rung nhẹ khi tập thở và hoàn thành', style: TextStyle(fontSize: 12, color: DesignColors.softMuted)),
+                  value: _hapticEnabled,
+                  onChanged: (v) => setState(() { _hapticEnabled = v; _setBool('setting_haptic', v); }),
+                  activeColor: DesignColors.lavenderMist,
+                ),
+              ],
+            ),
+            SizedBox(height: DesignSpacing.xl),
+
+            // Theme
+            _sectionHeader('Giao diện'),
+            SizedBox(height: DesignSpacing.md),
+            _sectionCard(
+              children: [
+                Padding(
+                  padding: EdgeInsets.all(DesignSpacing.lg),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Chủ đề', style: TextStyle(fontSize: 13, color: DesignColors.mutedBeige)),
+                      SizedBox(height: DesignSpacing.sm),
+                      Wrap(spacing: 8,
+                        children: _themeOptions.map((t) {
+                          final sel = _selectedTheme == t;
+                          return ChoiceChip(
+                            label: Text(_themeLabels[t] ?? t, style: TextStyle(color: sel ? DesignColors.lavenderMist : DesignColors.mutedBeige)),
+                            selected: sel,
+                            onSelected: (v) => setState(() { _selectedTheme = t; _setString('setting_theme', t); }),
+                            selectedColor: DesignColors.lavenderMist.withValues(alpha: 0.15),
+                            backgroundColor: DesignColors.plumTaupe,
+                            side: BorderSide(color: sel ? DesignColors.lavenderMist : DesignColors.softBorder),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DesignRadius.pill)),
+                          );
+                        }).toList(),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            SizedBox(height: DesignSpacing.xl),
+
+            // Notification
+            _sectionHeader('Nhắc nhở'),
+            SizedBox(height: DesignSpacing.md),
+            _sectionCard(
+              children: [
+                SwitchListTile(
+                  title: Text('Nhắc nhở hàng ngày', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: DesignColors.warmIvory)),
+                  subtitle: Text('Thông báo nhẹ nhàng vào buổi tối để check-in cảm xúc', style: TextStyle(fontSize: 12, color: DesignColors.softMuted)),
+                  value: _reminderEnabled,
+                  onChanged: _toggleReminder,
+                  activeColor: DesignColors.lavenderMist,
+                ),
+                if (_reminderEnabled) ...[
+                  Divider(height: 1, color: DesignColors.softBorder, indent: DesignSpacing.lg, endIndent: DesignSpacing.lg),
+                  ListTile(
+                    title: Text('Giờ nhắc', style: TextStyle(fontSize: 14, color: DesignColors.warmIvory)),
+                    subtitle: Text(_reminderTime.format(context), style: TextStyle(fontSize: 12, color: DesignColors.softMuted)),
+                    trailing: Icon(Icons.access_time, color: DesignColors.softMuted, size: 20),
+                    onTap: _pickReminderTime,
+                  ),
+                ],
+              ],
+            ),
+            SizedBox(height: DesignSpacing.xl),
+
+            // Reset onboarding
+            Center(
+              child: TextButton(
+                onPressed: () {
+                  final s = context.read<LocalStorage>();
+                  s.setOnboardingComplete(false);
+                  s.remove('onboarding_state');
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Đã reset onboarding. Khởi động lại app để thấy thay đổi.')),
+                  );
+                },
+                child: Text('Reset onboarding', style: TextStyle(color: DesignColors.softMuted, fontSize: 12)),
               ),
             ),
-          ]),
-          SizedBox(height: DesignSpacing.xl),
 
-          // Notification
-          Text('Nhắc nhở', style: DesignTypography.title),
-          SizedBox(height: DesignSpacing.md),
-          _buildGlassCard([
-            SwitchListTile(
-              title: Text('Nhắc nhở hàng ngày', style: DesignTypography.body),
-              subtitle: Text('Thông báo nhẹ nhàng vào buổi tối để check-in cảm xúc', style: DesignTypography.bodySmall),
-              value: _reminderEnabled,
-              onChanged: _toggleReminder,
-              activeColor: DesignColors.lavenderMist,
-            ),
-            if (_reminderEnabled) ...[
-              Divider(height: 1, color: DesignColors.softBorder),
-              ListTile(
-                title: Text('Giờ nhắc', style: DesignTypography.body),
-                subtitle: Text(_reminderTime.format(context), style: DesignTypography.bodySmall),
-                trailing: Icon(Icons.access_time, color: DesignColors.softMuted, size: 20),
-                onTap: _pickReminderTime,
+            SizedBox(height: DesignSpacing.xl),
+
+            // Disclaimer
+            Container(
+              width: double.infinity,
+              padding: EdgeInsets.all(DesignSpacing.md),
+              decoration: BoxDecoration(
+                color: DesignColors.plumTaupe.withValues(alpha: 0.5),
+                borderRadius: BorderRadius.circular(DesignRadius.md),
               ),
-            ],
-          ]),
-          SizedBox(height: DesignSpacing.xl),
-
-          // Reset onboarding
-          Center(
-            child: TextButton(
-              onPressed: () {
-                final s = context.read<LocalStorage>();
-                s.setOnboardingComplete(false);
-                s.remove('onboarding_state');
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Đã reset onboarding. Khởi động lại app để thấy thay đổi.')),
-                );
-              },
-              child: Text('Reset onboarding', style: TextStyle(color: DesignColors.softMuted, fontSize: 12)),
+              child: Text(
+                AppConfig().disclaimer,
+                style: TextStyle(fontSize: 11, color: DesignColors.softMuted, height: 1.5),
+                textAlign: TextAlign.center,
+              ),
             ),
-          ),
-
-          SizedBox(height: DesignSpacing.xl),
-
-          // Disclaimer
-          Container(
-            padding: EdgeInsets.all(DesignSpacing.lg),
-            decoration: BoxDecoration(
-              color: DesignColors.ctaText.withValues(alpha: 0.5),
-              borderRadius: BorderRadius.circular(DesignRadius.md),
-            ),
-            child: Text(
-              AppConfig().disclaimer,
-              style: DesignTypography.bodySmall.copyWith(color: DesignColors.softMuted, fontSize: 12, height: 1.5),
-              textAlign: TextAlign.center,
-            ),
-          ),
-        ],
+            SizedBox(height: DesignSpacing.xxl),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildGlassCard(List<Widget> children) {
+  Widget _sectionHeader(String title) {
+    return Text(title,
+      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: DesignColors.lavenderMist, letterSpacing: 0.5));
+  }
+
+  Widget _sectionCard({required List<Widget> children}) {
     return Container(
+      width: double.infinity,
       decoration: BoxDecoration(
         color: DesignColors.plumTaupe,
-        borderRadius: BorderRadius.circular(DesignRadius.lg),
-        border: Border.all(color: DesignColors.softBorder, width: 0.5),
+        borderRadius: BorderRadius.circular(DesignRadius.md),
+        border: Border.all(color: DesignColors.softBorder),
       ),
       child: Column(children: children),
     );

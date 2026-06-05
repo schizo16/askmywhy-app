@@ -10,9 +10,8 @@ class AppConfig {
 
   // API Base URL — production serves API at /api/v1/...
   String get baseUrl {
-    if (isProduction) return 'https://askmywhy.com';
     if (isStaging) return 'https://staging-api.askmewhy.com';
-    return 'http://localhost:8080';
+    return 'https://askmywhy.com';
   }
 
   // Timeouts

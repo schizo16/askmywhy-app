@@ -57,7 +57,7 @@ class _TodayScreenState extends State<TodayScreen>
 
   void _switchTab(int index) {
     if (index == 0) { setState(() => _currentTab = 0); return; }
-    final routes = ['', '/daily-reading', '/calm/breathing', '/insight', '/profile'];
+    final routes = ['', '/reflect-hub', '/calm/breathing', '/insight', '/profile'];
     context.push(routes[index]);
   }
 
@@ -164,50 +164,6 @@ class _TodayScreenState extends State<TodayScreen>
             SizedBox(width: DesignSpacing.sm),
             Expanded(
               child: Text('Mở thông điệp hôm nay',
-                style: const TextStyle(fontSize: 13, color: DesignColors.mutedBeige)),
-            ),
-            Icon(Icons.chevron_right, color: DesignColors.softMuted, size: 16),
-          ]),
-        ),
-      ),
-      SizedBox(height: DesignSpacing.md),
-      // Relationship reflection entry
-      GestureDetector(
-        onTap: () => context.push('/relationship-reflection'),
-        child: Container(
-          padding: EdgeInsets.all(DesignSpacing.lg),
-          decoration: BoxDecoration(
-            color: DesignColors.plumTaupe,
-            borderRadius: BorderRadius.circular(DesignRadius.md),
-            border: Border.all(color: DesignColors.softBorder),
-          ),
-          child: Row(children: [
-            Icon(Icons.favorite_outline_rounded, color: DesignColors.lavenderMist.withValues(alpha: 0.5), size: 18),
-            SizedBox(width: DesignSpacing.sm),
-            Expanded(
-              child: Text('Thấu hiểu kết nối',
-                style: const TextStyle(fontSize: 13, color: DesignColors.mutedBeige)),
-            ),
-            Icon(Icons.chevron_right, color: DesignColors.softMuted, size: 16),
-          ]),
-        ),
-      ),
-      SizedBox(height: DesignSpacing.md),
-      // Tarot Topics entry
-      GestureDetector(
-        onTap: () => context.push('/tarot-topics'),
-        child: Container(
-          padding: EdgeInsets.all(DesignSpacing.lg),
-          decoration: BoxDecoration(
-            color: DesignColors.plumTaupe,
-            borderRadius: BorderRadius.circular(DesignRadius.md),
-            border: Border.all(color: DesignColors.softBorder),
-          ),
-          child: Row(children: [
-            Icon(Icons.auto_stories_rounded, color: DesignColors.lavenderMist.withValues(alpha: 0.5), size: 18),
-            SizedBox(width: DesignSpacing.sm),
-            Expanded(
-              child: Text('Tarot theo chủ đề',
                 style: const TextStyle(fontSize: 13, color: DesignColors.mutedBeige)),
             ),
             Icon(Icons.chevron_right, color: DesignColors.softMuted, size: 16),
@@ -327,7 +283,7 @@ class _TodayScreenState extends State<TodayScreen>
       activeIndex: _currentTab,
       items: [
         NavItem(icon: Icons.spa_rounded, label: 'Hôm nay', onTap: () => _switchTab(0)),
-        NavItem(icon: Icons.auto_stories_rounded, label: 'Reflect', onTap: () => _switchTab(1)),
+        NavItem(icon: Icons.auto_stories_rounded, label: 'Khám phá', onTap: () => _switchTab(1)),
         NavItem(icon: Icons.self_improvement_rounded, label: 'Calm', onTap: () => _switchTab(2)),
         NavItem(icon: Icons.insights_rounded, label: 'Insight', onTap: () => _switchTab(3)),
         NavItem(icon: Icons.person_outline_rounded, label: 'Cá nhân', onTap: () => _switchTab(4)),

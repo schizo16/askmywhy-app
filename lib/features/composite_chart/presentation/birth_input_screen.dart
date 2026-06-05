@@ -11,6 +11,8 @@ import '../domain/birth_profile.dart';
 import '../data/local_birth_store.dart';
 
 /// Birth profile input for composite chart.
+/// If the route extra is 'settings', acts as a save-only editor
+/// (no lá số generation after save).
 class BirthInputScreen extends StatefulWidget {
   const BirthInputScreen({super.key});
 
@@ -19,6 +21,7 @@ class BirthInputScreen extends StatefulWidget {
 }
 
 class _BirthInputScreenState extends State<BirthInputScreen> {
+  bool _isSettingsMode = false;
   final _nameCtrl = TextEditingController();
   DateTime? _birthDate;
   TimeOfDay? _birthTime;
@@ -30,6 +33,12 @@ class _BirthInputScreenState extends State<BirthInputScreen> {
     _nameCtrl.dispose();
     _placeCtrl.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _isSettingsMode = GoRouterState.of(context).extra == 'settings';
   }
 
   void _submit() {
@@ -44,7 +53,12 @@ class _BirthInputScreenState extends State<BirthInputScreen> {
     );
     final storage = context.read<LocalStorage>();
     LocalBirthStore.save(storage, profile);
-    context.push('/composite-chart/result', extra: profile);
+    if (_isSettingsMode) {
+      // Save-only: go back to Settings
+      context.pop();
+    } else {
+      context.push('/composite-chart/result', extra: profile);
+    }
   }
 
   @override

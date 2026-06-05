@@ -30,8 +30,8 @@ class TarotTopicsScreen extends StatelessWidget {
             Text('Bạn muốn nhìn lại điều gì?',
               style: TextStyle(fontSize: 17, fontWeight: FontWeight.w500, color: DesignColors.warmIvory)),
             SizedBox(height: DesignSpacing.sm),
-            Text('Chọn một chủ đề để mở lá bài phản tư hôm nay.',
-              style: TextStyle(fontSize: 14, color: DesignColors.softMuted)),
+            Text('Không phải để dự đoán chắc chắn. Hãy xem lá bài như một biểu tượng để mở ra một góc nhìn mới.',
+              style: TextStyle(fontSize: 14, color: DesignColors.softMuted, height: 1.5)),
             SizedBox(height: DesignSpacing.xxl),
             ...TarotTopic.values.map((t) => Padding(
               padding: EdgeInsets.only(bottom: DesignSpacing.md),
