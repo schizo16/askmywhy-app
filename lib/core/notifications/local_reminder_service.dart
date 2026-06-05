@@ -106,8 +106,8 @@ class LocalReminderService {
   Future<void> scheduleDaily(int hour, int minute) async {
     await _ensureChannel();
 
-    // Cancel existing notifications first
-    await cancelAll();
+    // Cancel existing ritual notification only (not water reminders)
+    await _plugin.cancel(0);
 
     // Pick a random gentle message
     final message = _gentleMessages[DateTime.now().millisecondsSinceEpoch % _gentleMessages.length];
