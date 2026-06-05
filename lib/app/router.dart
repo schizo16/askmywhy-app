@@ -22,6 +22,9 @@ import '../features/composite_chart/presentation/result_screen.dart';
 import '../features/composite_chart/domain/birth_profile.dart';
 import '../features/profile/presentation/profile_screen.dart';
 import '../features/reflect/presentation/reflect_hub_screen.dart';
+import '../features/journal/presentation/journal_home_screen.dart';
+import '../features/journal/presentation/journal_editor_screen.dart';
+import '../features/journal/presentation/journal_detail_screen.dart';
 import 'today_screen.dart';
 
 /// Creates the app router with all routes.
@@ -105,6 +108,21 @@ GoRouter createRouter(LocalStorage storage) {
       GoRoute(
         path: '/composite-chart',
         builder: (context, state) => const CompositeChartEntryScreen(),
+      ),
+      GoRoute(
+        path: '/journal',
+        builder: (context, state) => const JournalHomeScreen(),
+      ),
+      GoRoute(
+        path: '/journal/new',
+        builder: (context, state) => const JournalEditorScreen(),
+      ),
+      GoRoute(
+        path: '/journal/:id',
+        builder: (context, state) {
+          final id = state.pathParameters['id'] ?? '';
+          return JournalDetailScreen(entryId: id);
+        },
       ),
       GoRoute(
         path: '/composite-chart/input',
