@@ -28,6 +28,7 @@ import '../features/reflect/presentation/reflect_hub_screen.dart';
 import '../features/journal/presentation/journal_home_screen.dart';
 import '../features/journal/presentation/journal_editor_screen.dart';
 import '../features/journal/presentation/journal_detail_screen.dart';
+import '../features/daily_care/presentation/daily_care_screen.dart';
 import 'today_screen.dart';
 
 /// Creates the app router with all routes.
@@ -119,6 +120,10 @@ GoRouter createRouter(LocalStorage storage) {
       GoRoute(
         path: '/journal/new',
         builder: (context, state) => const JournalEditorScreen(),
+      ),
+      GoRoute(
+        path: '/daily-care',
+        builder: (context, state) => const DailyCareScreen(),
       ),
       GoRoute(
         path: '/journal/:id',
