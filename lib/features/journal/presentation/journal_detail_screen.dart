@@ -7,6 +7,7 @@ import '../../../core/design/design_spacing.dart';
 import '../../../core/design/design_radius.dart';
 import '../../../core/design/design_typography.dart';
 import '../../../core/storage/local_storage.dart';
+import '../../share/presentation/share_sheet.dart';
 import '../domain/journal_entry.dart';
 import '../data/local_journal_store.dart';
 
@@ -76,6 +77,22 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
             child: Icon(Icons.close, color: DesignColors.softMuted, size: 22),
           ),
           actions: [
+            GestureDetector(
+              onTap: () {
+                final e = _entry;
+                if (e == null) return;
+                ShareSheet.show(
+                  context: context,
+                  body: e.body,
+                  title: e.title,
+                  sourceLabel: e.source?.displayName,
+                );
+              },
+              child: Padding(
+                padding: EdgeInsets.only(right: DesignSpacing.sm),
+                child: Icon(Icons.share_outlined, color: DesignColors.lavenderMist, size: 20),
+              ),
+            ),
             GestureDetector(
               onTap: _delete,
               child: Padding(

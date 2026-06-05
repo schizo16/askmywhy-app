@@ -9,6 +9,7 @@ import '../../../core/network/api_client.dart';
 import '../../../core/auth/auth_state.dart';
 import '../../../core/network/api_fallback.dart';
 import '../../../core/utils/haptic_service.dart';
+import '../../share/presentation/share_sheet.dart';
 import '../domain/mood.dart';
 import '../domain/reason_tag.dart';
 import '../domain/checkin_result.dart';
@@ -468,6 +469,21 @@ class _MoodCheckinScreenState extends State<MoodCheckinScreen> {
                   child: Text('Thử bài tập thở',
                     style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
                 ),
+              ),
+              SizedBox(height: DesignSpacing.md),
+              GestureDetector(
+                onTap: () => ShareSheet.show(
+                  context: context,
+                  body: r.reflectionPrompt ?? 'Hôm nay mình đã check-in cảm xúc.',
+                  subtitle: r.suggestedAction,
+                  sourceLabel: 'Check-in cảm xúc',
+                ),
+                child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  Icon(Icons.share_outlined, color: DesignColors.softMuted, size: 14),
+                  SizedBox(width: 6),
+                  Text('Chia sẻ thông điệp',
+                    style: TextStyle(fontSize: 12, color: DesignColors.softMuted)),
+                ]),
               ),
               SizedBox(height: DesignSpacing.md),
               TextButton(

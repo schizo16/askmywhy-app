@@ -15,6 +15,7 @@ import '../../../core/network/api_fallback.dart';
 import '../../../core/utils/haptic_service.dart';
 import '../../../shared/components/mystic_components.dart';
 import '../../../shared/visual_assets.dart';
+import '../../share/presentation/share_sheet.dart';
 import '../../mood_checkin/data/local_mood_checkin.dart';
 import '../../mood_checkin/domain/mood.dart';
 import '../data/tarot_service.dart';
@@ -236,7 +237,19 @@ class _DailyTarotScreenState extends State<DailyTarotScreen>
       Text('Lá bài hôm nay',
         style: DesignTypography.caption),
       Spacer(),
-      SizedBox(width: 40),
+      if (_revealed)
+        GestureDetector(
+          onTap: () => ShareSheet.show(
+            context: context,
+            body: _cardData.message,
+            title: '${_cardData.name} — ${_cardData.meaning}',
+            subtitle: _cardData.question,
+            sourceLabel: 'Lá bài hôm nay',
+          ),
+          child: Icon(Icons.share_outlined, color: DesignColors.lavenderMist, size: 20),
+        )
+      else
+        SizedBox(width: 40),
     ]);
   }
 

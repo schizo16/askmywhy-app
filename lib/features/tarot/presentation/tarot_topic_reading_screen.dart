@@ -9,6 +9,7 @@ import '../../../core/design/design_typography.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_fallback.dart';
 import '../../../shared/visual_assets.dart';
+import '../../share/presentation/share_sheet.dart';
 import '../data/daily_reading_service.dart';
 import '../domain/tarot_topic.dart';
 import '../domain/topic_reading_usecase.dart';
@@ -116,6 +117,22 @@ class _TarotTopicReadingScreenState extends State<TarotTopicReadingScreen> {
             onTap: () => context.pop(),
             child: Icon(Icons.close, color: DesignColors.softMuted, size: 22),
           ),
+          actions: [
+            if (_revealed)
+              GestureDetector(
+                onTap: () => ShareSheet.show(
+                  context: context,
+                  body: _reading?.message ?? '',
+                  title: _reading?.cardName,
+                  subtitle: _reading?.reflectionQuestion,
+                  sourceLabel: widget.topic.title,
+                ),
+                child: Padding(
+                  padding: EdgeInsets.only(right: DesignSpacing.md),
+                  child: Icon(Icons.share_outlined, color: DesignColors.lavenderMist, size: 20),
+                ),
+              ),
+          ],
         ),
         body: _loading
             ? Center(child: CircularProgressIndicator(strokeWidth: 2, color: DesignColors.lavenderMist))
