@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../core/storage/local_storage.dart';
 import '../core/design/design_colors.dart';
+import '../core/design/design_spacing.dart';
+import '../core/design/design_radius.dart';
+import '../core/design/design_typography.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
 import '../features/mood_checkin/presentation/mood_checkin_screen.dart';
 import '../features/tarot/presentation/daily_tarot_screen.dart';
@@ -139,54 +142,65 @@ GoRouter createRouter(LocalStorage storage) {
   );
 }
 
-/// Simple calm hub screen to browse exercises.
+/// Calm hub with Warm Lunar surface cards.
 class _CalmHubScreen extends StatelessWidget {
   const _CalmHubScreen();
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text('Thư giãn')),
-      body: Padding(
-        padding: EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Chọn bài tập', style: Theme.of(context).textTheme.headlineSmall),
-            SizedBox(height: 20),
-            _buildModuleCard(
-              context,
-              icon: Icons.air,
-              title: 'Thở chậm',
-              subtitle: '4s hít vào - 2s giữ - 6s thở ra',
-              color: DesignColors.lavenderMist,
-              route: '/calm/breathing',
-            ),
-            SizedBox(height: 12),
-            _buildModuleCard(
-              context,
-              icon: Icons.touch_app,
-              title: 'Grounding',
-              subtitle: 'Kỹ thuật 5-4-3-2-1 giác quan',
-              color: DesignColors.roseAsh,
-              route: '/calm/grounding',
-            ),
-            SizedBox(height: 12),
-            _buildModuleCard(
-              context,
-              icon: Icons.self_improvement,
-              title: 'Body Scan',
-              subtitle: 'Thả lỏng từng phần cơ thể',
-              color: DesignColors.softMuted,
-              route: '/calm/body-scan',
-            ),
-          ],
+    return Container(
+      color: DesignColors.deepAubergine,
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          title: Text('Thư giãn', style: DesignTypography.title),
+          leading: GestureDetector(
+            onTap: () => context.pop(),
+            child: Icon(Icons.close, color: DesignColors.softMuted, size: 22),
+          ),
+        ),
+        body: Padding(
+          padding: EdgeInsets.all(DesignSpacing.screen),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Chọn một cách nhẹ để đưa cơ thể quay lại hiện tại.',
+                style: TextStyle(fontSize: 14, color: DesignColors.softMuted, height: 1.5),
+              ),
+              SizedBox(height: DesignSpacing.xxl),
+              _moduleCard(context,
+                icon: Icons.air,
+                title: 'Thở chậm',
+                subtitle: '4s hít vào - 2s giữ - 6s thở ra',
+                color: DesignColors.lavenderMist,
+                route: '/calm/breathing',
+              ),
+              SizedBox(height: DesignSpacing.md),
+              _moduleCard(context,
+                icon: Icons.touch_app,
+                title: 'Grounding',
+                subtitle: 'Kỹ thuật 5-4-3-2-1 giác quan',
+                color: DesignColors.roseAsh,
+                route: '/calm/grounding',
+              ),
+              SizedBox(height: DesignSpacing.md),
+              _moduleCard(context,
+                icon: Icons.self_improvement,
+                title: 'Body Scan',
+                subtitle: 'Thả lỏng từng phần cơ thể',
+                color: DesignColors.softMuted,
+                route: '/calm/body-scan',
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildModuleCard(
+  Widget _moduleCard(
     BuildContext context, {
     required IconData icon,
     required String title,
@@ -194,17 +208,38 @@ class _CalmHubScreen extends StatelessWidget {
     required Color color,
     required String route,
   }) {
-    return Card(
-      child: ListTile(
-        contentPadding: EdgeInsets.all(16),
-        leading: CircleAvatar(
-          backgroundColor: color.withValues(alpha: 0.15),
-          child: Icon(icon, color: color),
+    return GestureDetector(
+      onTap: () => context.push(route),
+      child: Container(
+        width: double.infinity,
+        padding: EdgeInsets.all(DesignSpacing.lg),
+        decoration: BoxDecoration(
+          color: DesignColors.plumTaupe,
+          borderRadius: BorderRadius.circular(DesignRadius.md),
+          border: Border.all(color: DesignColors.softBorder),
         ),
-        title: Text(title, style: Theme.of(context).textTheme.titleMedium),
-        subtitle: Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
-        trailing: Icon(Icons.chevron_right),
-        onTap: () => context.push(route),
+        child: Row(children: [
+          Container(
+            width: 44, height: 44,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(DesignRadius.sm),
+              border: Border.all(color: color.withValues(alpha: 0.25)),
+            ),
+            child: Icon(icon, color: color, size: 22),
+          ),
+          SizedBox(width: DesignSpacing.md),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(title,
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: DesignColors.warmIvory)),
+              SizedBox(height: 4),
+              Text(subtitle,
+                style: TextStyle(fontSize: 12, color: DesignColors.softMuted)),
+            ]),
+          ),
+          Icon(Icons.chevron_right, color: DesignColors.softMuted.withValues(alpha: 0.5), size: 18),
+        ]),
       ),
     );
   }

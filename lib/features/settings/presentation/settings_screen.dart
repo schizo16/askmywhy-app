@@ -55,7 +55,7 @@ class SettingsScreen extends StatelessWidget {
                 SizedBox(
                   width: double.infinity,
                   child: OutlinedButton(
-                    onPressed: () => context.push('/composite-chart/input'),
+                    onPressed: () => context.push('/composite-chart/input', extra: 'settings'),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: DesignColors.lavenderMist,
                       side: BorderSide(color: DesignColors.softBorder),
