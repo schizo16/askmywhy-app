@@ -22,6 +22,7 @@ Thumbs.db
 android/.gradle/
 android/local.properties
 android/key.properties
+android/app/release-keystore.jks
 
 # iOS
 ios/Pods/
