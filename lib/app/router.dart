@@ -5,12 +5,15 @@ import '../core/design/design_colors.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
 import '../features/mood_checkin/presentation/mood_checkin_screen.dart';
 import '../features/tarot/presentation/daily_tarot_screen.dart';
+import '../features/tarot/presentation/tarot_topics_screen.dart';
+import '../features/tarot/presentation/tarot_topic_reading_screen.dart';
 import '../features/calm/presentation/breathing_screen.dart';
 import '../features/calm/presentation/grounding_screen.dart';
 import '../features/calm/presentation/body_scan_screen.dart';
 import '../features/insight/presentation/mood_calendar_screen.dart';
 import '../features/insight/presentation/weekly_insight_screen.dart';
 import '../features/relationship_reflection/presentation/reflection_screen.dart';
+import '../features/tarot/domain/tarot_topic.dart';
 import '../features/settings/presentation/sensory_settings_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
@@ -78,6 +81,17 @@ GoRouter createRouter(LocalStorage storage) {
       GoRoute(
         path: '/relationship-reflection',
         builder: (context, state) => const RelationshipReflectionScreen(),
+      ),
+      GoRoute(
+        path: '/tarot-topics',
+        builder: (context, state) => const TarotTopicsScreen(),
+      ),
+      GoRoute(
+        path: '/tarot-topics/reading',
+        builder: (context, state) {
+          final topic = state.extra as TarotTopic;
+          return TarotTopicReadingScreen(topic: topic);
+        },
       ),
     ],
   );

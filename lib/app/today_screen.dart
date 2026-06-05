@@ -192,6 +192,28 @@ class _TodayScreenState extends State<TodayScreen>
           ]),
         ),
       ),
+      SizedBox(height: DesignSpacing.md),
+      // Tarot Topics entry
+      GestureDetector(
+        onTap: () => context.push('/tarot-topics'),
+        child: Container(
+          padding: EdgeInsets.all(DesignSpacing.lg),
+          decoration: BoxDecoration(
+            color: DesignColors.plumTaupe,
+            borderRadius: BorderRadius.circular(DesignRadius.md),
+            border: Border.all(color: DesignColors.softBorder),
+          ),
+          child: Row(children: [
+            Icon(Icons.auto_stories_rounded, color: DesignColors.lavenderMist.withValues(alpha: 0.5), size: 18),
+            SizedBox(width: DesignSpacing.sm),
+            Expanded(
+              child: Text('Tarot theo chủ đề',
+                style: const TextStyle(fontSize: 13, color: DesignColors.mutedBeige)),
+            ),
+            Icon(Icons.chevron_right, color: DesignColors.softMuted, size: 16),
+          ]),
+        ),
+      ),
     ]);
   }
 
