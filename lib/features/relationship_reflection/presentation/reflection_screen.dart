@@ -127,9 +127,9 @@ class _RelationshipReflectionScreenState extends State<RelationshipReflectionScr
               width: double.infinity,
               padding: EdgeInsets.symmetric(horizontal: 20, vertical: 18),
               decoration: BoxDecoration(
-                color: DesignColors.plumTaupe,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: DesignColors.softBorder),
+                color: const Color(0x12FFFFFF),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: const Color(0x0CFFFFFF), width: 0.5),
               ),
               child: Row(children: [
                 Icon(Icons.spa_outlined, color: DesignColors.lavenderMist, size: 20),
@@ -160,9 +160,9 @@ class _RelationshipReflectionScreenState extends State<RelationshipReflectionScr
                 width: double.infinity,
                 padding: EdgeInsets.all(DesignSpacing.lg),
                 decoration: BoxDecoration(
-                  color: DesignColors.plumTaupe,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: DesignColors.softBorder),
+                  color: const Color(0x12FFFFFF),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: const Color(0x0CFFFFFF), width: 0.5),
                 ),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(children: [
@@ -184,9 +184,8 @@ class _RelationshipReflectionScreenState extends State<RelationshipReflectionScr
             width: double.infinity,
             padding: EdgeInsets.all(DesignSpacing.lg),
             decoration: BoxDecoration(
-              color: DesignColors.plumTaupe.withValues(alpha: 0.5),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: DesignColors.softBorder),
+              color: const Color(0x08FFFFFF),
+              borderRadius: BorderRadius.circular(20),
             ),
             child: Text('Khi bạn hoàn thành một bài phản tư, kết quả sẽ xuất hiện ở đây.',
               style: TextStyle(fontSize: 13, color: DesignColors.softMuted)),
@@ -222,7 +221,7 @@ class _RelationshipReflectionScreenState extends State<RelationshipReflectionScr
           borderRadius: BorderRadius.circular(4),
           child: LinearProgressIndicator(
             value: progress,
-            backgroundColor: DesignColors.softBorder,
+            backgroundColor: const Color(0x08FFFFFF),
             valueColor: AlwaysStoppedAnimation(DesignColors.pearlCTA),
             minHeight: 3,
           ),
@@ -234,9 +233,9 @@ class _RelationshipReflectionScreenState extends State<RelationshipReflectionScr
           width: double.infinity,
           padding: EdgeInsets.all(DesignSpacing.xl),
           decoration: BoxDecoration(
-            color: DesignColors.plumTaupe,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: DesignColors.softBorder),
+            color: const Color(0x14E8DEF8),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: const Color(0x1CE8DEF8), width: 0.5),
           ),
           child: Text(q.text,
             style: TextStyle(fontSize: 16, color: DesignColors.warmIvory, height: 1.5)),
@@ -252,9 +251,9 @@ class _RelationshipReflectionScreenState extends State<RelationshipReflectionScr
               width: double.infinity,
               padding: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
               decoration: BoxDecoration(
-                color: DesignColors.plumTaupe,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: DesignColors.softBorder),
+                color: const Color(0x12FFFFFF),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: const Color(0x0CFFFFFF), width: 0.5),
               ),
               child: Text(c.text,
                 style: TextStyle(fontSize: 14, color: DesignColors.mutedBeige)),
@@ -276,9 +275,9 @@ class _RelationshipReflectionScreenState extends State<RelationshipReflectionScr
           width: double.infinity,
           padding: EdgeInsets.all(DesignSpacing.xl),
           decoration: BoxDecoration(
-            color: DesignColors.plumTaupe,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: DesignColors.softBorder),
+            color: const Color(0x14E8DEF8),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: const Color(0x1CE8DEF8), width: 0.5),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(r.tendencyTitle,
@@ -295,9 +294,9 @@ class _RelationshipReflectionScreenState extends State<RelationshipReflectionScr
           width: double.infinity,
           padding: EdgeInsets.all(DesignSpacing.lg),
           decoration: BoxDecoration(
-            color: DesignColors.plumTaupe,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: DesignColors.softBorder),
+            color: const Color(0x12FFFFFF),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: const Color(0x0CFFFFFF), width: 0.5),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Icon(Icons.favorite_outline, color: DesignColors.lavenderMist, size: 18),
@@ -313,9 +312,9 @@ class _RelationshipReflectionScreenState extends State<RelationshipReflectionScr
           width: double.infinity,
           padding: EdgeInsets.all(DesignSpacing.lg),
           decoration: BoxDecoration(
-            color: DesignColors.plumTaupe,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: DesignColors.softBorder),
+            color: const Color(0x12FFFFFF),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: const Color(0x0CFFFFFF), width: 0.5),
           ),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Icon(Icons.auto_awesome, color: DesignColors.pearlCTA, size: 16),
@@ -337,9 +336,9 @@ class _RelationshipReflectionScreenState extends State<RelationshipReflectionScr
           width: double.infinity,
           padding: EdgeInsets.all(DesignSpacing.lg),
           decoration: BoxDecoration(
-            color: DesignColors.plumTaupe,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: DesignColors.softBorder),
+            color: const Color(0x12FFFFFF),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: const Color(0x0CFFFFFF), width: 0.5),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Icon(Icons.edit_note_rounded, color: DesignColors.lavenderMist, size: 18),
@@ -355,9 +354,9 @@ class _RelationshipReflectionScreenState extends State<RelationshipReflectionScr
           width: double.infinity,
           padding: EdgeInsets.all(DesignSpacing.lg),
           decoration: BoxDecoration(
-            color: DesignColors.plumTaupe,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: DesignColors.softBorder),
+            color: const Color(0x12FFFFFF),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: const Color(0x0CFFFFFF), width: 0.5),
           ),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Icon(Icons.spa_outlined, color: DesignColors.moodHappy, size: 16),
@@ -379,8 +378,8 @@ class _RelationshipReflectionScreenState extends State<RelationshipReflectionScr
           width: double.infinity,
           padding: EdgeInsets.all(DesignSpacing.md),
           decoration: BoxDecoration(
-            color: DesignColors.plumTaupe.withValues(alpha: 0.5),
-            borderRadius: BorderRadius.circular(12),
+            color: const Color(0x08FFFFFF),
+            borderRadius: BorderRadius.circular(20),
           ),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Icon(Icons.shield_outlined, color: DesignColors.softMuted, size: 14),
@@ -400,7 +399,7 @@ class _RelationshipReflectionScreenState extends State<RelationshipReflectionScr
             onPressed: _reset,
             style: ButtonStyle(
               padding: WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: 15)),
-              shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(28))),
+              shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
               backgroundColor: WidgetStatePropertyAll(DesignColors.pearlCTA),
               foregroundColor: WidgetStatePropertyAll(DesignColors.ctaText),
               elevation: WidgetStatePropertyAll(0),

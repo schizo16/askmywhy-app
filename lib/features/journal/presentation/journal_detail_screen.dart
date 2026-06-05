@@ -8,6 +8,7 @@ import '../../../core/design/design_spacing.dart';
 import '../../../core/design/design_radius.dart';
 import '../../../core/design/design_typography.dart';
 import '../../../core/storage/local_storage.dart';
+import '../../../shared/components/mystic_components.dart';
 import '../../share/presentation/share_sheet.dart';
 import '../domain/journal_entry.dart';
 import '../data/local_journal_store.dart';
@@ -42,7 +43,8 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: DesignColors.plumTaupe,
+        backgroundColor: const Color(0xFF2D2432),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text('Xóa bài viết?', style: TextStyle(color: DesignColors.warmIvory)),
         content: Text('Bài viết này sẽ không thể khôi phục.',
           style: TextStyle(color: DesignColors.softMuted)),
@@ -66,50 +68,47 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      color: DesignColors.deepAubergine,
-      child: Scaffold(
+    return MysticBackground(child: Scaffold(
+      backgroundColor: Colors.transparent,
+      appBar: AppBar(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(
-          backgroundColor: Colors.transparent,
-          title: Text('Nhật ký', style: DesignTypography.title),
-          leading: GestureDetector(
-            onTap: () => context.safePop(),
-            child: Icon(Icons.close, color: DesignColors.softMuted, size: 22),
-          ),
-          actions: [
-            GestureDetector(
-              onTap: () {
-                final e = _entry;
-                if (e == null) return;
-                ShareSheet.show(
-                  context: context,
-                  body: e.body,
-                  title: e.title,
-                  sourceLabel: e.source?.displayName,
-                );
-              },
-              child: Padding(
-                padding: EdgeInsets.only(right: DesignSpacing.sm),
-                child: Icon(Icons.share_outlined, color: DesignColors.lavenderMist, size: 20),
-              ),
-            ),
-            GestureDetector(
-              onTap: _delete,
-              child: Padding(
-                padding: EdgeInsets.only(right: DesignSpacing.md),
-                child: Icon(Icons.delete_outline, color: DesignColors.softMuted, size: 20),
-              ),
-            ),
-          ],
+        title: Text('Nhật ký', style: DesignTypography.title),
+        leading: GestureDetector(
+          onTap: () => context.safePop(),
+          child: Icon(Icons.close, color: DesignColors.softMuted, size: 22),
         ),
-        body: _loading
-            ? Center(child: CircularProgressIndicator(strokeWidth: 2, color: DesignColors.lavenderMist))
-            : _entry == null
-                ? Center(child: Text('Không tìm thấy bài viết.', style: TextStyle(color: DesignColors.softMuted)))
-                : _buildBody(),
+        actions: [
+          GestureDetector(
+            onTap: () {
+              final e = _entry;
+              if (e == null) return;
+              ShareSheet.show(
+                context: context,
+                body: e.body,
+                title: e.title,
+                sourceLabel: e.source?.displayName,
+              );
+            },
+            child: Padding(
+              padding: EdgeInsets.only(right: DesignSpacing.sm),
+              child: Icon(Icons.share_outlined, color: DesignColors.lavenderMist, size: 20),
+            ),
+          ),
+          GestureDetector(
+            onTap: _delete,
+            child: Padding(
+              padding: EdgeInsets.only(right: DesignSpacing.md),
+              child: Icon(Icons.delete_outline, color: DesignColors.softMuted, size: 20),
+            ),
+          ),
+        ],
       ),
-    );
+      body: _loading
+          ? Center(child: CircularProgressIndicator(strokeWidth: 2, color: DesignColors.lavenderMist))
+          : _entry == null
+              ? Center(child: Text('Không tìm thấy bài viết.', style: TextStyle(color: DesignColors.softMuted)))
+              : _buildBody(),
+    ));
   }
 
   Widget _buildBody() {
@@ -119,7 +118,6 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
     return SingleChildScrollView(
       padding: EdgeInsets.all(DesignSpacing.screen),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        // Date + source
         Row(children: [
           Text(dateStr, style: TextStyle(fontSize: 11, color: DesignColors.softMuted)),
           if (e.source != null) ...[
@@ -137,15 +135,14 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
         ]),
         SizedBox(height: DesignSpacing.lg),
 
-        // Prompt
         if (e.prompt != null) ...[
           Container(
             width: double.infinity,
             padding: EdgeInsets.symmetric(horizontal: DesignSpacing.md, vertical: DesignSpacing.sm),
             decoration: BoxDecoration(
               color: DesignColors.lavenderMist.withValues(alpha: 0.06),
-              borderRadius: BorderRadius.circular(DesignRadius.sm),
-              border: Border.all(color: DesignColors.lavenderMist.withValues(alpha: 0.15)),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: DesignColors.lavenderMist.withValues(alpha: 0.15), width: 0.5),
             ),
             child: Row(children: [
               Icon(Icons.auto_awesome, color: DesignColors.lavenderMist, size: 12),
@@ -159,29 +156,27 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
           SizedBox(height: DesignSpacing.md),
         ],
 
-        // Body
         Container(
           width: double.infinity,
           padding: EdgeInsets.all(DesignSpacing.lg),
           decoration: BoxDecoration(
-            color: DesignColors.plumTaupe,
-            borderRadius: BorderRadius.circular(DesignRadius.md),
-            border: Border.all(color: DesignColors.softBorder),
+            color: const Color(0x12FFFFFF),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: const Color(0x0CFFFFFF), width: 0.5),
           ),
           child: Text(e.body,
             style: TextStyle(fontSize: 14, color: DesignColors.mutedBeige, height: 1.8)),
         ),
 
-        // Tags
         if (e.tags.isNotEmpty) ...[
           SizedBox(height: DesignSpacing.md),
           Wrap(spacing: 4, runSpacing: 4,
             children: e.tags.map((t) => Container(
               padding: EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
-                color: DesignColors.plumTaupe,
-                borderRadius: BorderRadius.circular(DesignRadius.pill),
-                border: Border.all(color: DesignColors.softBorder),
+                color: const Color(0x08FFFFFF),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: const Color(0x0CFFFFFF), width: 0.5),
               ),
               child: Text(t, style: TextStyle(fontSize: 11, color: DesignColors.softMuted)),
             )).toList(),
@@ -190,13 +185,13 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
 
         SizedBox(height: DesignSpacing.xl),
 
-        // Safety note
         Container(
           width: double.infinity,
           padding: EdgeInsets.all(DesignSpacing.md),
           decoration: BoxDecoration(
-            color: DesignColors.plumTaupe.withValues(alpha: 0.5),
-            borderRadius: BorderRadius.circular(DesignRadius.sm),
+            color: const Color(0x08FFFFFF),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: const Color(0x08FFFFFF), width: 0.5),
           ),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Icon(Icons.shield_outlined, color: DesignColors.softMuted, size: 12),

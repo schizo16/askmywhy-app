@@ -133,8 +133,8 @@ class _SensorySettingsScreenState extends State<SensorySettingsScreen> {
                               selected: sel,
                               onSelected: (v) => setState(() { _selectedSoundscape = s; _setString('setting_soundscape', s); }),
                               selectedColor: DesignColors.lavenderMist.withValues(alpha: 0.15),
-                              backgroundColor: DesignColors.plumTaupe,
-                              side: BorderSide(color: sel ? DesignColors.lavenderMist : DesignColors.softBorder),
+                              backgroundColor: const Color(0x12FFFFFF),
+                              side: BorderSide(color: sel ? DesignColors.lavenderMist : DesignColors.softBorder, width: 0.5),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DesignRadius.pill)),
                             );
                           }).toList(),
@@ -182,8 +182,8 @@ class _SensorySettingsScreenState extends State<SensorySettingsScreen> {
                         selected: sel,
                         onSelected: (v) => setState(() { _selectedTheme = t; _setString('setting_theme', t); }),
                         selectedColor: DesignColors.lavenderMist.withValues(alpha: 0.15),
-                        backgroundColor: DesignColors.plumTaupe,
-                        side: BorderSide(color: sel ? DesignColors.lavenderMist : DesignColors.softBorder),
+                        backgroundColor: const Color(0x12FFFFFF),
+                        side: BorderSide(color: sel ? DesignColors.lavenderMist : DesignColors.softBorder, width: 0.5),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DesignRadius.pill)),
                       );
                     }).toList(),
@@ -242,8 +242,8 @@ class _SensorySettingsScreenState extends State<SensorySettingsScreen> {
               width: double.infinity,
               padding: EdgeInsets.all(DesignSpacing.md),
               decoration: BoxDecoration(
-                color: DesignColors.plumTaupe.withValues(alpha: 0.5),
-                borderRadius: BorderRadius.circular(DesignRadius.md),
+                color: const Color(0x10FFFFFF),
+                borderRadius: BorderRadius.circular(20),
               ),
               child: Text(
                 AppConfig().disclaimer,

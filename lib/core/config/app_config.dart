@@ -28,6 +28,9 @@ class AppConfig {
   bool get enableSound => true;
   bool get enableLocalMock => true; // Use local mock for missing backend features
 
+  // Prototype/mock mode — when true, skip API calls, use local data, hide auth
+  static const bool prototypeMode = true;
+
   // Disclaimer
   String get disclaimer =>
       'Nội dung trong app chỉ mang tính tham khảo và hỗ trợ tự nhìn lại bản thân. '

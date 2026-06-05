@@ -57,18 +57,23 @@ class _BodyScanScreenState extends State<BodyScanScreen> {
 
               // Step content
               Expanded(
-                child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  Text(
-                    step['label'] as String,
-                    style: DesignTypography.title.copyWith(fontSize: 24),
+                child: Center(
+                  child: MysticCard(
+                    glow: true,
+                    child: Column(mainAxisSize: MainAxisSize.min, children: [
+                      Text(
+                        step['label'] as String,
+                        style: DesignTypography.title.copyWith(fontSize: 24),
+                      ),
+                      SizedBox(height: DesignSpacing.xl),
+                      Text(
+                        step['instruction'] as String,
+                        textAlign: TextAlign.center,
+                        style: DesignTypography.body.copyWith(height: 1.7),
+                      ),
+                    ]),
                   ),
-                  SizedBox(height: DesignSpacing.xl),
-                  Text(
-                    step['instruction'] as String,
-                    textAlign: TextAlign.center,
-                    style: DesignTypography.body.copyWith(height: 1.7),
-                  ),
-                ]),
+                ),
               ),
 
               // Next/complete button

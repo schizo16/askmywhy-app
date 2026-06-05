@@ -102,13 +102,7 @@ class _MoodCalendarScreenState extends State<MoodCalendarScreen> {
               style: TextStyle(fontSize: 14, color: DesignColors.softMuted), textAlign: TextAlign.center),
             SizedBox(height: DesignSpacing.xxl),
             // Mood color legend
-            Container(
-              padding: EdgeInsets.all(DesignSpacing.lg),
-              decoration: BoxDecoration(
-                color: DesignColors.plumTaupe,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: DesignColors.softBorder),
-              ),
+            MysticCard(
               child: Column(children: [
                 Text('Màu sắc sẽ hiện trên lịch',
                   style: TextStyle(fontSize: 12, color: DesignColors.softMuted)),
@@ -136,9 +130,9 @@ class _MoodCalendarScreenState extends State<MoodCalendarScreen> {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: DesignColors.plumTaupe,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: DesignColors.softBorder),
+        color: const Color(0x12FFFFFF),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0x0CFFFFFF), width: 0.5),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Container(width: 8, height: 8, decoration: BoxDecoration(shape: BoxShape.circle, color: color)),
@@ -283,8 +277,9 @@ class _MoodCalendarScreenState extends State<MoodCalendarScreen> {
               return Container(
                 padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: DesignColors.plumTaupe,
-                  borderRadius: BorderRadius.circular(DesignRadius.pill),
+                  color: const Color(0x12FFFFFF),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: const Color(0x0CFFFFFF), width: 0.5),
                 ),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   Container(

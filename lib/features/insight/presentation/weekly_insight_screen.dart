@@ -1,5 +1,8 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import '../../../core/storage/local_storage.dart';
 import '../../../core/auth/auth_state.dart';
@@ -9,11 +12,20 @@ import '../../../core/design/design_colors.dart';
 import '../../../core/design/design_spacing.dart';
 import '../../../core/design/design_radius.dart';
 import '../../../core/design/design_typography.dart';
-import '../../../shared/components/mystic_components.dart';
 import '../data/local_insight_generator.dart';
 import '../../mood_checkin/data/local_mood_checkin.dart';
 import '../../mood_checkin/data/server_mood_models.dart';
 import '../../mood_checkin/domain/mood.dart';
+import '../../../mock_tools/mock_tool_card.dart';
+import '../../../mock_tools/mock_tool_data.dart';
+
+const _glassBg = Color(0x12FFFFFF);
+const _glassBorder = Color(0x10FFFFFF);
+const _cardBg = Color(0x14E8DEF8);
+
+const _glassRadius = 20.0;
+const _tileRadius = 18.0;
+const _pillRadius = 22.0;
 
 class WeeklyInsightScreen extends StatefulWidget {
   const WeeklyInsightScreen({super.key});
@@ -118,66 +130,60 @@ class _WeeklyInsightScreenState extends State<WeeklyInsightScreen> {
   }
 
   Widget _buildEmptyInsight() {
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [DesignColors.deepAubergine, DesignColors.nightPlum]),
-      ),
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        appBar: AppBar(title: Text('Tổng kết tuần', style: DesignTypography.title)),
-        body: Padding(
-          padding: EdgeInsets.all(DesignSpacing.screen),
-          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Icon(Icons.insights_outlined, size: 40, color: DesignColors.softMuted.withValues(alpha: 0.4)),
-            SizedBox(height: DesignSpacing.lg),
-            Text('Chưa có dữ liệu tuần này',
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: DesignColors.warmIvory)),
-            SizedBox(height: DesignSpacing.sm),
-            Text('Check-in thêm vài ngày nữa để\nbắt đầu thấy nhịp cảm xúc của bạn.',
-              style: TextStyle(fontSize: 14, color: DesignColors.softMuted), textAlign: TextAlign.center),
-            SizedBox(height: DesignSpacing.xxl),
-            Container(
-              padding: EdgeInsets.all(DesignSpacing.lg),
-              decoration: BoxDecoration(
-                color: DesignColors.plumTaupe,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: DesignColors.softBorder),
-              ),
-              child: Column(children: [
-                Row(children: [
-                  Icon(Icons.check_circle_outline, size: 14, color: DesignColors.softMuted.withValues(alpha: 0.5)),
-                  SizedBox(width: 8),
-                  Text('Check-in cảm xúc hằng ngày', style: TextStyle(fontSize: 12, color: DesignColors.softMuted)),
-                ]),
-                SizedBox(height: 8),
-                Row(children: [
-                  Icon(Icons.spa_outlined, size: 14, color: DesignColors.softMuted.withValues(alpha: 0.5)),
-                  SizedBox(width: 8),
-                  Text('Xem tâm trạng chính trong tuần', style: TextStyle(fontSize: 12, color: DesignColors.softMuted)),
-                ]),
-                SizedBox(height: 8),
-                Row(children: [
-                  Icon(Icons.insights, size: 14, color: DesignColors.softMuted.withValues(alpha: 0.5)),
-                  SizedBox(width: 8),
-                  Text('Nhận gợi ý nhẹ nhàng', style: TextStyle(fontSize: 12, color: DesignColors.softMuted)),
-                ]),
-              ]),
-            ),
+    return Padding(
+      padding: EdgeInsets.all(DesignSpacing.screen),
+      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+        _glassShell(
+          padding: EdgeInsets.symmetric(vertical: 24, horizontal: 20),
+          child: Icon(Icons.insights_outlined, size: 36, color: DesignColors.softMuted.withValues(alpha: 0.5)),
+        ),
+        SizedBox(height: DesignSpacing.xl),
+        Text('Chưa có dữ liệu tuần này',
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: DesignColors.warmIvory, height: 1.3)),
+        SizedBox(height: DesignSpacing.sm),
+        Text('Check-in thêm vài ngày nữa để\nbắt đầu thấy nhịp cảm xúc của bạn.',
+          style: TextStyle(fontSize: 14, color: DesignColors.softMuted, height: 1.5), textAlign: TextAlign.center),
+        SizedBox(height: DesignSpacing.xxl),
+        _glassCard(
+          padding: EdgeInsets.all(DesignSpacing.lg),
+          child: Column(children: [
+            _tipRow(Icons.check_circle_outline, 'Check-in cảm xúc hằng ngày'),
+            SizedBox(height: 10),
+            _tipRow(Icons.spa_outlined, 'Xem tâm trạng chính trong tuần'),
+            SizedBox(height: 10),
+            _tipRow(Icons.insights, 'Nhận gợi ý nhẹ nhàng'),
           ]),
         ),
-      ),
+      ]),
     );
+  }
+
+  Widget _tipRow(IconData icon, String text) {
+    return Row(children: [
+      Icon(icon, size: 14, color: DesignColors.softMuted.withValues(alpha: 0.5)),
+      SizedBox(width: 10),
+      Text(text, style: TextStyle(fontSize: 13, color: DesignColors.softMuted, height: 1.4)),
+    ]);
   }
 
   @override
   Widget build(BuildContext context) {
-    return MysticBackground(child: Scaffold(
-      backgroundColor: Colors.transparent,
-      appBar: AppBar(title: Text('Tổng kết tuần', style: DesignTypography.title)),
-      body: _loading
-          ? Center(child: CircularProgressIndicator(strokeWidth: 2, color: DesignColors.lavenderMist))
-          : _build(),
-    ));
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [DesignColors.deepAubergine, DesignColors.nightPlum],
+        ),
+      ),
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(title: Text('Tổng kết tuần', style: DesignTypography.title)),
+        body: _loading
+            ? Center(child: CircularProgressIndicator(strokeWidth: 2, color: DesignColors.lavenderMist))
+            : _build(),
+      ),
+    );
   }
 
   Widget _build() {
@@ -188,151 +194,282 @@ class _WeeklyInsightScreenState extends State<WeeklyInsightScreen> {
     return ListView(
       padding: EdgeInsets.all(DesignSpacing.screen),
       children: [
-        // Streak + source
-        Center(child: Column(children: [
-          Container(
-            padding: EdgeInsets.symmetric(horizontal: DesignSpacing.lg, vertical: DesignSpacing.sm),
-            decoration: BoxDecoration(
-              color: DesignColors.pearlCTA.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(DesignRadius.pill),
-              border: Border.all(color: DesignColors.pearlCTA.withValues(alpha: 0.2)),
-            ),
-            child: Text(
-              'Bạn đã lắng nghe mình $_streak ngày',
-              style: DesignTypography.caption.copyWith(color: DesignColors.pearlCTA),
-            ),
-          ),
-          if (_isFromServer)
-            Padding(
-              padding: EdgeInsets.only(top: 6),
-              child: Text('Đồng bộ từ tài khoản',
-                style: DesignTypography.caption.copyWith(color: DesignColors.softMuted, fontSize: 9)),
-            ),
-        ])),
+        _buildStreakPill(),
         SizedBox(height: DesignSpacing.xl),
 
-        // Weekly summary
-        RitualCard(
+        _glassCard(
+          padding: EdgeInsets.all(DesignSpacing.lg),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              Icon(Icons.insights, color: DesignColors.lavenderMist, size: 18),
-              SizedBox(width: 8),
-              Text('Tổng quan tuần', style: DesignTypography.caption),
-            ]),
+            _cardHeader(Icons.insights, DesignColors.lavenderMist, 'Tổng quan tuần'),
             SizedBox(height: DesignSpacing.md),
-            Text(_summary, style: DesignTypography.body.copyWith(height: 1.6)),
+            Text(_summary, style: DesignTypography.body.copyWith(height: 1.65)),
           ]),
         ),
         SizedBox(height: DesignSpacing.md),
 
-        // Suggestion (from server)
         if (_suggestion.isNotEmpty)
           Padding(
             padding: EdgeInsets.only(bottom: DesignSpacing.md),
-            child: MysticCard(glow: true, child: Row(children: [
-              Icon(Icons.auto_awesome, color: DesignColors.pearlCTA, size: 18),
-              SizedBox(width: 8),
-              Expanded(child: Text(_suggestion, style: DesignTypography.body.copyWith(height: 1.5))),
-            ])),
-          ),
-
-        // Stats row
-        Row(children: [
-          _statCard('Check-in', '$_checkinCount', Icons.check_circle_outline),
-          SizedBox(width: DesignSpacing.md),
-          _statCard('Tâm trạng', _moodLabel(_dominantMood), Icons.spa_outlined),
-          SizedBox(width: DesignSpacing.md),
-          _statCard('Stress', '$_avgStress/100', Icons.opacity_outlined),
-        ]),
-        SizedBox(height: DesignSpacing.md),
-
-        // Top reason tags
-        if (_topTags.isNotEmpty)
-          MysticCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              Icon(Icons.edit_note_rounded, color: DesignColors.moodStressed, size: 16),
-              SizedBox(width: 8),
-              Text('Nguyên nhân chính', style: DesignTypography.caption),
-            ]),
-            SizedBox(height: DesignSpacing.md),
-            Wrap(spacing: 8, runSpacing: 8,
-              children: _topTags.map((t) => Container(
-                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(
-                  color: DesignColors.lavenderMist.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(DesignRadius.pill),
+            child: _glassCard(
+              highlight: true,
+              padding: EdgeInsets.all(DesignSpacing.lg),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Padding(
+                  padding: EdgeInsets.only(top: 1),
+                  child: Icon(Icons.auto_awesome, color: DesignColors.pearlCTA, size: 18),
                 ),
-                child: Text(t, style: const TextStyle(color: DesignColors.lavenderMist, fontSize: 12)),
-              )).toList(),
+                SizedBox(width: 10),
+                Expanded(child: Text(_suggestion, style: DesignTypography.body.copyWith(height: 1.55))),
+              ]),
             ),
-          ])),
+          ),
+
+        _buildStatRow(),
         SizedBox(height: DesignSpacing.md),
 
-        // Một điều nên để ý
-        MysticCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            Icon(Icons.lightbulb_outline, color: DesignColors.moodPeaceful, size: 16),
-            SizedBox(width: 8),
-            Text('Một điều nên để ý', style: DesignTypography.caption),
-          ]),
-          SizedBox(height: DesignSpacing.md),
-          Text(
-            _suggestion.isNotEmpty
-                ? _suggestion
-                : 'Nhìn lại vài ngày gần đây, bạn có thể chọn một điều nhỏ để chăm mình nhẹ hơn.',
-            style: DesignTypography.body.copyWith(height: 1.5),
-          ),
-        ])),
+        if (_topTags.isNotEmpty) _buildTagsCard(),
+        SizedBox(height: DesignSpacing.md),
+
+        _buildNoteCard(),
         SizedBox(height: DesignSpacing.xl),
 
-        // Safety note
-        Container(
-          width: double.infinity,
-          padding: EdgeInsets.all(DesignSpacing.md),
-          decoration: BoxDecoration(
-            color: DesignColors.plumTaupe.withValues(alpha: 0.5),
-            borderRadius: BorderRadius.circular(DesignRadius.sm),
-          ),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Icon(Icons.shield_outlined, color: DesignColors.softMuted, size: 12),
-            SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                'Tổng kết này dựa trên những gì bạn tự ghi lại, không phải đánh giá tâm lý.',
-                style: TextStyle(fontSize: 11, color: DesignColors.softMuted, height: 1.4),
-              ),
-            ),
-          ]),
-        ),
+        _buildSafetyNote(),
         SizedBox(height: DesignSpacing.md),
-        GestureDetector(
-          onTap: () => context.push('/calendar'),
-          child: Container(
-            padding: EdgeInsets.all(DesignSpacing.md),
-            decoration: BoxDecoration(
-              color: DesignColors.plumTaupe.withValues(alpha: 0.5),
-              borderRadius: BorderRadius.circular(DesignRadius.sm),
-            ),
-            child: Row(children: [
-              Icon(Icons.calendar_month, color: DesignColors.softMuted, size: 14),
-              SizedBox(width: 8),
-              Text('Xem lịch cảm xúc', style: TextStyle(fontSize: 12, color: DesignColors.softMuted)),
-              Spacer(),
-              Icon(Icons.chevron_right, color: DesignColors.softMuted, size: 14),
-            ]),
-          ),
-        ),
+
+        _buildCalendarLink(),
+        SizedBox(height: DesignSpacing.xl),
+
+        Text('Công cụ phân tích',
+          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: DesignColors.lavenderMist, letterSpacing: 0.3)),
+        SizedBox(height: DesignSpacing.md),
+        ...mockToolsForCategory('Insight').map((tool) => Padding(
+          padding: EdgeInsets.only(bottom: DesignSpacing.md),
+          child: MockToolCard(tool: tool),
+        )),
         SizedBox(height: DesignSpacing.xxl),
       ],
     );
   }
 
-  Widget _statCard(String label, String value, IconData icon) {
-    return Expanded(child: MysticCard(child: Column(children: [
-      Icon(icon, color: DesignColors.lavenderMist.withValues(alpha: 0.6), size: 20),
-      SizedBox(height: DesignSpacing.sm),
-      Text(value, style: DesignTypography.statNumber.copyWith(fontSize: 20), textAlign: TextAlign.center, overflow: TextOverflow.ellipsis),
-      Text(label, style: DesignTypography.caption),
-    ])));
+  Widget _buildStreakPill() {
+    return Center(child: Column(children: [
+      ClipRRect(
+        borderRadius: BorderRadius.circular(_pillRadius),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+          child: Container(
+            padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+            decoration: BoxDecoration(
+              color: _glassBg,
+              borderRadius: BorderRadius.circular(_pillRadius),
+              border: Border.all(color: _glassBorder),
+            ),
+            child: Text(
+              'Bạn đã lắng nghe mình $_streak ngày',
+              style: GoogleFonts.manrope(
+                fontSize: 13, fontWeight: FontWeight.w500,
+                color: DesignColors.pearlCTA, letterSpacing: 0.2,
+              ),
+            ),
+          ),
+        ),
+      ),
+      if (_isFromServer)
+        Padding(
+          padding: EdgeInsets.only(top: 8),
+          child: Text('Đồng bộ từ tài khoản',
+            style: GoogleFonts.manrope(fontSize: 10, color: DesignColors.softMuted.withValues(alpha: 0.6), letterSpacing: 0.3)),
+        ),
+    ]));
+  }
+
+  Widget _buildStatRow() {
+    return Row(children: [
+      _statTile('Check-in', '$_checkinCount', Icons.check_circle_outline),
+      SizedBox(width: 10),
+      _statTile('Tâm trạng', _moodLabel(_dominantMood), Icons.spa_outlined),
+      SizedBox(width: 10),
+      _statTile('Stress', '$_avgStress/100', Icons.opacity_outlined),
+    ]);
+  }
+
+  Widget _statTile(String label, String value, IconData icon) {
+    return Expanded(
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(_tileRadius),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
+          child: Container(
+            padding: EdgeInsets.symmetric(vertical: 18, horizontal: 8),
+            decoration: BoxDecoration(
+              color: _cardBg,
+              borderRadius: BorderRadius.circular(_tileRadius),
+              border: Border.all(color: _glassBorder),
+            ),
+            child: Column(children: [
+              Icon(icon, color: DesignColors.lavenderMist.withValues(alpha: 0.65), size: 20),
+              SizedBox(height: 10),
+              Text(value,
+                style: GoogleFonts.cormorantGaramond(
+                  fontSize: 22, fontWeight: FontWeight.w600, letterSpacing: -0.3,
+                  color: DesignColors.warmIvory,
+                ),
+                textAlign: TextAlign.center, overflow: TextOverflow.ellipsis),
+              SizedBox(height: 4),
+              Text(label,
+                style: GoogleFonts.manrope(fontSize: 10, fontWeight: FontWeight.w500, letterSpacing: 0.5, color: DesignColors.softMuted),
+                textAlign: TextAlign.center),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTagsCard() {
+    return _glassCard(
+      padding: EdgeInsets.all(DesignSpacing.lg),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        _cardHeader(Icons.edit_note_rounded, DesignColors.moodStressed, 'Nguyên nhân chính'),
+        SizedBox(height: DesignSpacing.md),
+        Wrap(spacing: 8, runSpacing: 8,
+          children: _topTags.map((t) => ClipRRect(
+            borderRadius: BorderRadius.circular(_pillRadius),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+              child: Container(
+                padding: EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                decoration: BoxDecoration(
+                  color: DesignColors.lavenderMist.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(_pillRadius),
+                  border: Border.all(color: DesignColors.lavenderMist.withValues(alpha: 0.1)),
+                ),
+                child: Text(t, style: TextStyle(color: DesignColors.lavenderMist, fontSize: 12, fontWeight: FontWeight.w500)),
+              ),
+            ),
+          )).toList(),
+        ),
+      ]),
+    );
+  }
+
+  Widget _buildNoteCard() {
+    return _glassCard(
+      padding: EdgeInsets.all(DesignSpacing.lg),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        _cardHeader(Icons.lightbulb_outline, DesignColors.moodPeaceful, 'Một điều nên để ý'),
+        SizedBox(height: DesignSpacing.md),
+        Text(
+          _suggestion.isNotEmpty
+              ? _suggestion
+              : 'Nhìn lại vài ngày gần đây, bạn có thể chọn một điều nhỏ để chăm mình nhẹ hơn.',
+          style: DesignTypography.body.copyWith(height: 1.55),
+        ),
+      ]),
+    );
+  }
+
+  Widget _buildSafetyNote() {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(_glassRadius),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+        child: Container(
+          padding: EdgeInsets.all(DesignSpacing.md),
+          decoration: BoxDecoration(
+            color: _glassBg,
+            borderRadius: BorderRadius.circular(_glassRadius),
+            border: Border.all(color: _glassBorder),
+          ),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Padding(
+              padding: EdgeInsets.only(top: 1),
+              child: Icon(Icons.shield_outlined, color: DesignColors.softMuted.withValues(alpha: 0.5), size: 13),
+            ),
+            SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                'Tổng kết này dựa trên những gì bạn tự ghi lại, không phải đánh giá tâm lý.',
+                style: GoogleFonts.manrope(fontSize: 11, color: DesignColors.softMuted.withValues(alpha: 0.7), height: 1.45, letterSpacing: 0.1),
+              ),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCalendarLink() {
+    return GestureDetector(
+      onTap: () => context.push('/calendar'),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(_glassRadius),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+          child: Container(
+            padding: EdgeInsets.symmetric(horizontal: DesignSpacing.lg, vertical: 14),
+            decoration: BoxDecoration(
+              color: _glassBg,
+              borderRadius: BorderRadius.circular(_glassRadius),
+              border: Border.all(color: _glassBorder),
+            ),
+            child: Row(children: [
+              Icon(Icons.calendar_month, color: DesignColors.lavenderMist.withValues(alpha: 0.7), size: 16),
+              SizedBox(width: 10),
+              Text('Xem lịch cảm xúc',
+                style: GoogleFonts.manrope(fontSize: 13, fontWeight: FontWeight.w500, color: DesignColors.lavenderMist.withValues(alpha: 0.85), letterSpacing: 0.1)),
+              Spacer(),
+              Icon(Icons.chevron_right, color: DesignColors.lavenderMist.withValues(alpha: 0.5), size: 18),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _cardHeader(IconData icon, Color color, String title) {
+    return Row(children: [
+      Icon(icon, color: color.withValues(alpha: 0.8), size: 16),
+      SizedBox(width: 8),
+      Text(title, style: GoogleFonts.manrope(
+        fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 0.4, color: color.withValues(alpha: 0.8),
+      )),
+    ]);
+  }
+
+  Widget _glassCard({required Widget child, EdgeInsetsGeometry padding = EdgeInsets.zero, bool highlight = false}) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(_glassRadius),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+        child: Container(
+          padding: padding,
+          decoration: BoxDecoration(
+            color: highlight ? DesignColors.pearlCTA.withValues(alpha: 0.06) : _cardBg,
+            borderRadius: BorderRadius.circular(_glassRadius),
+            border: Border.all(color: highlight ? DesignColors.pearlCTA.withValues(alpha: 0.1) : _glassBorder),
+          ),
+          child: child,
+        ),
+      ),
+    );
+  }
+
+  Widget _glassShell({required Widget child, EdgeInsetsGeometry padding = EdgeInsets.zero}) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
+        child: Container(
+          padding: padding,
+          decoration: BoxDecoration(
+            color: _glassBg,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: _glassBorder),
+          ),
+          child: child,
+        ),
+      ),
+    );
   }
 }

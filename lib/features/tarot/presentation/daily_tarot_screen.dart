@@ -273,7 +273,6 @@ class _DailyTarotScreenState extends State<DailyTarotScreen>
 
   List<Widget> _reading() {
     return [
-      // Thông điệp — most important, elevated card
       RitualCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Icon(Icons.auto_awesome, color: DesignColors.pearlCTA, size: 16),
@@ -286,7 +285,6 @@ class _DailyTarotScreenState extends State<DailyTarotScreen>
       ])),
       SizedBox(height: DesignSpacing.md),
 
-      // Câu hỏi để nhìn lại
       MysticCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
@@ -301,7 +299,6 @@ class _DailyTarotScreenState extends State<DailyTarotScreen>
       ),
       SizedBox(height: DesignSpacing.md),
 
-      // Một hành động nhỏ
       MysticCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [

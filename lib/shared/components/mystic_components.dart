@@ -30,7 +30,7 @@ class MysticBackground extends StatelessWidget {
   }
 }
 
-/// Glass card with optional glow.
+/// iOS glass card — frosted translucent surface with subtle border.
 class MysticCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry? padding;
@@ -42,7 +42,7 @@ class MysticCard extends StatelessWidget {
     super.key,
     required this.child,
     this.padding,
-    this.radius = DesignRadius.lg,
+    this.radius = 20,
     this.glow = false,
     this.onTap,
   });
@@ -51,9 +51,25 @@ class MysticCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final card = Container(
       padding: padding ?? EdgeInsets.all(DesignSpacing.lg),
-      decoration: glow
-          ? DesignGradients.elevatedGlass(radius: radius)
-          : DesignGradients.glass(radius: radius),
+      decoration: BoxDecoration(
+        color: glow
+            ? const Color(0x14E8DEF8)
+            : const Color(0x0CFFFFFF),
+        borderRadius: BorderRadius.circular(radius),
+        border: Border.all(
+          color: glow
+              ? const Color(0x1CE8DEF8)
+              : const Color(0x0CFFFFFF),
+          width: 0.5,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 4,
+            offset: const Offset(0, 1),
+          ),
+        ],
+      ),
       child: child,
     );
     if (onTap != null) {
@@ -90,8 +106,7 @@ class RitualCard extends StatelessWidget {
   }
 }
 
-/// Primary button — soft warm CTA for ritual actions.
-/// Refined for premium wellness feel — not casino gold, not Flutter default.
+/// Primary button — iOS-style glass CTA.
 class MysticButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
@@ -120,54 +135,31 @@ class MysticButton extends StatelessWidget {
           ),
           shape: WidgetStatePropertyAll(
             RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(DesignRadius.md),
+              borderRadius: BorderRadius.circular(16),
             ),
           ),
           elevation: const WidgetStatePropertyAll(0),
-          backgroundColor: WidgetStateProperty.resolveWith((states) {
-            if (states.contains(WidgetState.disabled)) {
-              return DesignColors.pearlCTA.withValues(alpha: 0.25);
-            }
-            if (states.contains(WidgetState.pressed)) {
-              return DesignColors.pearlCTA.withValues(alpha: 0.85);
-            }
-            return DesignColors.pearlCTA;
+          backgroundColor: WidgetStateProperty.resolveWith((s) {
+            if (s.contains(WidgetState.disabled)) return DesignColors.pearlCTA.withValues(alpha: 0.2);
+            if (s.contains(WidgetState.pressed)) return DesignColors.pearlCTA.withValues(alpha: 0.7);
+            return DesignColors.pearlCTA.withValues(alpha: 0.9);
           }),
-          foregroundColor: WidgetStateProperty.resolveWith((states) {
-            if (states.contains(WidgetState.disabled)) {
-              return DesignColors.ctaText.withValues(alpha: 0.4);
-            }
-            return DesignColors.ctaText;
-          }),
-          overlayColor: WidgetStatePropertyAll(
-            DesignColors.ctaText.withValues(alpha: 0.05),
-          ),
-          shadowColor: WidgetStatePropertyAll(
-            DesignColors.pearlCTA.withValues(alpha: 0.15),
-          ),
+          foregroundColor: const WidgetStatePropertyAll(DesignColors.ctaText),
+          overlayColor: WidgetStatePropertyAll(DesignColors.ctaText.withValues(alpha: 0.05)),
+          shadowColor: WidgetStatePropertyAll(DesignColors.pearlCTA.withValues(alpha: 0.08)),
         ),
         child: isLoading
-            ? SizedBox(
-                width: 20, height: 20,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2, color: DesignColors.ctaText))
-            : Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  if (icon != null) ...[
-                    Icon(icon, size: 18),
-                    SizedBox(width: 8),
-                  ],
-                  Text(label, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, letterSpacing: 0.2)),
-                ],
-              ),
+            ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: DesignColors.ctaText))
+            : Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                if (icon != null) ...[Icon(icon, size: 18), SizedBox(width: 8)],
+                Text(label, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, letterSpacing: 0.2)),
+              ]),
       ),
     );
   }
 }
 
-/// Ghost button — subtle lavender border, quiet CTA.
-/// For secondary actions — never competes with MysticButton.
+/// Ghost button — iOS-style subtle outline, never competes with MysticButton.
 class GhostButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
@@ -187,44 +179,18 @@ class GhostButton extends StatelessWidget {
       child: OutlinedButton(
         onPressed: onPressed,
         style: ButtonStyle(
-          padding: const WidgetStatePropertyAll(
-            EdgeInsets.symmetric(vertical: 14, horizontal: 28),
-          ),
-          shape: WidgetStatePropertyAll(
-            RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(DesignRadius.md),
-            ),
-          ),
-          side: WidgetStateProperty.resolveWith((states) {
-            if (states.contains(WidgetState.disabled)) {
-              return BorderSide(color: DesignColors.lavenderMist.withValues(alpha: 0.1));
-            }
-            return BorderSide(color: DesignColors.lavenderMist.withValues(alpha: 0.35));
-          }),
-          foregroundColor: WidgetStateProperty.resolveWith((states) {
-            if (states.contains(WidgetState.disabled)) {
-              return DesignColors.lavenderMist.withValues(alpha: 0.3);
-            }
-            if (states.contains(WidgetState.pressed)) {
-              return DesignColors.lavenderMist;
-            }
-            return DesignColors.lavenderMist.withValues(alpha: 0.8);
-          }),
-          backgroundColor: WidgetStateProperty.resolveWith((states) {
-            if (states.contains(WidgetState.pressed)) {
-              return DesignColors.lavenderMist.withValues(alpha: 0.08);
-            }
-            return Colors.transparent;
-          }),
-          overlayColor: WidgetStatePropertyAll(Colors.transparent),
+          padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: 14, horizontal: 24)),
+          shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
+          side: WidgetStateProperty.resolveWith((s) => BorderSide(color: s.contains(WidgetState.disabled) ? DesignColors.lavenderMist.withValues(alpha: 0.08) : DesignColors.lavenderMist.withValues(alpha: 0.3), width: 0.5)),
+          foregroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.disabled) ? DesignColors.lavenderMist.withValues(alpha: 0.25) : DesignColors.lavenderMist.withValues(alpha: 0.85)),
+          backgroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.pressed) ? DesignColors.lavenderMist.withValues(alpha: 0.06) : Colors.transparent),
+          overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+          elevation: const WidgetStatePropertyAll(0),
         ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (icon != null) ...[Icon(icon, size: 16), SizedBox(width: 8)],
-            Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, letterSpacing: 0.2)),
-          ],
-        ),
+        child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          if (icon != null) ...[Icon(icon, size: 16), SizedBox(width: 8)],
+          Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, letterSpacing: 0.2)),
+        ]),
       ),
     );
   }
@@ -245,17 +211,17 @@ class FloatingMysticNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: EdgeInsets.fromLTRB(DesignSpacing.lg, 0, DesignSpacing.lg, DesignSpacing.lg),
+      margin: EdgeInsets.fromLTRB(20, 0, 20, 12),
       decoration: BoxDecoration(
-        color: DesignColors.warmSurface,
-        borderRadius: BorderRadius.circular(DesignRadius.xl),
-        border: Border.all(color: DesignColors.softBorder),
-        boxShadow: DesignShadows.raised,
+        color: const Color(0x18E8DEF8),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: const Color(0x10FFFFFF), width: 0.5),
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 12, offset: const Offset(0, 2))],
       ),
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: DesignSpacing.sm, vertical: DesignSpacing.sm),
+          padding: EdgeInsets.symmetric(horizontal: 4, vertical: 6),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: List.generate(items.length, (i) {
@@ -264,34 +230,18 @@ class FloatingMysticNav extends StatelessWidget {
               return GestureDetector(
                 onTap: item.onTap,
                 child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  padding: EdgeInsets.symmetric(
-                    horizontal: DesignSpacing.md,
-                    vertical: DesignSpacing.sm,
-                  ),
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeOut,
+                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   decoration: BoxDecoration(
                     color: active ? DesignColors.lavenderMist.withValues(alpha: 0.12) : Colors.transparent,
-                    borderRadius: BorderRadius.circular(DesignRadius.md),
+                    borderRadius: BorderRadius.circular(16),
                   ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        item.icon,
-                        size: 20,
-                        color: active ? DesignColors.lavenderMist : DesignColors.softMuted,
-                      ),
-                      SizedBox(height: 2),
-                      Text(
-                        item.label,
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: active ? FontWeight.w600 : FontWeight.w400,
-                          color: active ? DesignColors.lavenderMist : DesignColors.softMuted,
-                        ),
-                      ),
-                    ],
-                  ),
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(item.icon, size: 20, color: active ? DesignColors.lavenderMist : DesignColors.softMuted.withValues(alpha: 0.6)),
+                    SizedBox(height: 2),
+                    Text(item.label, style: TextStyle(fontSize: 10, fontWeight: active ? FontWeight.w600 : FontWeight.w400, color: active ? DesignColors.lavenderMist : DesignColors.softMuted.withValues(alpha: 0.6))),
+                  ]),
                 ),
               );
             }),
@@ -465,34 +415,23 @@ class RitualStepData {
 // ─── SAFETY NOTE ──────────────────────────────────────────
 
 class SafetyNote extends StatelessWidget {
-  const SafetyNote({super.key});
+  final String? text;
+  const SafetyNote({super.key, this.text});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.all(DesignSpacing.lg),
+      padding: EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: DesignColors.ctaText.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(DesignRadius.md),
+        color: const Color(0x0CFFFFFF),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0x08FFFFFF), width: 0.5),
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(Icons.shield_outlined, color: DesignColors.softMuted, size: 14),
-          SizedBox(width: DesignSpacing.sm),
-          Expanded(
-            child: Text(
-              'Đây là một lời mời suy ngẫm, không phải lời tiên tri. '
-              'Những điều bạn đọc được chỉ có giá trị khi nó giúp bạn nhìn rõ hơn về chính mình.',
-              style: DesignTypography.bodySmall.copyWith(
-                color: DesignColors.softMuted,
-                fontSize: 12,
-                height: 1.5,
-              ),
-            ),
-          ),
-        ],
-      ),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Icon(Icons.shield_outlined, color: DesignColors.softMuted.withValues(alpha: 0.5), size: 14),
+        SizedBox(width: 10),
+        Expanded(child: Text(text ?? 'Đây là một lời mời suy ngẫm, không phải lời tiên tri.', style: TextStyle(fontSize: 12, color: DesignColors.softMuted.withValues(alpha: 0.7), height: 1.5))),
+      ]),
     );
   }
 }

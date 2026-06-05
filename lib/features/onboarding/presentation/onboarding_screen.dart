@@ -6,14 +6,13 @@ import '../../../core/design/design_colors.dart';
 import '../../../features/mood_checkin/domain/mood.dart';
 import '../data/onboarding_repository.dart';
 import '../domain/onboarding_state.dart';
+import '../../../shared/components/mystic_components.dart';
 
 // ─── WARM LUNAR PALETTE — unique to Ask My Why ─────────
 // Aubergine/plum base + warm ivory + pearl CTA.
 // Warm, premium, feminine, slightly lunar — not fantasy, not brown.
 class _Warm {
   static const Color bg = Color(0xFF261D2B);       // deepAubergine
-  static const Color surface = Color(0xFF362936);    // plumTaupe
-  static const Color surface2 = Color(0xFF453640);   // lighter plum
   static const Color ivory = Color(0xFFF4EDE7);      // warmIvory
   static const Color muted = Color(0xFFBFAFA8);      // muted beige
   static const Color cream = Color(0xFFEEE1D6);      // pearlCTA
@@ -114,9 +113,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         Container(
           padding: EdgeInsets.symmetric(horizontal: 28, vertical: 20),
           decoration: BoxDecoration(
-            color: _Warm.surface,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: _Warm.line),
+            color: const Color(0x12FFFFFF),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: _Warm.line, width: 0.5),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -186,10 +185,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 child: Container(
                   padding: EdgeInsets.symmetric(horizontal: 20, vertical: 18),
                   decoration: BoxDecoration(
-                    color: sel ? _Warm.surface2 : _Warm.surface,
-                    borderRadius: BorderRadius.circular(16),
+                    color: sel ? const Color(0x18FFFFFF) : const Color(0x12FFFFFF),
+                    borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: sel ? _Warm.ivory.withValues(alpha: 0.15) : _Warm.line,
+                      color: sel ? _Warm.ivory.withValues(alpha: 0.15) : _Warm.line.withValues(alpha: 0.5),
+                      width: 0.5,
                     ),
                   ),
                   child: Row(children: [
@@ -248,10 +248,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     child: Container(
                       padding: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
                       decoration: BoxDecoration(
-                        color: sel ? _Warm.surface2 : _Warm.surface,
-                        borderRadius: BorderRadius.circular(16),
+                        color: sel ? const Color(0x18FFFFFF) : const Color(0x12FFFFFF),
+                        borderRadius: BorderRadius.circular(20),
                         border: Border.all(
-                          color: sel ? _Warm.ivory.withValues(alpha: 0.15) : _Warm.line,
+                          color: sel ? _Warm.ivory.withValues(alpha: 0.15) : _Warm.line.withValues(alpha: 0.5),
+                          width: 0.5,
                         ),
                       ),
                       child: Row(children: [
@@ -328,10 +329,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             colorScheme: ColorScheme.dark(
                               primary: DesignColors.lavenderMist,
                               onPrimary: DesignColors.deepAubergine,
-                              surface: DesignColors.plumTaupe,
+                              surface: DesignColors.deepAubergine,
                               onSurface: DesignColors.warmIvory,
                             ),
-                            dialogTheme: DialogThemeData(backgroundColor: DesignColors.plumTaupe),
+                            dialogTheme: DialogThemeData(backgroundColor: DesignColors.deepAubergine),
                           ),
                           child: child!,
                         );
@@ -362,10 +363,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             colorScheme: ColorScheme.dark(
                               primary: DesignColors.lavenderMist,
                               onPrimary: DesignColors.deepAubergine,
-                              surface: DesignColors.plumTaupe,
+                              surface: DesignColors.deepAubergine,
                               onSurface: DesignColors.warmIvory,
                             ),
-                            dialogTheme: DialogThemeData(backgroundColor: DesignColors.plumTaupe),
+                            dialogTheme: DialogThemeData(backgroundColor: DesignColors.deepAubergine),
                           ),
                           child: child!,
                         );
@@ -402,7 +403,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 child: DropdownButtonHideUnderline(
                   child: DropdownButton<String>(
                     value: _gender,
-                    dropdownColor: _Warm.surface2,
+                    dropdownColor: const Color(0x18FFFFFF),
                     hint: Text('Giới tính', style: TextStyle(color: _Warm.muted.withValues(alpha: 0.5), fontSize: 14)),
                     style: const TextStyle(color: _Warm.ivory, fontSize: 14),
                     isExpanded: true,
@@ -455,10 +456,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   child: Container(
                     padding: EdgeInsets.symmetric(horizontal: 20, vertical: 14),
                     decoration: BoxDecoration(
-                      color: sel ? _Warm.surface2 : _Warm.surface,
-                      borderRadius: BorderRadius.circular(24),
+                      color: sel ? const Color(0x18FFFFFF) : const Color(0x12FFFFFF),
+                      borderRadius: BorderRadius.circular(20),
                       border: Border.all(
-                        color: sel ? _Warm.ivory.withValues(alpha: 0.15) : _Warm.line,
+                        color: sel ? _Warm.ivory.withValues(alpha: 0.15) : _Warm.line.withValues(alpha: 0.5),
+                        width: 0.5,
                       ),
                     ),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -530,8 +532,7 @@ class _WarmScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      color: _Warm.bg,
+    return MysticBackground(
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: SafeArea(
@@ -576,7 +577,7 @@ Widget _WarmCTA({required String label, required VoidCallback onTap}) {
       onPressed: onTap,
       style: ButtonStyle(
         padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: 16)),
-        shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(28))),
+        shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
         backgroundColor: const WidgetStatePropertyAll(_Warm.cream),
         foregroundColor: const WidgetStatePropertyAll(_Warm.textDark),
         elevation: const WidgetStatePropertyAll(0),
@@ -594,8 +595,8 @@ Widget _WarmOutline({required String label, required VoidCallback onTap}) {
       onPressed: onTap,
       style: ButtonStyle(
         padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: 16)),
-        shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(28))),
-        side: WidgetStatePropertyAll(BorderSide(color: _Warm.muted.withValues(alpha: 0.3))),
+        shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
+        side: WidgetStatePropertyAll(BorderSide(color: _Warm.muted.withValues(alpha: 0.3), width: 0.5)),
         foregroundColor: const WidgetStatePropertyAll(_Warm.muted),
         overlayColor: WidgetStatePropertyAll(_Warm.muted.withValues(alpha: 0.05)),
       ),
@@ -607,9 +608,9 @@ Widget _WarmOutline({required String label, required VoidCallback onTap}) {
 Widget _warmField({required Widget child}) {
   return Container(
     decoration: BoxDecoration(
-      color: _Warm.surface,
-      borderRadius: BorderRadius.circular(14),
-      border: Border.all(color: _Warm.line),
+      color: const Color(0x12FFFFFF),
+      borderRadius: BorderRadius.circular(20),
+      border: Border.all(color: _Warm.line, width: 0.5),
     ),
     child: child,
   );

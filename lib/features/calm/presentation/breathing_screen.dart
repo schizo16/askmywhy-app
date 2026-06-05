@@ -173,7 +173,7 @@ class _BreathingScreenState extends State<BreathingScreen>
               Color(0x08312E81),
               Colors.transparent,
             ]),
-            border: Border.all(color: DesignColors.softBorder, width: 0.5),
+            border: Border.all(color: const Color(0x0CFFFFFF), width: 0.5),
           ),
           child: Center(
             child: Icon(Icons.spa_rounded, color: DesignColors.softMuted, size: 36),
@@ -190,10 +190,10 @@ class _BreathingScreenState extends State<BreathingScreen>
               style: ElevatedButton.styleFrom(
                 backgroundColor: DesignColors.lavenderMist.withValues(alpha: 0.12),
                 foregroundColor: DesignColors.lavenderMist,
-                side: BorderSide(color: DesignColors.lavenderMist.withValues(alpha: 0.2)),
+                side: BorderSide(color: DesignColors.lavenderMist.withValues(alpha: 0.2), width: 0.5),
                 padding: EdgeInsets.symmetric(vertical: 16),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(DesignRadius.lg),
+                  borderRadius: BorderRadius.circular(16),
                 ),
                 elevation: 0,
               ),
@@ -215,8 +215,8 @@ class _BreathingScreenState extends State<BreathingScreen>
             width: 72, height: 72,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: DesignColors.moodPeaceful.withValues(alpha: 0.1),
-              border: Border.all(color: DesignColors.moodPeaceful.withValues(alpha: 0.2)),
+              color: const Color(0x14E8DEF8),
+              border: Border.all(color: DesignColors.moodPeaceful.withValues(alpha: 0.2), width: 0.5),
             ),
             child: Icon(Icons.check_rounded, color: DesignColors.moodPeaceful, size: 32),
           ),

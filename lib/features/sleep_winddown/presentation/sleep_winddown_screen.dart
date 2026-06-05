@@ -143,8 +143,8 @@ class _SleepWinddownScreenState extends State<SleepWinddownScreen> {
                   padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(
                     color: DesignColors.lavenderMist.withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(DesignRadius.sm),
-                    border: Border.all(color: DesignColors.lavenderMist.withValues(alpha: 0.15)),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: DesignColors.lavenderMist.withValues(alpha: 0.15), width: 0.5),
                   ),
                   child: Text(p, style: TextStyle(fontSize: 11, color: DesignColors.lavenderMist)),
                 ),
@@ -154,9 +154,9 @@ class _SleepWinddownScreenState extends State<SleepWinddownScreen> {
             Container(
               padding: EdgeInsets.all(DesignSpacing.md),
               decoration: BoxDecoration(
-                color: DesignColors.plumTaupe,
-                borderRadius: BorderRadius.circular(DesignRadius.sm),
-                border: Border.all(color: DesignColors.softBorder),
+                color: const Color(0x08FFFFFF),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: const Color(0x0CFFFFFF), width: 0.5),
               ),
               child: TextField(
                 controller: _noteCtrl,
@@ -199,13 +199,14 @@ class _SleepWinddownScreenState extends State<SleepWinddownScreen> {
                         padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                         decoration: BoxDecoration(
                           color: active
-                              ? DesignColors.lavenderMist.withValues(alpha: 0.12)
-                              : DesignColors.plumTaupe,
-                          borderRadius: BorderRadius.circular(DesignRadius.md),
+                              ? const Color(0x14E8DEF8)
+                              : const Color(0x12FFFFFF),
+                          borderRadius: BorderRadius.circular(20),
                           border: Border.all(
                             color: active
                                 ? DesignColors.lavenderMist.withValues(alpha: 0.4)
-                                : DesignColors.softBorder,
+                                : const Color(0x0CFFFFFF),
+                            width: 0.5,
                           ),
                         ),
                         child: Text(p,
@@ -232,8 +233,8 @@ class _SleepWinddownScreenState extends State<SleepWinddownScreen> {
           width: double.infinity,
           padding: EdgeInsets.all(DesignSpacing.md),
           decoration: BoxDecoration(
-            color: DesignColors.plumTaupe.withValues(alpha: 0.5),
-            borderRadius: BorderRadius.circular(DesignRadius.sm),
+            color: const Color(0x08FFFFFF),
+            borderRadius: BorderRadius.circular(20),
           ),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Icon(Icons.shield_outlined, color: DesignColors.softMuted, size: 12),
@@ -260,6 +261,7 @@ class _SleepWinddownScreenState extends State<SleepWinddownScreen> {
     Widget? child,
   }) {
     return _cardSurface(
+      glow: !done,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Container(
@@ -268,7 +270,7 @@ class _SleepWinddownScreenState extends State<SleepWinddownScreen> {
               shape: BoxShape.circle,
               color: done
                   ? DesignColors.lavenderMist.withValues(alpha: 0.15)
-                  : DesignColors.softBorder.withValues(alpha: 0.3),
+                  : const Color(0x08FFFFFF),
               border: Border.all(
                 color: done ? DesignColors.lavenderMist : DesignColors.softMuted.withValues(alpha: 0.3),
               ),
@@ -290,7 +292,7 @@ class _SleepWinddownScreenState extends State<SleepWinddownScreen> {
                 padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
                   color: DesignColors.lavenderMist.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(DesignRadius.sm),
+                  borderRadius: BorderRadius.circular(16),
                 ),
                 child: Text(actionLabel, style: TextStyle(fontSize: 11, color: DesignColors.lavenderMist)),
               ),
@@ -301,14 +303,17 @@ class _SleepWinddownScreenState extends State<SleepWinddownScreen> {
     );
   }
 
-  Widget _cardSurface({required Widget child}) {
+  Widget _cardSurface({required Widget child, bool glow = false}) {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.all(DesignSpacing.lg),
       decoration: BoxDecoration(
-        color: DesignColors.plumTaupe,
-        borderRadius: BorderRadius.circular(DesignRadius.md),
-        border: Border.all(color: DesignColors.softBorder),
+        color: glow ? const Color(0x14E8DEF8) : const Color(0x12FFFFFF),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: glow ? const Color(0x1CE8DEF8) : const Color(0x0CFFFFFF),
+          width: 0.5,
+        ),
       ),
       child: child,
     );
@@ -338,6 +343,7 @@ class _SleepWinddownScreenState extends State<SleepWinddownScreen> {
 
   Widget _completionCard() {
     return _cardSurface(
+      glow: true,
       child: Row(children: [
         Icon(Icons.nightlight_round, color: DesignColors.pearlCTA, size: 24),
         SizedBox(width: DesignSpacing.md),

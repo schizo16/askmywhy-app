@@ -35,8 +35,9 @@ class CompositeChartEntryScreen extends StatelessWidget {
               width: double.infinity,
               padding: EdgeInsets.all(DesignSpacing.lg),
               decoration: BoxDecoration(
-                color: DesignColors.plumTaupe.withValues(alpha: 0.5),
-                borderRadius: BorderRadius.circular(14),
+                color: const Color(0x12FFFFFF),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: const Color(0x0CFFFFFF), width: 0.5),
               ),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Icon(Icons.shield_outlined, color: DesignColors.softMuted, size: 14),
@@ -54,7 +55,7 @@ class CompositeChartEntryScreen extends StatelessWidget {
                 onPressed: () => context.push('/composite-chart/input'),
                 style: ButtonStyle(
                   padding: WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: 16)),
-                  shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(28))),
+                  shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
                   backgroundColor: WidgetStatePropertyAll(DesignColors.pearlCTA),
                   foregroundColor: WidgetStatePropertyAll(DesignColors.ctaText),
                   elevation: WidgetStatePropertyAll(0),

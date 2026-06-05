@@ -32,6 +32,7 @@ import '../features/journal/presentation/journal_detail_screen.dart';
 import '../features/care_hub/presentation/care_hub_screen.dart';
 import '../features/daily_care/presentation/daily_care_screen.dart';
 import '../features/sleep_winddown/presentation/sleep_winddown_screen.dart';
+import '../features/mock_tools/mock_tool_screen.dart';
 import 'today_screen.dart';
 
 /// Creates the app router with all routes.
@@ -153,6 +154,182 @@ GoRouter createRouter(LocalStorage storage) {
           final profile = state.extra as BirthProfile?;
           return CompositeChartResultScreen(profile: profile);
         },
+      ),
+      GoRoute(
+        path: '/soundscape',
+        builder: (context, state) => const MockToolScreen(route: '/soundscape'),
+      ),
+      GoRoute(
+        path: '/one-minute-reset',
+        builder: (context, state) => const MockToolScreen(route: '/one-minute-reset'),
+      ),
+      GoRoute(
+        path: '/eye-rest',
+        builder: (context, state) => const MockToolScreen(route: '/eye-rest'),
+      ),
+      GoRoute(
+        path: '/quick-untangle',
+        builder: (context, state) => const MockToolScreen(route: '/quick-untangle'),
+      ),
+      GoRoute(
+        path: '/stress-reset',
+        builder: (context, state) => const MockToolScreen(route: '/stress-reset'),
+      ),
+      GoRoute(
+        path: '/energy-boost',
+        builder: (context, state) => const MockToolScreen(route: '/energy-boost'),
+      ),
+      GoRoute(
+        path: '/message-pause',
+        builder: (context, state) => const MockToolScreen(route: '/message-pause'),
+      ),
+      GoRoute(
+        path: '/morning-ritual',
+        builder: (context, state) => const MockToolScreen(route: '/morning-ritual'),
+      ),
+      GoRoute(
+        path: '/lunar-day',
+        builder: (context, state) => const MockToolScreen(route: '/lunar-day'),
+      ),
+      GoRoute(
+        path: '/daily-horoscope',
+        builder: (context, state) => const MockToolScreen(route: '/daily-horoscope'),
+      ),
+      GoRoute(
+        path: '/bazi-preview',
+        builder: (context, state) => const MockToolScreen(route: '/bazi-preview'),
+      ),
+      GoRoute(
+        path: '/daily-symbols',
+        builder: (context, state) => const MockToolScreen(route: '/daily-symbols'),
+      ),
+      GoRoute(
+        path: '/self-question-pack',
+        builder: (context, state) => const MockToolScreen(route: '/self-question-pack'),
+      ),
+      GoRoute(
+        path: '/soft-personality-test',
+        builder: (context, state) => const MockToolScreen(route: '/soft-personality-test'),
+      ),
+      GoRoute(
+        path: '/focus-advice',
+        builder: (context, state) => const MockToolScreen(route: '/focus-advice'),
+      ),
+      GoRoute(
+        path: '/letter-to-self',
+        builder: (context, state) => const MockToolScreen(route: '/letter-to-self'),
+      ),
+      GoRoute(
+        path: '/love-language-mini',
+        builder: (context, state) => const MockToolScreen(route: '/love-language-mini'),
+      ),
+      GoRoute(
+        path: '/boundaries',
+        builder: (context, state) => const MockToolScreen(route: '/boundaries'),
+      ),
+      GoRoute(
+        path: '/decision-helper',
+        builder: (context, state) => const MockToolScreen(route: '/decision-helper'),
+      ),
+      GoRoute(
+        path: '/inner-child',
+        builder: (context, state) => const MockToolScreen(route: '/inner-child'),
+      ),
+      GoRoute(
+        path: '/shadow-prompt',
+        builder: (context, state) => const MockToolScreen(route: '/shadow-prompt'),
+      ),
+      GoRoute(
+        path: '/dream-journal',
+        builder: (context, state) => const MockToolScreen(route: '/dream-journal'),
+      ),
+      GoRoute(
+        path: '/mood-pattern-preview',
+        builder: (context, state) => const MockToolScreen(route: '/mood-pattern-preview'),
+      ),
+      GoRoute(
+        path: '/recommendation-history',
+        builder: (context, state) => const MockToolScreen(route: '/recommendation-history'),
+      ),
+      GoRoute(
+        path: '/emotion-map',
+        builder: (context, state) => const MockToolScreen(route: '/emotion-map'),
+      ),
+      GoRoute(
+        path: '/trigger-tracker',
+        builder: (context, state) => const MockToolScreen(route: '/trigger-tracker'),
+      ),
+      GoRoute(
+        path: '/energy-timeline',
+        builder: (context, state) => const MockToolScreen(route: '/energy-timeline'),
+      ),
+      GoRoute(
+        path: '/care-score',
+        builder: (context, state) => const MockToolScreen(route: '/care-score'),
+      ),
+      GoRoute(
+        path: '/emotional-profile',
+        builder: (context, state) => const MockToolScreen(route: '/emotional-profile'),
+      ),
+      GoRoute(
+        path: '/saved-cards',
+        builder: (context, state) => const MockToolScreen(route: '/saved-cards'),
+      ),
+      GoRoute(
+        path: '/vibe-settings',
+        builder: (context, state) => const MockToolScreen(route: '/vibe-settings'),
+      ),
+      GoRoute(
+        path: '/privacy-center',
+        builder: (context, state) => const MockToolScreen(route: '/privacy-center'),
+      ),
+      GoRoute(
+        path: '/mood-cookie',
+        builder: (context, state) => const MockToolScreen(route: '/mood-cookie'),
+      ),
+      GoRoute(
+        path: '/time-capsule',
+        builder: (context, state) => const MockToolScreen(route: '/time-capsule'),
+      ),
+      GoRoute(
+        path: '/virtual-altar',
+        builder: (context, state) => const MockToolScreen(route: '/virtual-altar'),
+      ),
+      GoRoute(
+        path: '/gratitude-wheel',
+        builder: (context, state) => const MockToolScreen(route: '/gratitude-wheel'),
+      ),
+      GoRoute(
+        path: '/echo-chamber',
+        builder: (context, state) => const MockToolScreen(route: '/echo-chamber'),
+      ),
+      GoRoute(
+        path: '/mood-constellation',
+        builder: (context, state) => const MockToolScreen(route: '/mood-constellation'),
+      ),
+      GoRoute(
+        path: '/affirmation-mirror',
+        builder: (context, state) => const MockToolScreen(route: '/affirmation-mirror'),
+      ),
+      GoRoute(
+        path: '/mood-forecast',
+        builder: (context, state) => const MockToolScreen(route: '/mood-forecast'),
+      ),
+      GoRoute(
+        path: '/tea-ritual',
+        builder: (context, state) => const MockToolScreen(route: '/tea-ritual'),
+      ),
+      GoRoute(
+        path: '/tomorrow-glimpse',
+        builder: (context, state) => const MockToolScreen(route: '/tomorrow-glimpse'),
+      ),
+      GoRoute(
+        path: '/random-kindness',
+        builder: (context, state) => const MockToolScreen(route: '/random-kindness'),
+      ),
+      GoRoute(
+        path: '/digital-pet',
+        builder: (context, state) => const MockToolScreen(route: '/digital-pet'),
       ),
     ],
   );

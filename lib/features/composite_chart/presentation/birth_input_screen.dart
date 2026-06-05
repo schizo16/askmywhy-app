@@ -110,10 +110,10 @@ class _BirthInputScreenState extends State<BirthInputScreen> {
                                 colorScheme: ColorScheme.dark(
                                   primary: DesignColors.lavenderMist,
                                   onPrimary: DesignColors.deepAubergine,
-                                  surface: DesignColors.plumTaupe,
+                                  surface: const Color(0x18FFFFFF),
                                   onSurface: DesignColors.warmIvory,
                                 ),
-                                dialogTheme: DialogThemeData(backgroundColor: DesignColors.plumTaupe),
+                                dialogTheme: DialogThemeData(backgroundColor: const Color(0x18FFFFFF)),
                               ),
                               child: child!,
                             );
@@ -146,10 +146,10 @@ class _BirthInputScreenState extends State<BirthInputScreen> {
                                 colorScheme: ColorScheme.dark(
                                   primary: DesignColors.lavenderMist,
                                   onPrimary: DesignColors.deepAubergine,
-                                  surface: DesignColors.plumTaupe,
+                                  surface: const Color(0x18FFFFFF),
                                   onSurface: DesignColors.warmIvory,
                                 ),
-                                dialogTheme: DialogThemeData(backgroundColor: DesignColors.plumTaupe),
+                                dialogTheme: DialogThemeData(backgroundColor: const Color(0x18FFFFFF)),
                               ),
                               child: child!,
                             );
@@ -177,7 +177,7 @@ class _BirthInputScreenState extends State<BirthInputScreen> {
                     child: DropdownButtonHideUnderline(
                       child: DropdownButton<String>(
                         value: _gender,
-                        dropdownColor: DesignColors.warmSurface,
+                        dropdownColor: const Color(0x18FFFFFF),
                         hint: Text('Giới tính', style: TextStyle(color: DesignColors.softMuted.withValues(alpha: 0.5), fontSize: 14)),
                         style: TextStyle(color: DesignColors.warmIvory, fontSize: 14),
                         isExpanded: true,
@@ -212,10 +212,10 @@ class _BirthInputScreenState extends State<BirthInputScreen> {
                 onPressed: _birthDate != null ? _submit : null,
                 style: ButtonStyle(
                   padding: WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: 16)),
-                  shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(28))),
+                  shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
                   backgroundColor: WidgetStateProperty.resolveWith((s) =>
                     s.contains(WidgetState.disabled)
-                        ? DesignColors.plumTaupe
+                        ? const Color(0x12FFFFFF)
                         : DesignColors.pearlCTA),
                   foregroundColor: WidgetStateProperty.resolveWith((s) =>
                     s.contains(WidgetState.disabled)
@@ -236,9 +236,9 @@ class _BirthInputScreenState extends State<BirthInputScreen> {
   Widget _field({required Widget child}) {
     return Container(
       decoration: BoxDecoration(
-        color: DesignColors.plumTaupe,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: DesignColors.softBorder),
+        color: const Color(0x12FFFFFF),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0x0CFFFFFF), width: 0.5),
       ),
       child: child,
     );

@@ -8,6 +8,7 @@ import '../../../core/design/design_spacing.dart';
 import '../../../core/design/design_radius.dart';
 import '../../../core/design/design_typography.dart';
 import '../../../core/storage/local_storage.dart';
+import '../../../shared/components/mystic_components.dart';
 import '../domain/journal_entry.dart';
 import '../data/local_journal_store.dart';
 
@@ -39,7 +40,8 @@ class _JournalHomeScreenState extends State<JournalHomeScreen> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: DesignColors.plumTaupe,
+        backgroundColor: const Color(0xFF2D2432),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text('Xóa bài viết?', style: TextStyle(color: DesignColors.warmIvory)),
         content: Text('Bài viết này sẽ không thể khôi phục.',
           style: TextStyle(color: DesignColors.softMuted)),
@@ -63,32 +65,29 @@ class _JournalHomeScreenState extends State<JournalHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      color: DesignColors.deepAubergine,
-      child: Scaffold(
+    return MysticBackground(child: Scaffold(
+      backgroundColor: Colors.transparent,
+      appBar: AppBar(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(
-          backgroundColor: Colors.transparent,
-          title: Text('Nhật ký phản tư', style: DesignTypography.title),
-          leading: GestureDetector(
-            onTap: () => context.safePop(),
-            child: Icon(Icons.close, color: DesignColors.softMuted, size: 22),
-          ),
-          actions: [
-            GestureDetector(
-              onTap: () => context.push('/journal/new').then((_) => _load()),
-              child: Padding(
-                padding: EdgeInsets.only(right: DesignSpacing.md),
-                child: Icon(Icons.add_rounded, color: DesignColors.lavenderMist, size: 24),
-              ),
-            ),
-          ],
+        title: Text('Nhật ký phản tư', style: DesignTypography.title),
+        leading: GestureDetector(
+          onTap: () => context.safePop(),
+          child: Icon(Icons.close, color: DesignColors.softMuted, size: 22),
         ),
-        body: _loading
-            ? Center(child: CircularProgressIndicator(strokeWidth: 2, color: DesignColors.lavenderMist))
-            : _buildBody(),
+        actions: [
+          GestureDetector(
+            onTap: () => context.push('/journal/new').then((_) => _load()),
+            child: Padding(
+              padding: EdgeInsets.only(right: DesignSpacing.md),
+              child: Icon(Icons.add_rounded, color: DesignColors.lavenderMist, size: 24),
+            ),
+          ),
+        ],
       ),
-    );
+      body: _loading
+          ? Center(child: CircularProgressIndicator(strokeWidth: 2, color: DesignColors.lavenderMist))
+          : _buildBody(),
+    ));
   }
 
   Widget _buildBody() {
@@ -128,7 +127,6 @@ class _JournalHomeScreenState extends State<JournalHomeScreen> {
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 14, color: DesignColors.softMuted, height: 1.6)),
           SizedBox(height: DesignSpacing.xl),
-          // New entry button
           GestureDetector(
             onTap: () => context.push('/journal/new').then((_) => _load()),
             child: Container(
@@ -159,12 +157,11 @@ class _JournalHomeScreenState extends State<JournalHomeScreen> {
         width: double.infinity,
         padding: EdgeInsets.all(DesignSpacing.md),
         decoration: BoxDecoration(
-          color: DesignColors.plumTaupe,
-          borderRadius: BorderRadius.circular(DesignRadius.md),
-          border: Border.all(color: DesignColors.softBorder),
+          color: const Color(0x12FFFFFF),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: const Color(0x0CFFFFFF), width: 0.5),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          // Top row: source badge + date
           Row(children: [
             if (entry.source != null)
               Container(
@@ -181,23 +178,21 @@ class _JournalHomeScreenState extends State<JournalHomeScreen> {
             Text(dateStr, style: TextStyle(fontSize: 10, color: DesignColors.softMuted)),
           ]),
           SizedBox(height: DesignSpacing.sm),
-          // Body
           Text(
             entry.body,
             maxLines: 3,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(fontSize: 14, color: DesignColors.mutedBeige, height: 1.5),
           ),
-          // Tags
           if (entry.tags.isNotEmpty) ...[
             SizedBox(height: DesignSpacing.sm),
             Wrap(spacing: 4, runSpacing: 2,
               children: entry.tags.map((t) => Container(
                 padding: EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
-                  color: DesignColors.plumTaupe,
+                  color: const Color(0x08FFFFFF),
                   borderRadius: BorderRadius.circular(DesignRadius.pill),
-                  border: Border.all(color: DesignColors.softBorder),
+                  border: Border.all(color: const Color(0x0CFFFFFF), width: 0.5),
                 ),
                 child: Text(t, style: TextStyle(fontSize: 10, color: DesignColors.softMuted)),
               )).toList(),
@@ -213,8 +208,9 @@ class _JournalHomeScreenState extends State<JournalHomeScreen> {
       width: double.infinity,
       padding: EdgeInsets.all(DesignSpacing.md),
       decoration: BoxDecoration(
-        color: DesignColors.plumTaupe.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(DesignRadius.sm),
+        color: const Color(0x08FFFFFF),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0x08FFFFFF), width: 0.5),
       ),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Icon(Icons.shield_outlined, color: DesignColors.softMuted, size: 12),

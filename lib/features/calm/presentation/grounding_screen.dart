@@ -66,7 +66,7 @@ class _GroundingScreenState extends State<GroundingScreen> {
                     decoration: BoxDecoration(
                       color: i <= _currentStep
                           ? DesignColors.lavenderMist
-                          : DesignColors.softBorder.withValues(alpha: 0.3),
+                          : const Color(0x18FFFFFF),
                       borderRadius: BorderRadius.circular(4),
                     ),
                   );

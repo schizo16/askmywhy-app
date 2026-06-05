@@ -1,78 +1,54 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import '../../../core/utils/navigation_utils.dart';
 import '../../../core/design/design_colors.dart';
 import '../../../core/design/design_spacing.dart';
-import '../../../core/design/design_radius.dart';
-import '../../../core/design/design_typography.dart';
+import '../../../shared/components/mystic_components.dart';
+import '../../../mock_tools/mock_tool_card.dart';
+import '../../../mock_tools/mock_tool_data.dart';
 
-/// Khám phá hub — content discovery for self-reflection tools.
+const _glassBg = Color(0x12FFFFFF);
+const _glassBorder = Color(0x10FFFFFF);
+
 class ReflectHubScreen extends StatelessWidget {
   const ReflectHubScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      color: DesignColors.deepAubergine,
+    return MysticBackground(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(
-          backgroundColor: Colors.transparent,
-          title: Text('Khám phá', style: DesignTypography.title),
-          leading: GestureDetector(
-            onTap: () => context.safePop(),
-            child: Icon(Icons.close, color: DesignColors.softMuted, size: 22),
-          ),
-        ),
-        body: Padding(
-          padding: EdgeInsets.all(DesignSpacing.screen),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            // Subtitle
-            Text(
-              'Chọn một cách nhẹ để nhìn lại mình sâu hơn.',
-              style: TextStyle(fontSize: 14, color: DesignColors.softMuted, height: 1.5),
-            ),
-            SizedBox(height: DesignSpacing.xxl),
-
-            // Feature cards
-            _featureCard(
-              context,
-              icon: Icons.auto_stories_rounded,
-              title: 'Tarot hằng ngày',
-              subtitle: 'Mở thông điệp dành riêng cho hôm nay.',
-              route: '/daily-reading',
-            ),
-            SizedBox(height: DesignSpacing.md),
-            _featureCard(
-              context,
-              icon: Icons.favorite_outline_rounded,
-              title: 'Thấu hiểu kết nối',
-              subtitle: 'Quiz ngắn để nhìn lại cách bạn yêu, kỳ vọng và giao tiếp.',
-              route: '/relationship-reflection',
-            ),
-            SizedBox(height: DesignSpacing.md),
-            _featureCard(
-              context,
-              icon: Icons.auto_stories_rounded,
-              title: 'Tarot theo chủ đề',
-              subtitle: 'Rút một lá bài như một biểu tượng phản tư.',
-              route: '/tarot-topics',
-            ),
-            SizedBox(height: DesignSpacing.md),
-            _featureCard(
-              context,
-              icon: Icons.auto_awesome,
-              title: 'Lá số tổng hợp',
-              subtitle: 'Một bản đồ biểu tượng từ thông tin sinh của bạn.',
-              route: '/composite-chart',
-            ),
-            SizedBox(height: DesignSpacing.md),
-            _featureCard(
-              context,
-              icon: Icons.edit_note_rounded,
-              title: 'Nhật ký phản tư',
-              subtitle: 'Ghi lại một vài dòng để giữ lại điều bạn vừa nhận ra.',
-              route: '/journal',
+        body: SafeArea(
+          child: CustomScrollView(slivers: [
+            SliverToBoxAdapter(child: SizedBox(height: 12)),
+            SliverToBoxAdapter(child: _header()),
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(20, 0, 20, 40),
+              sliver: SliverList(delegate: SliverChildListDelegate([
+                SizedBox(height: 24),
+                _glassTile(context, Icons.auto_stories_rounded, 'Tarot hằng ngày', 'Mở thông điệp dành riêng cho hôm nay.', '/daily-reading'),
+                SizedBox(height: 10),
+                _glassTile(context, Icons.favorite_outline_rounded, 'Thấu hiểu kết nối', 'Quiz ngắn để nhìn lại cách bạn yêu, kỳ vọng và giao tiếp.', '/relationship-reflection'),
+                SizedBox(height: 10),
+                _glassTile(context, Icons.auto_stories_rounded, 'Tarot theo chủ đề', 'Rút một lá bài như một biểu tượng phản tư.', '/tarot-topics'),
+                SizedBox(height: 10),
+                _glassTile(context, Icons.auto_awesome, 'Lá số tổng hợp', 'Một bản đồ biểu tượng từ thông tin sinh của bạn.', '/composite-chart'),
+                SizedBox(height: 10),
+                _glassTile(context, Icons.edit_note_rounded, 'Nhật ký phản tư', 'Ghi lại một vài dòng để giữ lại điều bạn vừa nhận ra.', '/journal'),
+                SizedBox(height: 28),
+                _sectionLabel('Sáng tạo & Độc lạ'),
+                SizedBox(height: 10),
+                ...mockToolsForCategory('Sáng tạo').map((tool) => Padding(
+                  padding: EdgeInsets.only(bottom: 10),
+                  child: MockToolCard(tool: tool),
+                )),
+                SizedBox(height: 28),
+                _sectionLabel('Xem sâu hơn'),
+                SizedBox(height: 10),
+                ...mockToolsForCategory('Khám phá').map((tool) => Padding(
+                  padding: EdgeInsets.only(bottom: 10),
+                  child: MockToolCard(tool: tool),
+                )),
+              ])),
             ),
           ]),
         ),
@@ -80,46 +56,68 @@ class ReflectHubScreen extends StatelessWidget {
     );
   }
 
-  Widget _featureCard(
-    BuildContext context, {
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required String route,
-  }) {
+  Widget _header() {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(20, 8, 20, 0),
+      child: Row(children: [
+        Container(
+          width: 64, height: 64,
+          decoration: BoxDecoration(
+            color: const Color(0x18E8DEF8),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: const Color(0x18E8DEF8), width: 0.5),
+          ),
+          child: Icon(Icons.psychology_rounded, color: DesignColors.lavenderMist, size: 30),
+        ),
+        SizedBox(width: 16),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('Khám phá', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600, color: DesignColors.warmIvory)),
+          SizedBox(height: 4),
+          Text('Chọn một cách nhẹ để nhìn lại mình sâu hơn.',
+            style: TextStyle(fontSize: 13, color: DesignColors.softMuted)),
+        ])),
+      ]),
+    );
+  }
+
+  Widget _glassTile(BuildContext context, IconData icon, String title, String subtitle, String route) {
     return GestureDetector(
       onTap: () => context.push(route),
       child: Container(
         width: double.infinity,
-        padding: EdgeInsets.all(DesignSpacing.lg),
+        padding: EdgeInsets.all(18),
         decoration: BoxDecoration(
-          color: DesignColors.plumTaupe,
-          borderRadius: BorderRadius.circular(DesignRadius.md),
-          border: Border.all(color: DesignColors.softBorder),
+          color: _glassBg,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: _glassBorder, width: 0.5),
         ),
         child: Row(children: [
           Container(
             width: 44, height: 44,
             decoration: BoxDecoration(
-              color: DesignColors.lavenderMist.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(DesignRadius.sm),
-              border: Border.all(color: DesignColors.lavenderMist.withValues(alpha: 0.2)),
+              color: DesignColors.lavenderMist.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(icon, color: DesignColors.lavenderMist, size: 22),
+            child: Icon(icon, color: DesignColors.lavenderMist.withValues(alpha: 0.8), size: 22),
           ),
-          SizedBox(width: DesignSpacing.md),
+          SizedBox(width: 14),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(title,
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: DesignColors.warmIvory)),
+              Text(title, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: DesignColors.warmIvory)),
               SizedBox(height: 4),
-              Text(subtitle,
-                style: TextStyle(fontSize: 12, color: DesignColors.softMuted, height: 1.4)),
+              Text(subtitle, style: TextStyle(fontSize: 12, color: DesignColors.softMuted, height: 1.4)),
             ]),
           ),
-          Icon(Icons.chevron_right, color: DesignColors.softMuted.withValues(alpha: 0.5), size: 18),
+          Icon(Icons.chevron_right_rounded, color: DesignColors.softMuted.withValues(alpha: 0.35), size: 18),
         ]),
       ),
+    );
+  }
+
+  Widget _sectionLabel(String label) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: 4),
+      child: Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: DesignColors.lavenderMist.withValues(alpha: 0.6), letterSpacing: 0.6)),
     );
   }
 }

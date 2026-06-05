@@ -196,8 +196,9 @@ class _CompositeChartResultScreenState extends State<CompositeChartResultScreen>
           width: double.infinity,
           padding: EdgeInsets.all(DesignSpacing.md),
           decoration: BoxDecoration(
-            color: DesignColors.plumTaupe.withValues(alpha: 0.5),
-            borderRadius: BorderRadius.circular(12),
+            color: const Color(0x12FFFFFF),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: const Color(0x0CFFFFFF), width: 0.5),
           ),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Icon(Icons.shield_outlined, color: DesignColors.softMuted, size: 14),
@@ -233,8 +234,9 @@ class _CompositeChartResultScreenState extends State<CompositeChartResultScreen>
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
         decoration: BoxDecoration(
-          color: DesignColors.plumTaupe,
-          borderRadius: BorderRadius.circular(12),
+          color: const Color(0x12FFFFFF),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: const Color(0x0CFFFFFF), width: 0.5),
         ),
         child: Text(text,
           style: TextStyle(fontSize: 10, color: color)),
@@ -248,9 +250,9 @@ class _CompositeChartResultScreenState extends State<CompositeChartResultScreen>
       width: double.infinity,
       padding: EdgeInsets.all(DesignSpacing.lg),
       decoration: BoxDecoration(
-        color: DesignColors.plumTaupe,
-        borderRadius: BorderRadius.circular(DesignRadius.md),
-        border: Border.all(color: DesignColors.softBorder),
+        color: const Color(0x14E8DEF8),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0x1CE8DEF8), width: 0.5),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.center, children: [
         Icon(Icons.lock_outline, color: DesignColors.lavenderMist.withValues(alpha: 0.5), size: 24),
@@ -271,7 +273,7 @@ class _CompositeChartResultScreenState extends State<CompositeChartResultScreen>
               backgroundColor: DesignColors.lavenderMist,
               foregroundColor: DesignColors.deepAubergine,
               padding: EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DesignRadius.sm)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
             ),
             child: Text('Đăng nhập để xem thêm',
               style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
@@ -292,9 +294,9 @@ class _CompositeChartResultScreenState extends State<CompositeChartResultScreen>
       width: double.infinity,
       padding: EdgeInsets.all(DesignSpacing.lg),
       decoration: BoxDecoration(
-        color: DesignColors.plumTaupe,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: DesignColors.softBorder),
+        color: const Color(0x12FFFFFF),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0x0CFFFFFF), width: 0.5),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         if (icon != null)

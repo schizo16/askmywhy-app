@@ -18,6 +18,7 @@ import '../data/mood_recommendation_engine.dart';
 import '../data/local_mood_checkin.dart';
 import '../data/mood_sync_service.dart';
 import '../../attendance/data/attendance_service.dart';
+import '../../../shared/components/mystic_components.dart';
 
 /// Clean wellness mood check-in — one continuous page, large mood card, calm chips.
 class MoodCheckinScreen extends StatefulWidget {
@@ -83,13 +84,7 @@ class _MoodCheckinScreenState extends State<MoodCheckinScreen> {
   @override
   Widget build(BuildContext context) {
     if (_submitting) {
-      return Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter, end: Alignment.bottomCenter,
-            colors: [DesignColors.ctaText, DesignColors.nightPlum],
-          ),
-        ),
+      return MysticBackground(
         child: Scaffold(
           backgroundColor: Colors.transparent,
           body: Center(child: Column(
@@ -108,13 +103,7 @@ class _MoodCheckinScreenState extends State<MoodCheckinScreen> {
 
     if (_result != null) return _resultScreen();
 
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter, end: Alignment.bottomCenter,
-          colors: [DesignColors.ctaText, DesignColors.nightPlum],
-        ),
-      ),
+    return MysticBackground(
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: SafeArea(
@@ -182,17 +171,17 @@ class _MoodCheckinScreenState extends State<MoodCheckinScreen> {
                       decoration: InputDecoration(
                         hintText: 'Hôm nay mình cảm thấy…',
                         filled: true,
-                        fillColor: DesignColors.plumTaupe,
+                        fillColor: const Color(0x12FFFFFF),
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(DesignRadius.md),
-                          borderSide: BorderSide(color: DesignColors.softBorder),
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: BorderSide(color: DesignColors.softBorder, width: 0.5),
                         ),
                         enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(DesignRadius.md),
-                          borderSide: BorderSide(color: DesignColors.softBorder),
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: BorderSide(color: DesignColors.softBorder, width: 0.5),
                         ),
                         focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(DesignRadius.md),
+                          borderRadius: BorderRadius.circular(16),
                           borderSide: BorderSide(color: DesignColors.lavenderMist, width: 0.5),
                         ),
                         contentPadding: EdgeInsets.all(DesignSpacing.lg),
@@ -211,7 +200,7 @@ class _MoodCheckinScreenState extends State<MoodCheckinScreen> {
                         style: ButtonStyle(
                           padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: 15)),
                           shape: WidgetStatePropertyAll(RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(DesignRadius.md),
+                            borderRadius: BorderRadius.circular(16),
                           )),
                           backgroundColor: const WidgetStatePropertyAll(DesignColors.lavenderMist),
                           foregroundColor: const WidgetStatePropertyAll(DesignColors.ctaText),
@@ -240,9 +229,9 @@ class _MoodCheckinScreenState extends State<MoodCheckinScreen> {
         width: double.infinity,
         padding: EdgeInsets.all(DesignSpacing.xxl),
         decoration: BoxDecoration(
-          color: DesignColors.plumTaupe,
-          borderRadius: BorderRadius.circular(DesignRadius.lg),
-          border: Border.all(color: DesignColors.softBorder),
+          color: const Color(0x12FFFFFF),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: DesignColors.softBorder, width: 0.5),
         ),
         child: Column(children: [
           Icon(Icons.spa_outlined, color: DesignColors.softMuted, size: 32),
@@ -261,8 +250,8 @@ class _MoodCheckinScreenState extends State<MoodCheckinScreen> {
       padding: EdgeInsets.all(DesignSpacing.xl),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(DesignRadius.lg),
-        border: Border.all(color: color.withValues(alpha: 0.15)),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: color.withValues(alpha: 0.15), width: 0.5),
       ),
       child: Row(children: [
         // Color accent bar
@@ -305,10 +294,11 @@ class _MoodCheckinScreenState extends State<MoodCheckinScreen> {
               duration: const Duration(milliseconds: 200),
               padding: EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               decoration: BoxDecoration(
-                color: sel ? color.withValues(alpha: 0.12) : DesignColors.plumTaupe,
+                color: sel ? color.withValues(alpha: 0.12) : const Color(0x12FFFFFF),
                 borderRadius: BorderRadius.circular(DesignRadius.pill),
                 border: Border.all(
                   color: sel ? color.withValues(alpha: 0.3) : DesignColors.softBorder,
+                  width: 0.5,
                 ),
               ),
               child: Text(m.uiLabel,
@@ -338,10 +328,11 @@ class _MoodCheckinScreenState extends State<MoodCheckinScreen> {
             duration: const Duration(milliseconds: 180),
             padding: EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             decoration: BoxDecoration(
-              color: sel ? DesignColors.lavenderMist.withValues(alpha: 0.1) : DesignColors.plumTaupe,
+              color: sel ? DesignColors.lavenderMist.withValues(alpha: 0.1) : const Color(0x12FFFFFF),
               borderRadius: BorderRadius.circular(DesignRadius.pill),
               border: Border.all(
                 color: sel ? DesignColors.lavenderMist.withValues(alpha: 0.2) : DesignColors.softBorder,
+                width: 0.5,
               ),
             ),
             child: Text(t.uiLabel,
@@ -401,13 +392,7 @@ class _MoodCheckinScreenState extends State<MoodCheckinScreen> {
   Widget _resultScreen() {
     final r = _result!;
     final color = _moodColor(_selected ?? MoodType.neutral);
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter, end: Alignment.bottomCenter,
-          colors: [DesignColors.ctaText, DesignColors.nightPlum],
-        ),
-      ),
+    return MysticBackground(
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: SafeArea(
@@ -421,7 +406,7 @@ class _MoodCheckinScreenState extends State<MoodCheckinScreen> {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: color.withValues(alpha: 0.08),
-                  border: Border.all(color: color.withValues(alpha: 0.2)),
+                  border: Border.all(color: color.withValues(alpha: 0.2), width: 0.5),
                 ),
                 child: Center(
                   child: Icon(Icons.spa_outlined, size: 32, color: DesignColors.lavenderMist)),
@@ -440,13 +425,13 @@ class _MoodCheckinScreenState extends State<MoodCheckinScreen> {
                 ),
               SizedBox(height: DesignSpacing.xxl),
 
-              // Suggestion card — clean, no glow
+              // Suggestion card — clean, glass
               Container(
                 padding: EdgeInsets.all(DesignSpacing.lg),
                 decoration: BoxDecoration(
-                  color: DesignColors.plumTaupe,
-                  borderRadius: BorderRadius.circular(DesignRadius.md),
-                  border: Border.all(color: DesignColors.softBorder),
+                  color: const Color(0x12FFFFFF),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: DesignColors.softBorder, width: 0.5),
                 ),
                 child: Column(children: [
                   Row(children: [
@@ -471,7 +456,7 @@ class _MoodCheckinScreenState extends State<MoodCheckinScreen> {
                   style: ButtonStyle(
                     padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: 15)),
                     shape: WidgetStatePropertyAll(RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(DesignRadius.md),
+                      borderRadius: BorderRadius.circular(16),
                     )),
                     backgroundColor: const WidgetStatePropertyAll(DesignColors.lavenderMist),
                     foregroundColor: const WidgetStatePropertyAll(DesignColors.ctaText),

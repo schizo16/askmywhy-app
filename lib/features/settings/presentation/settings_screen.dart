@@ -129,8 +129,8 @@ class SettingsScreen extends StatelessWidget {
               width: double.infinity,
               padding: EdgeInsets.all(DesignSpacing.md),
               decoration: BoxDecoration(
-                color: DesignColors.plumTaupe.withValues(alpha: 0.5),
-                borderRadius: BorderRadius.circular(DesignRadius.md),
+                color: const Color(0x10FFFFFF),
+                borderRadius: BorderRadius.circular(20),
               ),
               child: Text(
                 'Nội dung trong app chỉ mang tính tham khảo và hỗ trợ tự nhìn lại bản thân. '

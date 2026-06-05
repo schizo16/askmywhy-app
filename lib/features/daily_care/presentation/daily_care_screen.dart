@@ -132,9 +132,9 @@ class _DailyCareScreenState extends State<DailyCareScreen> {
             width: double.infinity,
             padding: EdgeInsets.all(DesignSpacing.lg),
             decoration: BoxDecoration(
-              color: DesignColors.plumTaupe,
-              borderRadius: BorderRadius.circular(DesignRadius.md),
-              border: Border.all(color: DesignColors.softBorder),
+              color: const Color(0x12FFFFFF),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: const Color(0x0CFFFFFF), width: 0.5),
             ),
             child: Row(children: [
               Icon(Icons.nightlight_round, color: DesignColors.lavenderMist, size: 22),
@@ -164,8 +164,8 @@ class _DailyCareScreenState extends State<DailyCareScreen> {
           width: double.infinity,
           padding: EdgeInsets.all(DesignSpacing.md),
           decoration: BoxDecoration(
-            color: DesignColors.plumTaupe.withValues(alpha: 0.5),
-            borderRadius: BorderRadius.circular(DesignRadius.sm),
+            color: const Color(0x08FFFFFF),
+            borderRadius: BorderRadius.circular(20),
           ),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Icon(Icons.shield_outlined, color: DesignColors.softMuted, size: 12),
@@ -190,9 +190,9 @@ class _DailyCareScreenState extends State<DailyCareScreen> {
       width: double.infinity,
       padding: EdgeInsets.all(DesignSpacing.lg),
       decoration: BoxDecoration(
-        color: DesignColors.plumTaupe,
-        borderRadius: BorderRadius.circular(DesignRadius.md),
-        border: Border.all(color: DesignColors.softBorder),
+        color: const Color(0x14E8DEF8),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0x1CE8DEF8), width: 0.5),
       ),
       child: Column(children: [
         Row(children: [
@@ -211,7 +211,7 @@ class _DailyCareScreenState extends State<DailyCareScreen> {
             height: 8,
             child: LinearProgressIndicator(
               value: pct,
-              backgroundColor: DesignColors.deepAubergine,
+              backgroundColor: const Color(0x08FFFFFF),
               valueColor: AlwaysStoppedAnimation<Color>(DesignColors.lavenderMist),
             ),
           ),
@@ -243,8 +243,8 @@ class _DailyCareScreenState extends State<DailyCareScreen> {
         padding: EdgeInsets.symmetric(vertical: 10),
         decoration: BoxDecoration(
           color: DesignColors.lavenderMist.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(DesignRadius.sm),
-          border: Border.all(color: DesignColors.lavenderMist.withValues(alpha: 0.2)),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: DesignColors.lavenderMist.withValues(alpha: 0.2), width: 0.5),
         ),
         child: Center(
           child: Text(label, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: DesignColors.lavenderMist)),
@@ -260,10 +260,11 @@ class _DailyCareScreenState extends State<DailyCareScreen> {
         width: double.infinity,
         padding: EdgeInsets.symmetric(horizontal: DesignSpacing.md, vertical: DesignSpacing.sm + 2),
         decoration: BoxDecoration(
-          color: DesignColors.plumTaupe,
-          borderRadius: BorderRadius.circular(DesignRadius.md),
+          color: done ? const Color(0x14E8DEF8) : const Color(0x12FFFFFF),
+          borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: done ? DesignColors.lavenderMist.withValues(alpha: 0.3) : DesignColors.softBorder,
+            color: done ? DesignColors.lavenderMist.withValues(alpha: 0.3) : const Color(0x0CFFFFFF),
+            width: 0.5,
           ),
         ),
         child: Row(children: [
@@ -300,9 +301,9 @@ class _DailyCareScreenState extends State<DailyCareScreen> {
       width: double.infinity,
       padding: EdgeInsets.symmetric(horizontal: DesignSpacing.md, vertical: DesignSpacing.sm),
       decoration: BoxDecoration(
-        color: DesignColors.plumTaupe,
-        borderRadius: BorderRadius.circular(DesignRadius.md),
-        border: Border.all(color: DesignColors.softBorder),
+        color: const Color(0x12FFFFFF),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0x0CFFFFFF), width: 0.5),
       ),
       child: Row(children: [
         Icon(Icons.notifications_outlined, color: DesignColors.softMuted, size: 18),

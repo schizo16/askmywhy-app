@@ -9,6 +9,7 @@ import '../../../core/design/design_radius.dart';
 import '../../../core/design/design_typography.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_fallback.dart';
+import '../../../shared/components/mystic_components.dart';
 import '../../../shared/visual_assets.dart';
 import '../../share/presentation/share_sheet.dart';
 import '../data/daily_reading_service.dart';
@@ -107,39 +108,36 @@ class _TarotTopicReadingScreenState extends State<TarotTopicReadingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      color: DesignColors.deepAubergine,
-      child: Scaffold(
+    return MysticBackground(child: Scaffold(
+      backgroundColor: Colors.transparent,
+      appBar: AppBar(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(
-          backgroundColor: Colors.transparent,
-          title: Text(widget.topic.title, style: DesignTypography.title),
-          leading: GestureDetector(
-            onTap: () => context.safePop(),
-            child: Icon(Icons.close, color: DesignColors.softMuted, size: 22),
-          ),
-          actions: [
-            if (_revealed)
-              GestureDetector(
-                onTap: () => ShareSheet.show(
-                  context: context,
-                  body: _reading?.message ?? '',
-                  title: _reading?.cardName,
-                  subtitle: _reading?.reflectionQuestion,
-                  sourceLabel: widget.topic.title,
-                ),
-                child: Padding(
-                  padding: EdgeInsets.only(right: DesignSpacing.md),
-                  child: Icon(Icons.share_outlined, color: DesignColors.lavenderMist, size: 20),
-                ),
-              ),
-          ],
+        title: Text(widget.topic.title, style: DesignTypography.title),
+        leading: GestureDetector(
+          onTap: () => context.safePop(),
+          child: Icon(Icons.close, color: DesignColors.softMuted, size: 22),
         ),
-        body: _loading
-            ? Center(child: CircularProgressIndicator(strokeWidth: 2, color: DesignColors.lavenderMist))
-            : _buildBody(),
+        actions: [
+          if (_revealed)
+            GestureDetector(
+              onTap: () => ShareSheet.show(
+                context: context,
+                body: _reading?.message ?? '',
+                title: _reading?.cardName,
+                subtitle: _reading?.reflectionQuestion,
+                sourceLabel: widget.topic.title,
+              ),
+              child: Padding(
+                padding: EdgeInsets.only(right: DesignSpacing.md),
+                child: Icon(Icons.share_outlined, color: DesignColors.lavenderMist, size: 20),
+              ),
+            ),
+        ],
       ),
-    );
+      body: _loading
+          ? Center(child: CircularProgressIndicator(strokeWidth: 2, color: DesignColors.lavenderMist))
+          : _buildBody(),
+    ));
   }
 
   Widget _buildBody() {
@@ -175,9 +173,9 @@ class _TarotTopicReadingScreenState extends State<TarotTopicReadingScreen> {
       width: double.infinity,
       padding: EdgeInsets.all(DesignSpacing.lg),
       decoration: BoxDecoration(
-        color: DesignColors.plumTaupe,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: DesignColors.softBorder),
+        color: const Color(0x12FFFFFF),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0x0CFFFFFF), width: 0.5),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         if (label != null && icon != null)
@@ -199,8 +197,9 @@ class _TarotTopicReadingScreenState extends State<TarotTopicReadingScreen> {
       width: double.infinity,
       padding: EdgeInsets.all(DesignSpacing.md),
       decoration: BoxDecoration(
-        color: DesignColors.plumTaupe.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(12),
+        color: const Color(0x08FFFFFF),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0x08FFFFFF), width: 0.5),
       ),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Icon(Icons.shield_outlined, color: DesignColors.softMuted, size: 14),

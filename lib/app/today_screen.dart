@@ -15,6 +15,10 @@ import '../features/recommendation/data/listening_progress.dart';
 import '../features/recommendation/data/daily_recommendation_engine.dart';
 import '../features/recommendation/data/daily_recommendation.dart';
 
+const _glassBg = Color(0x12FFFFFF);
+const _glassBorder = Color(0x10FFFFFF);
+const _cardBg = Color(0x14E8DEF8);
+
 class TodayScreen extends StatefulWidget {
   const TodayScreen({super.key});
 
@@ -89,7 +93,13 @@ class _TodayScreenState extends State<TodayScreen> {
         backgroundColor: Colors.transparent,
         body: SafeArea(
           child: _currentTab == 0
-              ? Column(children: [_header(), Expanded(child: _body())])
+              ? CustomScrollView(slivers: [
+                  SliverToBoxAdapter(child: _header()),
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(DesignSpacing.screen, DesignSpacing.xl, DesignSpacing.screen, 100),
+                    sliver: SliverList(delegate: SliverChildListDelegate(_buildBody())),
+                  ),
+                ])
               : const SizedBox.shrink(),
         ),
         bottomNavigationBar: _nav(),
@@ -97,94 +107,90 @@ class _TodayScreenState extends State<TodayScreen> {
     );
   }
 
+  List<Widget> _buildBody() {
+    if (!_checkedIn) {
+      return [
+        _heroQuestion(),
+        const SizedBox(height: DesignSpacing.xl),
+        _moodGrid(),
+        const SizedBox(height: DesignSpacing.xxl),
+        _dailyTeaser(),
+      ];
+    }
+    return [
+      _todayRecommendation(),
+      const SizedBox(height: DesignSpacing.lg),
+      _dailyTeaser(),
+    ];
+  }
+
   // ─── HEADER ──────────────────────────────────────────────
   Widget _header() {
     return Padding(
-      padding: EdgeInsets.fromLTRB(DesignSpacing.screen, DesignSpacing.lg, DesignSpacing.screen, 0),
+      padding: const EdgeInsets.fromLTRB(DesignSpacing.screen, DesignSpacing.lg, DesignSpacing.screen, 0),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(
                 AppDateUtils.greeting(),
-                style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600, color: DesignColors.warmIvory, height: 1.2),
+                style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: DesignColors.warmIvory, height: 1.15, letterSpacing: -0.3),
                 overflow: TextOverflow.ellipsis,
               ),
-              SizedBox(height: 4),
+              const SizedBox(height: 6),
               Text(
                 _streak > 0
                     ? 'Bạn đã lắng nghe mình $_streak ngày'
                     : 'Hôm nay có thể là ngày đầu tiên bạn lắng nghe mình.',
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w400, color: DesignColors.softMuted, height: 1.3),
+                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w400, color: DesignColors.softMuted, height: 1.3),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
             ]),
           ),
-          SizedBox(width: DesignSpacing.sm),
+          const SizedBox(width: DesignSpacing.md),
           Container(
-            width: 38, height: 38,
+            width: 52, height: 52,
             decoration: BoxDecoration(
-              color: DesignColors.lavenderMist.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: DesignColors.lavenderMist.withValues(alpha: 0.15)),
+              color: _glassBg,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: _glassBorder, width: 0.5),
             ),
-            child: Icon(Icons.person_outline_rounded, color: DesignColors.lavenderMist, size: 20),
+            child: const Icon(Icons.person_outline_rounded, color: DesignColors.lavenderMist, size: 24),
           ),
         ],
       ),
     );
   }
 
-  // ─── BODY ─────────────────────────────────────────────────
-  Widget _body() {
-    return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(DesignSpacing.screen, DesignSpacing.xl, DesignSpacing.screen, 100),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        if (!_checkedIn) ...[
-          _heroQuestion(),
-          SizedBox(height: DesignSpacing.xl),
-          _moodGrid(),
-          SizedBox(height: DesignSpacing.xxl),
-          _dailyTeaser(),
-        ],
-        if (_checkedIn) ...[
-          _todayRecommendation(),
-          SizedBox(height: DesignSpacing.lg),
-          _dailyTeaser(),
-        ],
-      ]),
-    );
-  }
-
   // ─── HERO QUESTION ────────────────────────────────────────
   Widget _heroQuestion() {
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    return const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text('Hôm nay bạn đang thấy thế nào?',
-        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: DesignColors.warmIvory, height: 1.3)),
+        style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: DesignColors.warmIvory, height: 1.3)),
       SizedBox(height: DesignSpacing.sm),
       Text('Chạm vào cảm xúc gần bạn nhất.',
-        style: const TextStyle(fontSize: 13, color: DesignColors.softMuted)),
+        style: TextStyle(fontSize: 13, color: DesignColors.softMuted)),
     ]);
   }
 
   // ─── MOOD GRID ────────────────────────────────────────────
   Widget _moodGrid() {
-    return Wrap(spacing: DesignSpacing.sm, runSpacing: DesignSpacing.sm, children: _moodCards.map((m) {
+    return Wrap(spacing: 10, runSpacing: 10, children: _moodCards.map((m) {
       return GestureDetector(
         onTap: () => _goToMoodCheckin(m.mood),
         child: Container(
-          padding: EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           decoration: BoxDecoration(
-            color: DesignColors.plumTaupe,
+            color: _glassBg,
             borderRadius: BorderRadius.circular(DesignRadius.pill),
-            border: Border.all(color: DesignColors.softBorder.withValues(alpha: 0.5)),
+            border: Border.all(color: _glassBorder, width: 0.5),
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(m.icon, color: DesignColors.lavenderMist.withValues(alpha: 0.7), size: 16),
-            SizedBox(width: 6),
-            Text(m.label, style: const TextStyle(fontSize: 13, color: DesignColors.mutedBeige)),
+            Icon(m.icon, color: DesignColors.lavenderMist.withValues(alpha: 0.8), size: 16),
+            const SizedBox(width: 7),
+            Text(m.label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: DesignColors.mutedBeige)),
           ]),
         ),
       );
@@ -196,20 +202,27 @@ class _TodayScreenState extends State<TodayScreen> {
     return GestureDetector(
       onTap: () => context.push('/daily-reading'),
       child: Container(
-        padding: EdgeInsets.all(DesignSpacing.lg),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
         decoration: BoxDecoration(
-          color: DesignColors.plumTaupe.withValues(alpha: 0.6),
-          borderRadius: BorderRadius.circular(DesignRadius.md),
-          border: Border.all(color: DesignColors.softBorder.withValues(alpha: 0.3)),
+          color: _glassBg,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: _glassBorder, width: 0.5),
         ),
         child: Row(children: [
-          Icon(Icons.auto_stories_rounded, color: DesignColors.lavenderMist.withValues(alpha: 0.5), size: 18),
-          SizedBox(width: DesignSpacing.sm),
-          Expanded(
-            child: Text('Mở thông điệp hôm nay',
-              style: const TextStyle(fontSize: 13, color: DesignColors.mutedBeige)),
+          Container(
+            width: 38, height: 38,
+            decoration: BoxDecoration(
+              color: DesignColors.lavenderMist.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(Icons.auto_stories_rounded, color: DesignColors.lavenderMist.withValues(alpha: 0.7), size: 20),
           ),
-          Icon(Icons.chevron_right, color: DesignColors.softMuted, size: 16),
+          const SizedBox(width: 14),
+          const Expanded(
+            child: Text('Mở thông điệp hôm nay',
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: DesignColors.mutedBeige)),
+          ),
+          Icon(Icons.chevron_right_rounded, color: DesignColors.softMuted.withValues(alpha: 0.5), size: 20),
         ]),
       ),
     );
@@ -233,27 +246,28 @@ class _TodayScreenState extends State<TodayScreen> {
 
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.all(DesignSpacing.lg),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: DesignColors.plumTaupe,
-        borderRadius: BorderRadius.circular(DesignRadius.md),
-        border: Border.all(color: DesignColors.softBorder),
+        color: _cardBg,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: _glassBorder, width: 0.5),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(rec.title,
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: DesignColors.warmIvory)),
-        SizedBox(height: DesignSpacing.sm),
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: DesignColors.warmIvory, letterSpacing: -0.2)),
+        const SizedBox(height: 10),
         Text(rec.summary,
-          style: const TextStyle(fontSize: 13, color: DesignColors.mutedBeige, height: 1.4)),
-        SizedBox(height: DesignSpacing.md),
+          style: const TextStyle(fontSize: 13, color: DesignColors.mutedBeige, height: 1.5)),
+        const SizedBox(height: 18),
         _primaryActionRow(rec),
         if (rec.secondaryActionLabel != null && rec.secondaryActionRoute != null) ...[
-          SizedBox(height: DesignSpacing.sm),
+          const SizedBox(height: 10),
           _secondaryActionRow(rec.secondaryActionLabel!, rec.secondaryActionRoute!),
         ],
-        SizedBox(height: DesignSpacing.md),
-        Text(rec.unlockHint ?? '',
-          style: const TextStyle(fontSize: 11, fontStyle: FontStyle.italic, color: DesignColors.softMuted, height: 1.3)),
+        const SizedBox(height: 18),
+        if (rec.unlockHint != null && rec.unlockHint!.isNotEmpty)
+          Text(rec.unlockHint!,
+            style: const TextStyle(fontSize: 11, fontStyle: FontStyle.italic, color: DesignColors.softMuted, height: 1.4)),
       ]),
     );
   }
@@ -262,20 +276,27 @@ class _TodayScreenState extends State<TodayScreen> {
     return GestureDetector(
       onTap: () => context.push(rec.primaryActionRoute),
       child: Container(
-        padding: EdgeInsets.all(DesignSpacing.md),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
         decoration: BoxDecoration(
-          color: DesignColors.pearlCTA.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(DesignRadius.sm),
-          border: Border.all(color: DesignColors.pearlCTA.withValues(alpha: 0.15)),
+          color: DesignColors.pearlCTA.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: DesignColors.pearlCTA.withValues(alpha: 0.18), width: 0.5),
         ),
         child: Row(children: [
-          Icon(Icons.play_circle_outline, color: DesignColors.pearlCTA, size: 20),
-          SizedBox(width: DesignSpacing.sm),
+          Container(
+            width: 34, height: 34,
+            decoration: BoxDecoration(
+              color: DesignColors.pearlCTA.withValues(alpha: 0.18),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: const Icon(Icons.play_arrow_rounded, color: DesignColors.pearlCTA, size: 20),
+          ),
+          const SizedBox(width: 14),
           Expanded(
             child: Text(rec.primaryActionLabel,
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: DesignColors.pearlCTA)),
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: DesignColors.pearlCTA)),
           ),
-          Icon(Icons.chevron_right, color: DesignColors.pearlCTA.withValues(alpha: 0.5), size: 16),
+          Icon(Icons.chevron_right_rounded, color: DesignColors.pearlCTA.withValues(alpha: 0.4), size: 20),
         ]),
       ),
     );
@@ -285,20 +306,27 @@ class _TodayScreenState extends State<TodayScreen> {
     return GestureDetector(
       onTap: () => context.push(route),
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: DesignSpacing.md, vertical: DesignSpacing.sm + 2),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
         decoration: BoxDecoration(
-          color: DesignColors.plumTaupe.withValues(alpha: 0.5),
-          borderRadius: BorderRadius.circular(DesignRadius.sm),
-          border: Border.all(color: DesignColors.softBorder.withValues(alpha: 0.5)),
+          color: _glassBg,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: _glassBorder, width: 0.5),
         ),
         child: Row(children: [
-          Icon(Icons.explore_outlined, color: DesignColors.mutedBeige.withValues(alpha: 0.7), size: 16),
-          SizedBox(width: DesignSpacing.sm),
+          Container(
+            width: 34, height: 34,
+            decoration: BoxDecoration(
+              color: DesignColors.lavenderMist.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(Icons.explore_outlined, color: DesignColors.lavenderMist.withValues(alpha: 0.6), size: 18),
+          ),
+          const SizedBox(width: 14),
           Expanded(
             child: Text(label,
-              style: const TextStyle(fontSize: 12, color: DesignColors.mutedBeige)),
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: DesignColors.mutedBeige)),
           ),
-          Icon(Icons.arrow_forward_ios, color: DesignColors.softMuted, size: 12),
+          Icon(Icons.chevron_right_rounded, color: DesignColors.softMuted.withValues(alpha: 0.4), size: 18),
         ]),
       ),
     );
