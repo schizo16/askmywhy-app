@@ -6,7 +6,6 @@ import '../../../core/design/design_spacing.dart';
 import '../../../core/design/design_radius.dart';
 import '../../../core/design/design_typography.dart';
 import '../../../core/storage/local_storage.dart';
-import '../../../core/notifications/local_reminder_service.dart';
 import '../data/daily_care_model.dart';
 import '../data/daily_care_store.dart';
 
@@ -64,15 +63,9 @@ class _DailyCareScreenState extends State<DailyCareScreen> {
     setState(() => _reminderEnabled = v);
     final storage = context.read<LocalStorage>();
     await storage.setBool('daily_care_reminder', v);
-    if (v) {
-      // Schedule every 2 hours starting now
-      for (var hour = DateTime.now().hour + 1; hour < 22; hour += 2) {
-        await LocalReminderService().scheduleDaily(hour, 0);
-      }
-    } else {
-      // Note: cancels all — may affect existing ritual reminder
-      // For MVP, just store preference
-    }
+    // Notification scheduling: MVP saves preference only.
+    // Actual notification requires mobile platform (flutter_local_notifications).
+    // See: docs/android_release_smoke_test.md — known limitation on web.
   }
 
   @override
