@@ -23,7 +23,13 @@ class LocalReminderService {
   static const String _waterChannelName = 'Nhắc uống nước';
   static const String _waterChannelDesc = 'Nhắc nhẹ mỗi 2 giờ để uống nước';
 
-  // Water notification IDs start at 100
+  static const String _sleepChannelId = 'sleep_winddown';
+  static const String _sleepChannelName = 'Chuẩn bị ngủ';
+  static const String _sleepChannelDesc = 'Nhắc nhẹ để chuẩn bị đi ngủ';
+
+  // Notification ID ranges
+  static const int _ritualId = 0;
+  static const int _sleepId = 200;
   static const int _waterIdBase = 100;
 
   /// Gentler reminder copy — no guilt, no streak pressure.
@@ -215,6 +221,62 @@ class LocalReminderService {
     for (var hour = 6; hour <= 22; hour += 2) {
       await _plugin.cancel(_waterIdBase + hour);
     }
+  }
+
+  // ─── Sleep Wind-down Reminder ─────────────────────────────
+
+  Future<void> _ensureSleepChannel() async {
+    await _plugin.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>()?.createNotificationChannel(
+      const AndroidNotificationChannel(
+        _sleepChannelId,
+        _sleepChannelName,
+        description: _sleepChannelDesc,
+        importance: Importance.low,
+      ),
+    );
+  }
+
+  /// Schedule a nightly sleep wind-down reminder at the given time.
+  Future<void> scheduleSleepReminder(int hour, int minute) async {
+    if (kIsWeb) return;
+    try {
+      await _ensureSleepChannel();
+      await _plugin.cancel(_sleepId);
+
+      final now = DateTime.now();
+      var scheduled = DateTime(now.year, now.month, now.day, hour, minute);
+      if (scheduled.isBefore(now)) {
+        scheduled = scheduled.add(const Duration(days: 1));
+      }
+
+      await _plugin.zonedSchedule(
+        _sleepId,
+        'Chuẩn bị ngủ',
+        'Đến lúc để ngày hôm nay nhẹ xuống một chút.',
+        tz.TZDateTime.from(scheduled, tz.local),
+        const NotificationDetails(
+          android: AndroidNotificationDetails(
+            _sleepChannelId,
+            _sleepChannelName,
+            channelDescription: _sleepChannelDesc,
+            importance: Importance.low,
+            priority: Priority.low,
+            icon: '@mipmap/ic_launcher',
+          ),
+        ),
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
+        payload: 'sleep_winddown',
+      );
+    } catch (e) {
+      debugPrint('[SleepReminder] Schedule error: $e');
+    }
+  }
+
+  /// Cancel the sleep wind-down reminder.
+  Future<void> cancelSleepReminder() async {
+    await _plugin.cancel(_sleepId);
   }
 
   Future<void> _ensureWaterChannel() async {

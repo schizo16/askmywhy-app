@@ -29,6 +29,7 @@ import '../features/journal/presentation/journal_home_screen.dart';
 import '../features/journal/presentation/journal_editor_screen.dart';
 import '../features/journal/presentation/journal_detail_screen.dart';
 import '../features/daily_care/presentation/daily_care_screen.dart';
+import '../features/sleep_winddown/presentation/sleep_winddown_screen.dart';
 import 'today_screen.dart';
 
 /// Creates the app router with all routes.
@@ -124,6 +125,10 @@ GoRouter createRouter(LocalStorage storage) {
       GoRoute(
         path: '/daily-care',
         builder: (context, state) => const DailyCareScreen(),
+      ),
+      GoRoute(
+        path: '/sleep-winddown',
+        builder: (context, state) => const SleepWinddownScreen(),
       ),
       GoRoute(
         path: '/journal/:id',

@@ -126,6 +126,35 @@ class _DailyCareScreenState extends State<DailyCareScreen> {
         _reminderToggle(),
         SizedBox(height: DesignSpacing.xl),
 
+        // Sleep wind-down entry
+        GestureDetector(
+          onTap: () => context.push('/sleep-winddown'),
+          child: Container(
+            width: double.infinity,
+            padding: EdgeInsets.all(DesignSpacing.lg),
+            decoration: BoxDecoration(
+              color: DesignColors.plumTaupe,
+              borderRadius: BorderRadius.circular(DesignRadius.md),
+              border: Border.all(color: DesignColors.softBorder),
+            ),
+            child: Row(children: [
+              Icon(Icons.nightlight_round, color: DesignColors.lavenderMist, size: 22),
+              SizedBox(width: DesignSpacing.md),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('Chuẩn bị ngủ',
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: DesignColors.warmIvory)),
+                  SizedBox(height: 2),
+                  Text('Tắt bớt tiếng ồn trong đầu trước khi nghỉ.',
+                    style: TextStyle(fontSize: 12, color: DesignColors.softMuted)),
+                ]),
+              ),
+              Icon(Icons.chevron_right, color: DesignColors.softMuted, size: 16),
+            ]),
+          ),
+        ),
+        SizedBox(height: DesignSpacing.xl),
+
         // Gentle copy
         Center(
           child: Text('Bạn đã chăm mình thêm một chút hôm nay.',
