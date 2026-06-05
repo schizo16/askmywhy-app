@@ -6,6 +6,7 @@ import '../../../core/design/design_spacing.dart';
 import '../../../core/design/design_radius.dart';
 import '../../../core/design/design_typography.dart';
 import '../../../core/config/app_config.dart';
+import '../../../core/notifications/local_reminder_service.dart';
 
 /// Settings with local persistence — sound, haptic, theme, notifications.
 class SensorySettingsScreen extends StatefulWidget {
@@ -20,7 +21,8 @@ class _SensorySettingsScreenState extends State<SensorySettingsScreen> {
   bool _hapticEnabled = true;
   String _selectedSoundscape = 'rain';
   String _selectedTheme = 'system';
-  bool _notificationsEnabled = true;
+  bool _reminderEnabled = false;
+  TimeOfDay _reminderTime = const TimeOfDay(hour: 21, minute: 0);
   bool _loaded = false;
 
   final _soundscapes = ['rain', 'ocean', 'forest', 'night', 'white_noise', 'soft_bell', 'ambient_pad'];
@@ -35,10 +37,7 @@ class _SensorySettingsScreenState extends State<SensorySettingsScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (!_loaded) {
-      _load();
-      _loaded = true;
-    }
+    if (!_loaded) { _load(); _loaded = true; }
   }
 
   void _load() {
@@ -48,56 +47,84 @@ class _SensorySettingsScreenState extends State<SensorySettingsScreen> {
       _hapticEnabled = s.getBool('setting_haptic') ?? true;
       _selectedSoundscape = s.getString('setting_soundscape') ?? 'rain';
       _selectedTheme = s.getString('setting_theme') ?? 'system';
-      _notificationsEnabled = s.getBool('setting_notifications') ?? true;
+      _reminderEnabled = s.getBool('setting_reminder') ?? false;
+      final hour = s.getInt('setting_reminder_hour') ?? 21;
+      final minute = s.getInt('setting_reminder_minute') ?? 0;
+      _reminderTime = TimeOfDay(hour: hour, minute: minute);
     });
+    if (_reminderEnabled) _scheduleReminder();
   }
 
-  void _setBool(String key, bool value) =>
-      context.read<LocalStorage>().setBool(key, value);
-  void _setString(String key, String value) =>
-      context.read<LocalStorage>().setString(key, value);
+  void _setBool(String key, bool v) => context.read<LocalStorage>().setBool(key, v);
+  void _setInt(String key, int v) => context.read<LocalStorage>().setInt(key, v);
+  void _setString(String key, String v) => context.read<LocalStorage>().setString(key, v);
+
+  Future<void> _toggleReminder(bool enabled) async {
+    setState(() => _reminderEnabled = enabled);
+    _setBool('setting_reminder', enabled);
+
+    if (enabled) {
+      await LocalReminderService().requestPermission();
+      _scheduleReminder();
+    } else {
+      await LocalReminderService().cancelAll();
+    }
+  }
+
+  Future<void> _pickReminderTime() async {
+    final picked = await showTimePicker(context: context, initialTime: _reminderTime);
+    if (picked == null) return;
+    setState(() => _reminderTime = picked);
+    _setInt('setting_reminder_hour', picked.hour);
+    _setInt('setting_reminder_minute', picked.minute);
+    if (_reminderEnabled) _scheduleReminder();
+  }
+
+  void _scheduleReminder() {
+    LocalReminderService().scheduleDaily(_reminderTime.hour, _reminderTime.minute);
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: DesignColors.midnightInk,
+      backgroundColor: DesignColors.ctaText,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
-        title: const Text('Cảm biến & Âm thanh', style: DesignTypography.h3),
+        title: Text('Cảm biến & Âm thanh', style: DesignTypography.title),
       ),
       body: ListView(
-        padding: const EdgeInsets.all(DesignSpacing.screen),
+        padding: EdgeInsets.all(DesignSpacing.screen),
         children: [
           // Sound
-          Text('Âm thanh', style: DesignTypography.h3),
-          const SizedBox(height: DesignSpacing.md),
+          Text('Âm thanh', style: DesignTypography.title),
+          SizedBox(height: DesignSpacing.md),
           _buildGlassCard([
             SwitchListTile(
-              title: const Text('Bật âm thanh', style: DesignTypography.body),
-              subtitle: const Text('Âm thanh nền khi tập trung', style: DesignTypography.bodySmall),
+              title: Text('Bật âm thanh', style: DesignTypography.body),
+              subtitle: Text('Âm thanh nền khi tập trung', style: DesignTypography.bodySmall),
               value: _soundEnabled,
               onChanged: (v) => setState(() { _soundEnabled = v; _setBool('setting_sound', v); }),
-              activeColor: DesignColors.moonLavender,
+              activeColor: DesignColors.lavenderMist,
             ),
             if (_soundEnabled) ...[
-              const Divider(height: 1, color: DesignColors.borderSoft),
+              Divider(height: 1, color: DesignColors.softBorder),
               Padding(
-                padding: const EdgeInsets.all(DesignSpacing.lg),
+                padding: EdgeInsets.all(DesignSpacing.lg),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text('Âm thanh mặc định', style: DesignTypography.body),
-                    const SizedBox(height: DesignSpacing.sm),
+                    SizedBox(height: DesignSpacing.sm),
                     Wrap(spacing: 8, runSpacing: 8,
                       children: _soundscapes.map((s) {
                         final sel = _selectedSoundscape == s;
                         return ChoiceChip(
-                          label: Text(_soundscapeLabels[s] ?? s, style: TextStyle(fontSize: 12, color: sel ? DesignColors.moonLavender : DesignColors.textMist)),
+                          label: Text(_soundscapeLabels[s] ?? s, style: TextStyle(fontSize: 12, color: sel ? DesignColors.lavenderMist : DesignColors.mutedBeige)),
                           selected: sel,
                           onSelected: (v) => setState(() { _selectedSoundscape = s; _setString('setting_soundscape', s); }),
-                          selectedColor: DesignColors.moonLavender.withValues(alpha: 0.15),
-                          backgroundColor: DesignColors.surfaceGlass,
-                          side: BorderSide(color: sel ? DesignColors.moonLavender : DesignColors.borderSoft),
+                          selectedColor: DesignColors.lavenderMist.withValues(alpha: 0.15),
+                          backgroundColor: DesignColors.plumTaupe,
+                          side: BorderSide(color: sel ? DesignColors.lavenderMist : DesignColors.softBorder),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DesignRadius.pill)),
                         );
                       }).toList(),
@@ -107,43 +134,43 @@ class _SensorySettingsScreenState extends State<SensorySettingsScreen> {
               ),
             ],
           ]),
-          const SizedBox(height: DesignSpacing.xl),
+          SizedBox(height: DesignSpacing.xl),
 
           // Haptic
-          Text('Rung', style: DesignTypography.h3),
-          const SizedBox(height: DesignSpacing.md),
+          Text('Rung', style: DesignTypography.title),
+          SizedBox(height: DesignSpacing.md),
           _buildGlassCard([
             SwitchListTile(
-              title: const Text('Bật rung', style: DesignTypography.body),
-              subtitle: const Text('Rung nhẹ khi tập thở và hoàn thành', style: DesignTypography.bodySmall),
+              title: Text('Bật rung', style: DesignTypography.body),
+              subtitle: Text('Rung nhẹ khi tập thở và hoàn thành', style: DesignTypography.bodySmall),
               value: _hapticEnabled,
               onChanged: (v) => setState(() { _hapticEnabled = v; _setBool('setting_haptic', v); }),
-              activeColor: DesignColors.moonLavender,
+              activeColor: DesignColors.lavenderMist,
             ),
           ]),
-          const SizedBox(height: DesignSpacing.xl),
+          SizedBox(height: DesignSpacing.xl),
 
           // Theme
-          Text('Giao diện', style: DesignTypography.h3),
-          const SizedBox(height: DesignSpacing.md),
+          Text('Giao diện', style: DesignTypography.title),
+          SizedBox(height: DesignSpacing.md),
           _buildGlassCard([
             Padding(
-              padding: const EdgeInsets.all(DesignSpacing.lg),
+              padding: EdgeInsets.all(DesignSpacing.lg),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text('Chủ đề', style: DesignTypography.body),
-                  const SizedBox(height: DesignSpacing.sm),
+                  SizedBox(height: DesignSpacing.sm),
                   Wrap(spacing: 8,
                     children: _themeOptions.map((t) {
                       final sel = _selectedTheme == t;
                       return ChoiceChip(
-                        label: Text(_themeLabels[t] ?? t, style: TextStyle(color: sel ? DesignColors.moonLavender : DesignColors.textMist)),
+                        label: Text(_themeLabels[t] ?? t, style: TextStyle(color: sel ? DesignColors.lavenderMist : DesignColors.mutedBeige)),
                         selected: sel,
                         onSelected: (v) => setState(() { _selectedTheme = t; _setString('setting_theme', t); }),
-                        selectedColor: DesignColors.moonLavender.withValues(alpha: 0.15),
-                        backgroundColor: DesignColors.surfaceGlass,
-                        side: BorderSide(color: sel ? DesignColors.moonLavender : DesignColors.borderSoft),
+                        selectedColor: DesignColors.lavenderMist.withValues(alpha: 0.15),
+                        backgroundColor: DesignColors.plumTaupe,
+                        side: BorderSide(color: sel ? DesignColors.lavenderMist : DesignColors.softBorder),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DesignRadius.pill)),
                       );
                     }).toList(),
@@ -152,21 +179,30 @@ class _SensorySettingsScreenState extends State<SensorySettingsScreen> {
               ),
             ),
           ]),
-          const SizedBox(height: DesignSpacing.xl),
+          SizedBox(height: DesignSpacing.xl),
 
           // Notification
-          Text('Thông báo', style: DesignTypography.h3),
-          const SizedBox(height: DesignSpacing.md),
+          Text('Nhắc nhở', style: DesignTypography.title),
+          SizedBox(height: DesignSpacing.md),
           _buildGlassCard([
             SwitchListTile(
-              title: const Text('Nhắc nhở hàng ngày', style: DesignTypography.body),
-              subtitle: const Text('Nhận thông báo check-in cảm xúc mỗi ngày', style: DesignTypography.bodySmall),
-              value: _notificationsEnabled,
-              onChanged: (v) => setState(() { _notificationsEnabled = v; _setBool('setting_notifications', v); }),
-              activeColor: DesignColors.moonLavender,
+              title: Text('Nhắc nhở hàng ngày', style: DesignTypography.body),
+              subtitle: Text('Thông báo nhẹ nhàng vào buổi tối để check-in cảm xúc', style: DesignTypography.bodySmall),
+              value: _reminderEnabled,
+              onChanged: _toggleReminder,
+              activeColor: DesignColors.lavenderMist,
             ),
+            if (_reminderEnabled) ...[
+              Divider(height: 1, color: DesignColors.softBorder),
+              ListTile(
+                title: Text('Giờ nhắc', style: DesignTypography.body),
+                subtitle: Text(_reminderTime.format(context), style: DesignTypography.bodySmall),
+                trailing: Icon(Icons.access_time, color: DesignColors.softMuted, size: 20),
+                onTap: _pickReminderTime,
+              ),
+            ],
           ]),
-          const SizedBox(height: DesignSpacing.xl),
+          SizedBox(height: DesignSpacing.xl),
 
           // Reset onboarding
           Center(
@@ -179,22 +215,22 @@ class _SensorySettingsScreenState extends State<SensorySettingsScreen> {
                   const SnackBar(content: Text('Đã reset onboarding. Khởi động lại app để thấy thay đổi.')),
                 );
               },
-              child: Text('Reset onboarding', style: TextStyle(color: DesignColors.textMuted, fontSize: 12)),
+              child: Text('Reset onboarding', style: TextStyle(color: DesignColors.softMuted, fontSize: 12)),
             ),
           ),
 
-          const SizedBox(height: DesignSpacing.xl),
+          SizedBox(height: DesignSpacing.xl),
 
           // Disclaimer
           Container(
-            padding: const EdgeInsets.all(DesignSpacing.lg),
+            padding: EdgeInsets.all(DesignSpacing.lg),
             decoration: BoxDecoration(
-              color: DesignColors.midnightInk.withValues(alpha: 0.5),
+              color: DesignColors.ctaText.withValues(alpha: 0.5),
               borderRadius: BorderRadius.circular(DesignRadius.md),
             ),
             child: Text(
               AppConfig().disclaimer,
-              style: DesignTypography.bodySmall.copyWith(color: DesignColors.textMuted, fontSize: 12, height: 1.5),
+              style: DesignTypography.bodySmall.copyWith(color: DesignColors.softMuted, fontSize: 12, height: 1.5),
               textAlign: TextAlign.center,
             ),
           ),
@@ -206,9 +242,9 @@ class _SensorySettingsScreenState extends State<SensorySettingsScreen> {
   Widget _buildGlassCard(List<Widget> children) {
     return Container(
       decoration: BoxDecoration(
-        color: DesignColors.surfaceGlass,
+        color: DesignColors.plumTaupe,
         borderRadius: BorderRadius.circular(DesignRadius.lg),
-        border: Border.all(color: DesignColors.borderSoft, width: 0.5),
+        border: Border.all(color: DesignColors.softBorder, width: 0.5),
       ),
       child: Column(children: children),
     );

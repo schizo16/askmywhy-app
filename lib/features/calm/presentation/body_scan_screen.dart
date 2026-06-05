@@ -29,19 +29,19 @@ class _BodyScanScreenState extends State<BodyScanScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFF1E1B4B),
       appBar: AppBar(
-        title: const Text('Body Scan'),
+        title: Text('Body Scan'),
         backgroundColor: Colors.transparent,
       ),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: EdgeInsets.all(24),
           child: Column(
             children: [
               Text(
                 'Bước ${_currentStep + 1} / ${_steps.length}',
                 style: const TextStyle(color: Colors.white54, fontSize: 14),
               ),
-              const SizedBox(height: 32),
+              SizedBox(height: 32),
               Expanded(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -54,7 +54,7 @@ class _BodyScanScreenState extends State<BodyScanScreen> {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    const SizedBox(height: 24),
+                    SizedBox(height: 24),
                     Text(
                       step['instruction'] as String,
                       textAlign: TextAlign.center,
@@ -80,12 +80,12 @@ class _BodyScanScreenState extends State<BodyScanScreen> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primaryLight,
                     foregroundColor: AppColors.surface,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    padding: EdgeInsets.symmetric(vertical: 16),
                   ),
                   child: Text(isLast ? 'Hoàn thành' : 'Tiếp theo'),
                 ),
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16),
             ],
           ),
         ),

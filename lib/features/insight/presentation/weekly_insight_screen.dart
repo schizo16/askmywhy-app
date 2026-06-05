@@ -1,17 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../core/storage/local_storage.dart';
+import '../../../core/auth/auth_state.dart';
+import '../../../core/network/api_client.dart';
+import '../../../core/network/api_fallback.dart';
 import '../../../core/design/design_colors.dart';
 import '../../../core/design/design_spacing.dart';
 import '../../../core/design/design_radius.dart';
 import '../../../core/design/design_typography.dart';
-import '../../../core/design/design_shadows.dart';
 import '../../../shared/components/mystic_components.dart';
 import '../data/local_insight_generator.dart';
 import '../../mood_checkin/data/local_mood_checkin.dart';
+import '../../mood_checkin/data/server_mood_models.dart';
 import '../../mood_checkin/domain/mood.dart';
 
-/// Weekly insight from local data. No fake data.
+/// Weekly insight — backend API when authenticated, local fallback always.
+/// Premium card hierarchy: summary → mood → tags → suggestion.
 class WeeklyInsightScreen extends StatefulWidget {
   const WeeklyInsightScreen({super.key});
 
@@ -20,9 +24,15 @@ class WeeklyInsightScreen extends StatefulWidget {
 }
 
 class _WeeklyInsightScreenState extends State<WeeklyInsightScreen> {
-  LocalInsight? _insight;
-  int? _streak;
   bool _loading = true;
+  bool _isFromServer = false;
+  int _checkinCount = 0;
+  MoodType _dominantMood = MoodType.neutral;
+  List<String> _topTags = [];
+  int _avgStress = 0;
+  String _summary = '';
+  String _suggestion = '';
+  int _streak = 0;
 
   @override
   void didChangeDependencies() {
@@ -33,25 +43,117 @@ class _WeeklyInsightScreenState extends State<WeeklyInsightScreen> {
   Future<void> _load() async {
     setState(() => _loading = true);
     final storage = context.read<LocalStorage>();
-    final gen = LocalInsightGenerator(storage);
-    final insight = await gen.generate();
+    final auth = context.read<AuthState>();
+
     final streak = await LocalMoodStore.streak(storage);
-    if (mounted) setState(() { _insight = insight; _streak = streak; _loading = false; });
+    final localGen = LocalInsightGenerator(storage);
+    final localInsight = await localGen.generate();
+    _applyLocal(localInsight, streak);
+
+    if (auth.canCallApi) {
+      final api = context.read<ApiClient>();
+      await apiWithFallback(
+        apiCall: () async {
+          final svc = MoodHistoryService(api);
+          final server = await svc.getWeeklyInsight();
+          if (mounted) setState(() { _applyServer(server, streak); _isFromServer = true; });
+        },
+        fallback: () async {},
+        logLabel: 'weekly-insight',
+      );
+    }
+    if (mounted) setState(() => _loading = false);
+  }
+
+  void _applyLocal(LocalInsight insight, int streak) {
+    _checkinCount = insight.checkinCount;
+    _dominantMood = insight.dominantMood;
+    _topTags = insight.topReasonTags;
+    _avgStress = insight.avgStressLevel;
+    _summary = insight.summary;
+    _streak = streak;
+    _suggestion = '';
+    _isFromServer = false;
+  }
+
+  void _applyServer(ServerWeeklyInsight server, int streak) {
+    _checkinCount = server.checkinCount;
+    _dominantMood = server.dominantMood != null
+        ? MoodType.values.firstWhere((m) => m.apiValue == server.dominantMood, orElse: () => MoodType.neutral)
+        : MoodType.neutral;
+    _topTags = server.topReasonTags;
+    _avgStress = server.averageStressLevel ?? 0;
+    _summary = server.summary;
+    _suggestion = server.suggestion;
+    _streak = streak;
   }
 
   Color _moodColor(MoodType m) {
     switch (m) {
-      case MoodType.happy: return DesignColors.warmHope;
-      case MoodType.peaceful: return DesignColors.tenderGreen;
-      case MoodType.neutral: return DesignColors.textMist;
-      case MoodType.tired: return DesignColors.softGrief;
-      case MoodType.anxious: return DesignColors.emberStress;
-      case MoodType.stressed: return DesignColors.dustyRose;
-      case MoodType.sad: return DesignColors.calmBlue;
-      case MoodType.angry: return DesignColors.ritualGold;
-      case MoodType.empty: return DesignColors.textMuted;
-      case MoodType.unmotivated: return DesignColors.softGrief;
+      case MoodType.happy: return DesignColors.moodHappy;
+      case MoodType.peaceful: return DesignColors.moodPeaceful;
+      case MoodType.neutral: return DesignColors.mutedBeige;
+      case MoodType.tired: return DesignColors.moodTired;
+      case MoodType.anxious: return DesignColors.moodAnxious;
+      case MoodType.stressed: return DesignColors.moodStressed;
+      case MoodType.sad: return DesignColors.moodSad;
+      case MoodType.angry: return DesignColors.pearlCTA;
+      case MoodType.empty: return DesignColors.softMuted;
+      case MoodType.unmotivated: return DesignColors.moodTired;
     }
+  }
+
+  Widget _buildEmptyInsight() {
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [DesignColors.deepAubergine, DesignColors.nightPlum]),
+      ),
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(title: Text('Tổng kết tuần', style: DesignTypography.title)),
+        body: Padding(
+          padding: EdgeInsets.all(DesignSpacing.screen),
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Icon(Icons.insights_outlined, size: 40, color: DesignColors.softMuted.withValues(alpha: 0.4)),
+            SizedBox(height: DesignSpacing.lg),
+            Text('Chưa có dữ liệu tuần này',
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: DesignColors.warmIvory)),
+            SizedBox(height: DesignSpacing.sm),
+            Text('Check-in thêm vài ngày, mình sẽ bắt đầu\nnhận ra nhịp cảm xúc của bạn.',
+              style: TextStyle(fontSize: 14, color: DesignColors.softMuted), textAlign: TextAlign.center),
+            SizedBox(height: DesignSpacing.xxl),
+            // Preview card
+            Container(
+              padding: EdgeInsets.all(DesignSpacing.lg),
+              decoration: BoxDecoration(
+                color: DesignColors.plumTaupe,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: DesignColors.softBorder),
+              ),
+              child: Column(children: [
+                Row(children: [
+                  Icon(Icons.check_circle_outline, size: 14, color: DesignColors.softMuted.withValues(alpha: 0.5)),
+                  SizedBox(width: 8),
+                  Text('Check-in cảm xúc hằng ngày', style: TextStyle(fontSize: 12, color: DesignColors.softMuted)),
+                ]),
+                SizedBox(height: 8),
+                Row(children: [
+                  Icon(Icons.spa_outlined, size: 14, color: DesignColors.softMuted.withValues(alpha: 0.5)),
+                  SizedBox(width: 8),
+                  Text('Xem tâm trạng chính trong tuần', style: TextStyle(fontSize: 12, color: DesignColors.softMuted)),
+                ]),
+                SizedBox(height: 8),
+                Row(children: [
+                  Icon(Icons.insights, size: 14, color: DesignColors.softMuted.withValues(alpha: 0.5)),
+                  SizedBox(width: 8),
+                  Text('Nhận gợi ý nhẹ nhàng', style: TextStyle(fontSize: 12, color: DesignColors.softMuted)),
+                ]),
+              ]),
+            ),
+          ]),
+        ),
+      ),
+    );
   }
 
   String _moodLabel(MoodType m) {
@@ -73,88 +175,107 @@ class _WeeklyInsightScreenState extends State<WeeklyInsightScreen> {
   Widget build(BuildContext context) {
     return MysticBackground(child: Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(title: const Text('Tổng kết tuần', style: DesignTypography.h3)),
+      appBar: AppBar(title: Text('Tổng kết tuần', style: DesignTypography.title)),
       body: _loading
-          ? const Center(child: CircularProgressIndicator(strokeWidth: 2, color: DesignColors.moonLavender))
+          ? Center(child: CircularProgressIndicator(strokeWidth: 2, color: DesignColors.lavenderMist))
           : _build(),
     ));
   }
 
   Widget _build() {
-    final insight = _insight!;
-
-    if (insight.checkinCount == 0) {
-      return const PremiumEmptyState(
-        icon: Icons.insights_outlined,
-        title: 'Chưa có dữ liệu tuần này',
-        subtitle: 'Check-in vài ngày nữa, mình sẽ bắt đầu nhận ra nhịp cảm xúc của bạn.',
-      );
+    if (_checkinCount == 0) {
+      return _buildEmptyInsight();
     }
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(DesignSpacing.screen),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        // Streak
-        Center(child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: DesignSpacing.lg, vertical: DesignSpacing.sm),
-          decoration: BoxDecoration(
-            color: DesignColors.ritualGold.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(DesignRadius.pill),
-            border: Border.all(color: DesignColors.ritualGold.withValues(alpha: 0.2)),
+    return ListView(
+      padding: EdgeInsets.all(DesignSpacing.screen),
+      children: [
+        // Streak + source
+        Center(child: Column(children: [
+          Container(
+            padding: EdgeInsets.symmetric(horizontal: DesignSpacing.lg, vertical: DesignSpacing.sm),
+            decoration: BoxDecoration(
+              color: DesignColors.pearlCTA.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(DesignRadius.pill),
+              border: Border.all(color: DesignColors.pearlCTA.withValues(alpha: 0.2)),
+            ),
+            child: Text(
+              'Bạn đã lắng nghe mình $_streak ngày',
+              style: DesignTypography.caption.copyWith(color: DesignColors.pearlCTA),
+            ),
           ),
-          child: Text(
-            'Bạn đã lắng nghe mình ${_streak ?? 0} ngày',
-            style: DesignTypography.caption.copyWith(color: DesignColors.ritualGold),
-          ),
-        )),
-        const SizedBox(height: DesignSpacing.xl),
-
-        // Summary
-        MysticCard(glow: true, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            const Icon(Icons.insights, color: DesignColors.moonLavender, size: 18),
-            const SizedBox(width: 8),
-            const Text('Tổng quan', style: DesignTypography.caption),
-          ]),
-          const SizedBox(height: DesignSpacing.md),
-          Text(insight.summary, style: DesignTypography.body.copyWith(height: 1.6)),
+          if (_isFromServer)
+            Padding(
+              padding: EdgeInsets.only(top: 6),
+              child: Text('Đồng bộ từ tài khoản',
+                style: DesignTypography.caption.copyWith(color: DesignColors.softMuted, fontSize: 9)),
+            ),
         ])),
-        const SizedBox(height: DesignSpacing.md),
+        SizedBox(height: DesignSpacing.xl),
 
-        // Stats
+        // Weekly summary — most important card
+        RitualCard(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Icon(Icons.insights, color: DesignColors.lavenderMist, size: 18),
+              SizedBox(width: 8),
+              Text('Tổng quan tuần', style: DesignTypography.caption),
+            ]),
+            SizedBox(height: DesignSpacing.md),
+            Text(_summary, style: DesignTypography.body.copyWith(height: 1.6)),
+          ]),
+        ),
+        SizedBox(height: DesignSpacing.md),
+
+        // Suggestion (if present)
+        if (_suggestion.isNotEmpty)
+          Padding(
+            padding: EdgeInsets.only(bottom: DesignSpacing.md),
+            child: MysticCard(glow: true, child: Row(children: [
+              Icon(Icons.auto_awesome, color: DesignColors.pearlCTA, size: 18),
+              SizedBox(width: 8),
+              Expanded(child: Text(_suggestion, style: DesignTypography.body.copyWith(height: 1.5))),
+            ])),
+          ),
+
+        // Stats row
         Row(children: [
-          _statCard('Check-in', '${insight.checkinCount}', Icons.check_circle_outline),
-          const SizedBox(width: DesignSpacing.md),
-          _statCard('Tâm trạng', _moodLabel(insight.dominantMood), Icons.spa_outlined),
-          const SizedBox(width: DesignSpacing.md),
-          _statCard('Stress', '${insight.avgStressLevel}', Icons.opacity_outlined),
+          _statCard('Check-in', '$_checkinCount', Icons.check_circle_outline),
+          SizedBox(width: DesignSpacing.md),
+          _statCard('Tâm trạng', _moodLabel(_dominantMood), Icons.spa_outlined),
+          SizedBox(width: DesignSpacing.md),
+          _statCard('Stress', '$_avgStress', Icons.opacity_outlined),
         ]),
-        const SizedBox(height: DesignSpacing.md),
+        SizedBox(height: DesignSpacing.md),
 
-        // Top tags
-        if (insight.topReasonTags.isNotEmpty)
+        // Top reason tags
+        if (_topTags.isNotEmpty)
           MysticCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('Nguyên nhân chính', style: DesignTypography.caption),
-            const SizedBox(height: DesignSpacing.md),
+            Row(children: [
+              Icon(Icons.edit_note_rounded, color: DesignColors.moodStressed, size: 16),
+              SizedBox(width: 8),
+              Text('Nguyên nhân chính', style: DesignTypography.caption),
+            ]),
+            SizedBox(height: DesignSpacing.md),
             Wrap(spacing: 8, runSpacing: 8,
-              children: insight.topReasonTags.map((t) => Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              children: _topTags.map((t) => Container(
+                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
-                  color: DesignColors.moonLavender.withValues(alpha: 0.1),
+                  color: DesignColors.lavenderMist.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(DesignRadius.pill),
                 ),
-                child: Text(t, style: const TextStyle(color: DesignColors.moonLavender, fontSize: 12)),
+                child: Text(t, style: const TextStyle(color: DesignColors.lavenderMist, fontSize: 12)),
               )).toList(),
             ),
           ])),
-      ]),
+      ],
     );
   }
 
   Widget _statCard(String label, String value, IconData icon) {
     return Expanded(child: MysticCard(child: Column(children: [
-      Icon(icon, color: DesignColors.moonLavender.withValues(alpha: 0.6), size: 20),
-      const SizedBox(height: DesignSpacing.sm),
+      Icon(icon, color: DesignColors.lavenderMist.withValues(alpha: 0.6), size: 20),
+      SizedBox(height: DesignSpacing.sm),
       Text(value, style: DesignTypography.statNumber.copyWith(fontSize: 22)),
       Text(label, style: DesignTypography.caption),
     ])));

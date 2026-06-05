@@ -4,6 +4,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'app/app.dart';
 import 'core/network/api_client.dart';
 import 'core/storage/local_storage.dart';
+import 'core/notifications/local_reminder_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -23,6 +24,9 @@ void main() async {
 
   // Initialize API client
   final apiClient = ApiClient();
+
+  // Initialize local notification service
+  await LocalReminderService().init();
 
   runApp(
     AskMyWhyApp(

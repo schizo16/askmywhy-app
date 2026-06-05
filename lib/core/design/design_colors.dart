@@ -1,49 +1,47 @@
 import 'package:flutter/material.dart';
 
-/// Premium editorial mystic palette — not generic Tailwind colors.
-/// Lunar · velvet · candlelight · quiet luxury.
+/// Warm Lunar Editorial palette — unique to Ask My Why.
+/// Aubergine · plum · pearl · warm ivory · quiet lunar.
 class DesignColors {
-  // ─── Backgrounds — deep but soft ───
-  static const Color midnightInk = Color(0xFF090713);
-  static const Color deepPlum = Color(0xFF140D24);
-  static const Color velvetPurple = Color(0xFF221331);
-  static const Color softVoid = Color(0xFF2D1B3D);
+  // ─── Backgrounds — deep aubergine ───
+  static const Color deepAubergine = Color(0xFF261D2B);
+  static const Color nightPlum = Color(0xFF1E1724);
 
-  // ─── Brand accents — unique, not generic ───
-  static const Color moonLavender = Color(0xFFA894FF);
-  static const Color ritualGold = Color(0xFFE8C27A);
-  static const Color dustyRose = Color(0xFFD99AAD);
-  static const Color dreamLilac = Color(0xFFC9B8FF);
+  // ─── Surfaces — warm plum tones ───
+  static const Color plumTaupe = Color(0xFF362936);
+  static const Color warmSurface = Color(0xFF453640);
+  static const Color softSurface = Color(0xFF51404A);
 
-  // ─── Emotional state colors — subtle, poetic ───
-  static const Color calmBlue = Color(0xFF8FB7FF);
-  static const Color warmHope = Color(0xFFFFD7A8);
-  static const Color softGrief = Color(0xFFA8A0C8);
-  static const Color tenderGreen = Color(0xFF9ED8C4);
-  static const Color emberStress = Color(0xFFE6A57E);
+  // ─── Text — warm ivory, muted beige ───
+  static const Color warmIvory = Color(0xFFF4EDE7);
+  static const Color mutedBeige = Color(0xFFBFAFA8);
+  static const Color softMuted = Color(0xFF98888F);
 
-  // ─── Text — warm ivory, not harsh white ───
-  static const Color textIvory = Color(0xFFF8F1EA);
-  static const Color textMist = Color(0xFFC9BED8);
-  static const Color textMuted = Color(0xFF8F849D);
+  // ─── CTA — pearl cream ───
+  static const Color pearlCTA = Color(0xFFEEE1D6);
+  static const Color ctaText = Color(0xFF2B2227);
 
-  // ─── Surfaces — translucent, layered ───
-  static const Color surfaceGlass = Color(0x14FFFFFF);
-  static const Color surfaceRaised = Color(0x1FFFFFFF);
-  static const Color borderSoft = Color(0x22FFFFFF);
+  // ─── Accents — subtle lavender, rose ───
+  static const Color lavenderMist = Color(0xFFB9A7D8);
+  static const Color roseAsh = Color(0xFFC8949D);
+  static const Color moonCream = Color(0xFFEADDD3);
+
+  // ─── Borders ───
+  static const Color softBorder = Color(0xFF5A4651);
+  static const Color subtleBorder = Color(0x335A4651);
+
+  // ─── Emotional state colors (mood dots / auras) ───
+  static const Color moodHappy = Color(0xFFFFD7A8);
+  static const Color moodPeaceful = Color(0xFF9ED8C4);
+  static const Color moodNeutral = Color(0xFFBFAFA8);
+  static const Color moodTired = Color(0xFFA8A0C8);
+  static const Color moodAnxious = Color(0xFFE6A57E);
+  static const Color moodStressed = Color(0xFFD99AAD);
+  static const Color moodSad = Color(0xFF8FB7FF);
+  static const Color moodAngry = Color(0xFFC8949D);
+  static const Color moodEmpty = Color(0xFF98888F);
+  static const Color moodUnmotivated = Color(0xFFA8A0C8);
 
   // ─── Status ───
   static const Color error = Color(0xFFE8A0A0);
-
-  // ─── Aura mood colors ───
-  static const Color auraHappy = Color(0xFFFFD7A8);   // warmHope
-  static const Color auraPeaceful = Color(0xFF9ED8C4);  // tenderGreen
-  static const Color auraNeutral = Color(0xFFC9BED8);   // textMist
-  static const Color auraTired = Color(0xFFA8A0C8);     // softGrief
-  static const Color auraAnxious = Color(0xFFE6A57E);   // emberStress
-  static const Color auraStressed = Color(0xFFD99AAD);  // dustyRose
-  static const Color auraSad = Color(0xFF8FB7FF);       // calmBlue
-  static const Color auraAngry = Color(0xFFE8C27A);     // ritualGold
-  static const Color auraEmpty = Color(0xFF8F849D);     // textMuted
-  static const Color auraUnmotivated = Color(0xFFA8A0C8); // softGrief
 }

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../core/storage/local_storage.dart';
-import '../core/theme/app_colors.dart';
+import '../core/design/design_colors.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
 import '../features/mood_checkin/presentation/mood_checkin_screen.dart';
 import '../features/tarot/presentation/daily_tarot_screen.dart';
@@ -85,38 +85,38 @@ class _CalmHubScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Thư giãn')),
+      appBar: AppBar(title: Text('Thư giãn')),
       body: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('Chọn bài tập', style: Theme.of(context).textTheme.headlineSmall),
-            const SizedBox(height: 20),
+            SizedBox(height: 20),
             _buildModuleCard(
               context,
               icon: Icons.air,
               title: 'Thở chậm',
               subtitle: '4s hít vào - 2s giữ - 6s thở ra',
-              color: AppColors.primary,
+              color: DesignColors.lavenderMist,
               route: '/calm/breathing',
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: 12),
             _buildModuleCard(
               context,
               icon: Icons.touch_app,
               title: 'Grounding',
               subtitle: 'Kỹ thuật 5-4-3-2-1 giác quan',
-              color: AppColors.gold,
+              color: DesignColors.roseAsh,
               route: '/calm/grounding',
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: 12),
             _buildModuleCard(
               context,
               icon: Icons.self_improvement,
               title: 'Body Scan',
               subtitle: 'Thả lỏng từng phần cơ thể',
-              color: AppColors.auraTired,
+              color: DesignColors.softMuted,
               route: '/calm/body-scan',
             ),
           ],
@@ -135,14 +135,14 @@ class _CalmHubScreen extends StatelessWidget {
   }) {
     return Card(
       child: ListTile(
-        contentPadding: const EdgeInsets.all(16),
+        contentPadding: EdgeInsets.all(16),
         leading: CircleAvatar(
           backgroundColor: color.withValues(alpha: 0.15),
           child: Icon(icon, color: color),
         ),
         title: Text(title, style: Theme.of(context).textTheme.titleMedium),
         subtitle: Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
-        trailing: const Icon(Icons.chevron_right),
+        trailing: Icon(Icons.chevron_right),
         onTap: () => context.push(route),
       ),
     );

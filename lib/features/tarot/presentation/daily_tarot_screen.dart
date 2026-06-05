@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'dart:math';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import '../../../core/design/design_colors.dart';
 import '../../../core/design/design_spacing.dart';
 import '../../../core/design/design_radius.dart';
@@ -9,12 +10,16 @@ import '../../../core/design/design_typography.dart';
 import '../../../core/design/design_shadows.dart';
 import '../../../core/design/design_gradients.dart';
 import '../../../core/storage/local_storage.dart';
+import '../../../core/auth/auth_state.dart';
+import '../../../core/network/api_client.dart';
 import '../../../core/network/api_fallback.dart';
 import '../../../shared/components/mystic_components.dart';
+import '../../../shared/visual_assets.dart';
 import '../../mood_checkin/data/local_mood_checkin.dart';
 import '../../mood_checkin/domain/mood.dart';
 import '../data/tarot_service.dart';
 import '../data/tarot_model.dart';
+import '../data/daily_reading_service.dart';
 
 /// Pool of tarot reflections for daily variety.
 class _TarotPool {
@@ -95,6 +100,17 @@ class _CardData {
       'Dành một phút yên tĩnh để cảm nhận.',
     );
   }
+
+  /// Create from backend ServerDailyReading response.
+  factory _CardData.fromServer(ServerDailyReading r) => _CardData(
+    r.tarotCard.displayName,
+    '',
+    r.message,
+    r.message,
+    [if (r.reflectionQuestion != null) r.reflectionQuestion!],
+    r.reflectionQuestion ?? 'Hãy dành một chút thời gian để lắng nghe.',
+    r.suggestedAction ?? 'Dành một phút yên tĩnh để cảm nhận.',
+  );
 }
 
 /// Premium tarot reveal — ritual, poetic, safe.
@@ -135,29 +151,52 @@ class _DailyTarotScreenState extends State<DailyTarotScreen>
   Future<void> _load() async {
     // Read latest mood for context
     String moodContext = '';
+    String predictedState = '';
     try {
       final storage = context.read<LocalStorage>();
       final latest = await LocalMoodStore.latest(storage);
-      if (latest != null) moodContext = latest.mood.name;
+      if (latest != null) {
+        moodContext = latest.mood.name;
+        predictedState = latest.predictedState;
+      }
     } catch (_) {}
 
-    // Try API first, fall back to local pool
-    await apiWithFallback(
-      apiCall: () async {
-        final service = context.read<TarotService>();
-        final apiCard = await service.getDailyCard();
-        if (mounted) {
-          setState(() { _cardData = _CardData.fromApi(apiCard); _loading = false; });
-        }
-      },
-      fallback: () async {
-        _cardData = _TarotPool.pickForMood(moodContext);
-        await Future.delayed(const Duration(milliseconds: 400));
-        if (mounted) setState(() => _loading = false);
-        return;
-      },
-      logLabel: 'daily-card',
-    );
+    final auth = context.read<AuthState>();
+    final today = DateFormat('yyyy-MM-dd').format(DateTime.now());
+
+    // If authenticated, try backend first
+    if (auth.canCallApi) {
+      final api = context.read<ApiClient>();
+      await apiWithFallback(
+        apiCall: () async {
+          final svc = DailyReadingApiService(api);
+          // Try GET today first
+          final existing = await svc.getTodayReading(date: today);
+          if (existing != null) {
+            if (mounted) setState(() { _cardData = _CardData.fromServer(existing); _loading = false; });
+            return;
+          }
+          // No reading for today yet — create one with mood context
+          final created = await svc.createDailyReading(
+            mood: moodContext.isNotEmpty ? moodContext : null,
+            predictedState: predictedState.isNotEmpty ? predictedState : null,
+            localDate: today,
+          );
+          if (mounted) setState(() { _cardData = _CardData.fromServer(created); _loading = false; });
+        },
+        fallback: () async {
+          _cardData = _TarotPool.pickForMood(moodContext);
+          await Future.delayed(const Duration(milliseconds: 400));
+          if (mounted) setState(() => _loading = false);
+        },
+        logLabel: 'daily-reading',
+      );
+    } else {
+      // Guest mode — local fallback
+      _cardData = _TarotPool.pickForMood(moodContext);
+      await Future.delayed(const Duration(milliseconds: 400));
+      if (mounted) setState(() => _loading = false);
+    }
   }
 
   @override
@@ -166,18 +205,18 @@ class _DailyTarotScreenState extends State<DailyTarotScreen>
       backgroundColor: Colors.transparent,
       body: SafeArea(
         child: _loading
-            ? const Center(child: CircularProgressIndicator(strokeWidth: 2, color: DesignColors.moonLavender))
+            ? Center(child: CircularProgressIndicator(strokeWidth: 2, color: DesignColors.lavenderMist))
             : SingleChildScrollView(
-                padding: const EdgeInsets.all(DesignSpacing.screen),
+                padding: EdgeInsets.all(DesignSpacing.screen),
                 child: Column(children: [
                   _header(),
-                  const SizedBox(height: DesignSpacing.xl),
+                  SizedBox(height: DesignSpacing.xl),
                   _card(),
-                  const SizedBox(height: DesignSpacing.xl),
+                  SizedBox(height: DesignSpacing.xl),
                   if (_revealed) ..._reading(),
-                  const SizedBox(height: DesignSpacing.lg),
+                  SizedBox(height: DesignSpacing.lg),
                   const SafetyNote(),
-                  const SizedBox(height: DesignSpacing.xxl),
+                  SizedBox(height: DesignSpacing.xxl),
                 ]),
               ),
       ),
@@ -188,96 +227,23 @@ class _DailyTarotScreenState extends State<DailyTarotScreen>
     return Row(children: [
       GestureDetector(
         onTap: () => context.pop(),
-        child: const Icon(Icons.close, color: DesignColors.textMuted, size: 22),
+        child: Icon(Icons.close, color: DesignColors.softMuted, size: 22),
       ),
-      const Spacer(),
+      Spacer(),
       Text('Lá bài hôm nay',
         style: DesignTypography.caption),
-      const Spacer(),
-      const SizedBox(width: 40),
+      Spacer(),
+      SizedBox(width: 40),
     ]);
   }
 
   Widget _card() {
-    return GestureDetector(
+    return DailyReadingVisualCard(
+      cardName: _cardData.name,
+      cardNumber: _cardData.number,
+      meaning: _cardData.meaning,
+      revealed: _revealed,
       onTap: () => setState(() => _revealed = true),
-      child: AnimatedBuilder(
-        animation: _glowAnim,
-        builder: (context, child) {
-          return Container(
-            padding: const EdgeInsets.all(DesignSpacing.xxl),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFF2E1065), Color(0xFF4C1D95)],
-                begin: Alignment.topLeft, end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(DesignRadius.xl),
-              border: Border.all(color: DesignColors.borderSoft, width: 1),
-              boxShadow: [
-                BoxShadow(
-                  color: DesignColors.moonLavender.withValues(alpha: _glowAnim.value * 0.12),
-                  blurRadius: 40, spreadRadius: 8,
-                ),
-                BoxShadow(
-                  color: DesignColors.ritualGold.withValues(alpha: _glowAnim.value * 0.06),
-                  blurRadius: 60, spreadRadius: 4,
-                ),
-              ],
-            ),
-            child: Column(children: [
-              // Card number
-              Text(_cardData.number,
-                style: DesignTypography.caption.copyWith(
-                  color: DesignColors.ritualGold, fontSize: 13, letterSpacing: 4)),
-              const SizedBox(height: DesignSpacing.lg),
-              // Name
-              Text(_cardData.name,
-                style: DesignTypography.h1.copyWith(fontSize: 24, color: Colors.white),
-                textAlign: TextAlign.center),
-              const SizedBox(height: DesignSpacing.sm),
-              // Orientation badge
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-                decoration: BoxDecoration(
-                  color: DesignColors.ritualGold.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(DesignRadius.pill),
-                  border: Border.all(color: DesignColors.ritualGold.withValues(alpha: 0.25)),
-                ),
-                child: Text('Xuôi',
-                  style: DesignTypography.caption.copyWith(color: DesignColors.ritualGold, fontSize: 10)),
-              ),
-              const SizedBox(height: DesignSpacing.xl),
-              Container(height: 1, color: DesignColors.borderSoft),
-              const SizedBox(height: DesignSpacing.xl),
-              // Meaning / reveal text
-              Text(
-                _revealed
-                    ? _cardData.meaning
-                    : 'Chạm để lật bài',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: _revealed ? DesignColors.textIvory : DesignColors.textMuted,
-                  fontSize: 15, height: 1.6,
-                  fontStyle: _revealed ? FontStyle.normal : FontStyle.italic,
-                ),
-              ),
-              if (_revealed) ...[
-                const SizedBox(height: DesignSpacing.lg),
-                Wrap(spacing: 8, runSpacing: 6, children: 
-                  _cardData.keywords.map((k) => Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: DesignColors.moonLavender.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(DesignRadius.pill),
-                  ),
-                  child: Text(k,
-                    style: const TextStyle(color: DesignColors.moonLavender, fontSize: 12)),
-                )).toList()),
-              ],
-            ]),
-          );
-        },
-      ),
     );
   }
 
@@ -286,7 +252,7 @@ class _DailyTarotScreenState extends State<DailyTarotScreen>
       // Thông điệp — most important, elevated card
       RitualCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Icon(Icons.auto_awesome, color: DesignColors.ritualGold, size: 16),
+          Icon(Icons.auto_awesome, color: DesignColors.pearlCTA, size: 16),
           SizedBox(width: 8),
           Text('Thông điệp', style: DesignTypography.caption),
         ]),
@@ -294,13 +260,13 @@ class _DailyTarotScreenState extends State<DailyTarotScreen>
         Text(_cardData.message,
           style: DesignTypography.body.copyWith(height: 1.6)),
       ])),
-      const SizedBox(height: DesignSpacing.md),
+      SizedBox(height: DesignSpacing.md),
 
       // Câu hỏi để nhìn lại
       MysticCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            Icon(Icons.edit_note_rounded, color: DesignColors.dustyRose, size: 16),
+            Icon(Icons.edit_note_rounded, color: DesignColors.moodStressed, size: 16),
             SizedBox(width: 8),
             Text('Câu hỏi để nhìn lại', style: DesignTypography.caption),
           ]),
@@ -309,13 +275,13 @@ class _DailyTarotScreenState extends State<DailyTarotScreen>
             style: DesignTypography.quote.copyWith(height: 1.5)),
         ]),
       ),
-      const SizedBox(height: DesignSpacing.md),
+      SizedBox(height: DesignSpacing.md),
 
       // Một hành động nhỏ
       MysticCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            Icon(Icons.spa_rounded, color: DesignColors.tenderGreen, size: 16),
+            Icon(Icons.spa_rounded, color: DesignColors.moodPeaceful, size: 16),
             SizedBox(width: 8),
             Text('Một hành động nhỏ', style: DesignTypography.caption),
           ]),

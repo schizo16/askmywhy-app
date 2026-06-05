@@ -8,7 +8,7 @@ class OidcConfig {
   // From backend .env: OIDC_ISSUER_URL, OIDC_CLIENT_ID, OIDC_SCOPES
   static const String issuer = 'https://accounts.genoract.com';
   static const String clientId = '2043707086356877312';
-  static const String redirectUri = 'com.example.ask_my_why://callback';
+  static const String redirectUri = 'com.genoract.askmywhy://callback';
   static const List<String> scopes = ['openid', 'profile', 'email'];
 
   // Discovery URL

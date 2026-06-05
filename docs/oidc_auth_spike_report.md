@@ -10,7 +10,7 @@ OIDC auth service has been implemented with `flutter_appauth` and `AuthState` up
 | issuer | `https://accounts.genoract.com` | `.env` `OIDC_ISSUER_URL` |
 | clientId | `2043707086356877312` | `.env` `OIDC_CLIENT_ID` |
 | redirectUri (backend) | `http://localhost:8080/api/v1/auth/oidc/callback` | `.env` |
-| redirectUri (Flutter) | `com.example.ask_my_why://callback` | Configured in `auth_state.dart` |
+| redirectUri (Flutter) | `com.genoract.askmywhy://callback` | Configured in `auth_state.dart` |
 | scopes | `openid profile email` | `.env` `OIDC_SCOPES` |
 | token type | JWT (EdDSA/Ed25519) | Backend OIDC provider code |
 | auth header | `Authorization: Bearer <id_token>` | Backend middleware |

@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.ask_my_why"
+    namespace = "com.genoract.askmywhy"
     compileSdk = 36
     ndkVersion = flutter.ndkVersion
 
@@ -16,12 +16,12 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.ask_my_why"
+        applicationId = "com.genoract.askmywhy"
         minSdk = flutter.minSdkVersion
         targetSdk = 35
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        manifestPlaceholders["appAuthRedirectScheme"] = "com.example.ask_my_why"
+        manifestPlaceholders["appAuthRedirectScheme"] = "com.genoract.askmywhy"
     }
 
     buildTypes {

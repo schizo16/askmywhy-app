@@ -5,7 +5,7 @@ import 'design_colors.dart';
 class DesignShadows {
   static List<BoxShadow> get card => [
     BoxShadow(
-      color: DesignColors.midnightInk.withValues(alpha: 0.3),
+      color: DesignColors.ctaText.withValues(alpha: 0.3),
       blurRadius: 24,
       offset: const Offset(0, 4),
     ),
@@ -13,7 +13,7 @@ class DesignShadows {
 
   static List<BoxShadow> get raised => [
     BoxShadow(
-      color: DesignColors.midnightInk.withValues(alpha: 0.4),
+      color: DesignColors.ctaText.withValues(alpha: 0.4),
       blurRadius: 32,
       offset: const Offset(0, 8),
     ),
@@ -21,7 +21,7 @@ class DesignShadows {
 
   static List<BoxShadow> get glowLavender => [
     BoxShadow(
-      color: DesignColors.moonLavender.withValues(alpha: 0.15),
+      color: DesignColors.lavenderMist.withValues(alpha: 0.15),
       blurRadius: 32,
       spreadRadius: 2,
       offset: const Offset(0, 4),
@@ -30,7 +30,7 @@ class DesignShadows {
 
   static List<BoxShadow> get glowGold => [
     BoxShadow(
-      color: DesignColors.ritualGold.withValues(alpha: 0.12),
+      color: DesignColors.pearlCTA.withValues(alpha: 0.12),
       blurRadius: 32,
       spreadRadius: 2,
       offset: const Offset(0, 4),

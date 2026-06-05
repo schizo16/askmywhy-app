@@ -25,31 +25,31 @@ class ProfileScreen extends StatelessWidget {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          title: const Text('Cá nhân', style: DesignTypography.h3),
+          title: Text('Cá nhân', style: DesignTypography.title),
           leading: GestureDetector(
             onTap: () => context.pop(),
-            child: const Icon(Icons.close, color: DesignColors.textMist, size: 22),
+            child: Icon(Icons.close, color: DesignColors.mutedBeige, size: 22),
           ),
         ),
         body: SingleChildScrollView(
-          padding: const EdgeInsets.all(DesignSpacing.screen),
+          padding: EdgeInsets.all(DesignSpacing.screen),
           child: Column(children: [
-            const SizedBox(height: DesignSpacing.xl),
+            SizedBox(height: DesignSpacing.xl),
             // Avatar orb
             Container(
               width: 72, height: 72,
               decoration: BoxDecoration(
-                gradient: const LinearGradient(colors: DesignGradients.primary),
+                gradient: LinearGradient(colors: DesignGradients.primary),
                 borderRadius: BorderRadius.circular(DesignRadius.lg),
                 boxShadow: DesignShadows.glowLavender,
               ),
-              child: const Icon(Icons.person, color: DesignColors.midnightInk, size: 32),
+              child: Icon(Icons.person, color: DesignColors.ctaText, size: 32),
             ),
-            const SizedBox(height: DesignSpacing.lg),
+            SizedBox(height: DesignSpacing.lg),
             Text(
               onboardingData?['nickname'] ?? (auth.isAuthenticated ? 'Đã đăng nhập' : 'Hành trình của bạn'),
-              style: DesignTypography.h2, textAlign: TextAlign.center),
-            const SizedBox(height: DesignSpacing.sm),
+              style: DesignTypography.heading, textAlign: TextAlign.center),
+            SizedBox(height: DesignSpacing.sm),
             Text(
               auth.isAuthenticated
                   ? 'Đã đồng bộ hồ sơ'
@@ -60,24 +60,24 @@ class ProfileScreen extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
 
-            const SizedBox(height: DesignSpacing.xxl),
+            SizedBox(height: DesignSpacing.xxl),
 
             // Auth section
             MysticCard(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
                   Icon(auth.isAuthenticated ? Icons.lock_outline : Icons.person_outline,
-                      color: DesignColors.moonLavender.withValues(alpha: 0.7), size: 18),
-                  const SizedBox(width: 8),
+                      color: DesignColors.lavenderMist.withValues(alpha: 0.7), size: 18),
+                  SizedBox(width: 8),
                   Text(auth.isAuthenticated ? 'Tài khoản' : 'Đăng nhập',
                     style: DesignTypography.caption),
                 ]),
-                const SizedBox(height: DesignSpacing.md),
+                SizedBox(height: DesignSpacing.md),
                 if (auth.isGuest)
                   Column(children: [
-                    const Text('Đăng nhập để đồng bộ hồ sơ và lưu dữ liệu lên đám mây.',
+                    Text('Đăng nhập để đồng bộ hồ sơ và lưu dữ liệu lên đám mây.',
                       style: DesignTypography.bodySmall),
-                    const SizedBox(height: DesignSpacing.md),
+                    SizedBox(height: DesignSpacing.md),
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton.icon(
@@ -90,12 +90,12 @@ class ProfileScreen extends StatelessWidget {
                             );
                           }
                         },
-                        icon: const Icon(Icons.login, size: 18),
-                        label: const Text('Đăng nhập'),
+                        icon: Icon(Icons.login, size: 18),
+                        label: Text('Đăng nhập'),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: DesignColors.moonLavender,
-                          foregroundColor: DesignColors.midnightInk,
-                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          backgroundColor: DesignColors.lavenderMist,
+                          foregroundColor: DesignColors.ctaText,
+                          padding: EdgeInsets.symmetric(vertical: 14),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DesignRadius.lg)),
                         ),
                       ),
@@ -106,21 +106,21 @@ class ProfileScreen extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('Trạng thái', style: DesignTypography.bodySmall),
-                        Text('Đã xác thực', style: DesignTypography.body.copyWith(color: DesignColors.tenderGreen)),
+                        Text('Trạng thái', style: DesignTypography.bodySmall),
+                        Text('Đã xác thực', style: DesignTypography.body.copyWith(color: DesignColors.moodPeaceful)),
                       ],
                     ),
-                    const SizedBox(height: DesignSpacing.md),
+                    SizedBox(height: DesignSpacing.md),
                     SizedBox(
                       width: double.infinity,
                       child: OutlinedButton.icon(
                         onPressed: () => auth.logout(),
-                        icon: const Icon(Icons.logout, size: 16),
-                        label: const Text('Đăng xuất'),
+                        icon: Icon(Icons.logout, size: 16),
+                        label: Text('Đăng xuất'),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: DesignColors.dustyRose,
-                          side: const BorderSide(color: DesignColors.dustyRose),
-                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          foregroundColor: DesignColors.moodStressed,
+                          side: BorderSide(color: DesignColors.moodStressed),
+                          padding: EdgeInsets.symmetric(vertical: 14),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DesignRadius.lg)),
                         ),
                       ),
@@ -129,17 +129,17 @@ class ProfileScreen extends StatelessWidget {
               ]),
             ),
 
-            const SizedBox(height: DesignSpacing.lg),
+            SizedBox(height: DesignSpacing.lg),
 
             // Birth profile
             MysticCard(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  Icon(Icons.cake_outlined, color: DesignColors.moonLavender.withValues(alpha: 0.7), size: 18),
-                  const SizedBox(width: 8),
-                  const Text('Hồ sơ sinh', style: DesignTypography.caption),
+                  Icon(Icons.cake_outlined, color: DesignColors.lavenderMist.withValues(alpha: 0.7), size: 18),
+                  SizedBox(width: 8),
+                  Text('Hồ sơ sinh', style: DesignTypography.caption),
                 ]),
-                const SizedBox(height: DesignSpacing.lg),
+                SizedBox(height: DesignSpacing.lg),
                 _infoRow('Tên', onboardingData?['nickname'] ?? '—'),
                 _infoRow('Ngày sinh', onboardingData?['birth_date'] ?? '—'),
                 _infoRow('Giờ sinh', onboardingData?['birth_time'] ?? '—'),
@@ -147,28 +147,28 @@ class ProfileScreen extends StatelessWidget {
                 _infoRow('Giới tính', onboardingData?['gender'] ?? '—'),
                 if (onboardingData == null)
                   Padding(
-                    padding: const EdgeInsets.only(top: DesignSpacing.md),
+                    padding: EdgeInsets.only(top: DesignSpacing.md),
                     child: Text('Bạn có thể thêm thông tin sinh để cá nhân hóa thông điệp hơn.',
-                      style: DesignTypography.bodySmall.copyWith(color: DesignColors.textMuted)),
+                      style: DesignTypography.bodySmall.copyWith(color: DesignColors.softMuted)),
                   ),
               ]),
             ),
 
-            const SizedBox(height: DesignSpacing.lg),
+            SizedBox(height: DesignSpacing.lg),
             _linkItem(Icons.settings_outlined, 'Cài đặt', () => context.push('/settings')),
             _linkItem(Icons.shield_outlined, 'Quyền riêng tư', () {}),
             _linkItem(Icons.info_outline, 'Giới thiệu', () {}),
 
-            const SizedBox(height: DesignSpacing.xxl),
+            SizedBox(height: DesignSpacing.xxl),
             Container(
-              padding: const EdgeInsets.all(DesignSpacing.lg),
+              padding: EdgeInsets.all(DesignSpacing.lg),
               decoration: BoxDecoration(
-                color: DesignColors.midnightInk.withValues(alpha: 0.5),
+                color: DesignColors.ctaText.withValues(alpha: 0.5),
                 borderRadius: BorderRadius.circular(DesignRadius.md),
               ),
               child: Text(
                 'Nội dung trong app chỉ mang tính tham khảo và hỗ trợ tự nhìn lại bản thân. App không thay thế tư vấn y tế hoặc trị liệu chuyên nghiệp.',
-                style: DesignTypography.bodySmall.copyWith(color: DesignColors.textMuted, fontSize: 12, height: 1.5),
+                style: DesignTypography.bodySmall.copyWith(color: DesignColors.softMuted, fontSize: 12, height: 1.5),
                 textAlign: TextAlign.center,
               ),
             ),
@@ -180,12 +180,12 @@ class ProfileScreen extends StatelessWidget {
 
   Widget _infoRow(String label, String value) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: DesignSpacing.sm),
+      padding: EdgeInsets.only(bottom: DesignSpacing.sm),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: DesignTypography.bodySmall.copyWith(color: DesignColors.textMuted)),
-          Text(value, style: DesignTypography.body.copyWith(fontWeight: FontWeight.w500, color: DesignColors.textMist)),
+          Text(label, style: DesignTypography.bodySmall.copyWith(color: DesignColors.softMuted)),
+          Text(value, style: DesignTypography.body.copyWith(fontWeight: FontWeight.w500, color: DesignColors.mutedBeige)),
         ],
       ),
     );
@@ -195,10 +195,10 @@ class ProfileScreen extends StatelessWidget {
     return MysticCard(
       onTap: onTap,
       child: Row(children: [
-        Icon(icon, color: DesignColors.moonLavender.withValues(alpha: 0.7), size: 20),
-        const SizedBox(width: DesignSpacing.md),
+        Icon(icon, color: DesignColors.lavenderMist.withValues(alpha: 0.7), size: 20),
+        SizedBox(width: DesignSpacing.md),
         Expanded(child: Text(title, style: DesignTypography.body)),
-        const Icon(Icons.chevron_right, color: DesignColors.textMuted, size: 16),
+        Icon(Icons.chevron_right, color: DesignColors.softMuted, size: 16),
       ]),
     );
   }

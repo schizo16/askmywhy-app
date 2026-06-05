@@ -1,107 +1,92 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../design/design_colors.dart';
-import '../design/design_radius.dart';
 import '../design/design_spacing.dart';
-import '../design/design_typography.dart';
+import '../design/design_radius.dart';
 
 class AppTheme {
   static ThemeData get darkTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
-      scaffoldBackgroundColor: DesignColors.midnightInk,
+      scaffoldBackgroundColor: DesignColors.deepAubergine,
       colorScheme: const ColorScheme.dark(
-        primary: DesignColors.moonLavender,
-        secondary: DesignColors.dustyRose,
-        surface: DesignColors.deepPlum,
+        primary: DesignColors.lavenderMist,
+        secondary: DesignColors.roseAsh,
+        surface: DesignColors.plumTaupe,
         error: DesignColors.error,
-        onPrimary: DesignColors.midnightInk,
-        onSurface: DesignColors.textIvory,
+        onPrimary: DesignColors.ctaText,
+        onSurface: DesignColors.warmIvory,
       ),
-      fontFamily: 'sans-serif',
+      fontFamily: GoogleFonts.manrope().fontFamily,
 
-      appBarTheme: const AppBarTheme(
+      appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
         scrolledUnderElevation: 0,
-        titleTextStyle: DesignTypography.h3,
-        iconTheme: IconThemeData(color: DesignColors.textMist),
+        titleTextStyle: GoogleFonts.cormorantGaramond(fontSize: 18, fontWeight: FontWeight.w600, color: DesignColors.warmIvory),
+        iconTheme: const IconThemeData(color: DesignColors.mutedBeige),
       ),
 
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: DesignColors.ritualGold,
-          foregroundColor: DesignColors.midnightInk,
-          padding: const EdgeInsets.symmetric(horizontal: DesignSpacing.xxl, vertical: DesignSpacing.lg),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(DesignRadius.lg),
-          ),
+          backgroundColor: DesignColors.pearlCTA,
+          foregroundColor: DesignColors.ctaText,
+          padding: EdgeInsets.symmetric(horizontal: DesignSpacing.xxl, vertical: DesignSpacing.lg),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
           elevation: 0,
         ),
       ),
 
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: DesignColors.moonLavender,
-          side: BorderSide(color: DesignColors.moonLavender.withValues(alpha: 0.3)),
-          padding: const EdgeInsets.symmetric(horizontal: DesignSpacing.xxl, vertical: DesignSpacing.lg),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(DesignRadius.lg),
-          ),
+          foregroundColor: DesignColors.mutedBeige,
+          side: BorderSide(color: DesignColors.softBorder),
+          padding: EdgeInsets.symmetric(horizontal: DesignSpacing.xxl, vertical: DesignSpacing.lg),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
         ),
-      ),
-
-      textTheme: const TextTheme(
-        headlineLarge: DesignTypography.h1,
-        headlineMedium: DesignTypography.h2,
-        headlineSmall: DesignTypography.h3,
-        bodyLarge: DesignTypography.bodyLarge,
-        bodyMedium: DesignTypography.body,
-        bodySmall: DesignTypography.bodySmall,
-        labelLarge: DesignTypography.button,
       ),
 
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: DesignColors.surfaceGlass,
+        fillColor: DesignColors.plumTaupe,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(DesignRadius.md),
-          borderSide: const BorderSide(color: DesignColors.borderSoft),
+          borderSide: BorderSide(color: DesignColors.softBorder),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(DesignRadius.md),
-          borderSide: const BorderSide(color: DesignColors.borderSoft),
+          borderSide: BorderSide(color: DesignColors.softBorder),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(DesignRadius.md),
-          borderSide: const BorderSide(color: DesignColors.moonLavender, width: 1),
+          borderSide: BorderSide(color: DesignColors.lavenderMist, width: 0.5),
         ),
-        labelStyle: const TextStyle(color: DesignColors.textMuted),
-        hintStyle: const TextStyle(color: DesignColors.textMuted, fontSize: 14),
-        contentPadding: const EdgeInsets.all(DesignSpacing.lg),
+        labelStyle: const TextStyle(color: DesignColors.softMuted),
+        hintStyle: const TextStyle(color: DesignColors.softMuted, fontSize: 14),
+        contentPadding: EdgeInsets.all(DesignSpacing.lg),
       ),
 
       dividerTheme: const DividerThemeData(
-        color: DesignColors.borderSoft,
+        color: DesignColors.softBorder,
         thickness: 0.5,
       ),
     );
   }
 
   static ThemeData get lightTheme {
-    // Minimal light theme — app defaults to dark
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
-      scaffoldBackgroundColor: const Color(0xFFF8F1EA),
+      scaffoldBackgroundColor: const Color(0xFFF4EDE7),
       colorScheme: const ColorScheme.light(
-        primary: DesignColors.moonLavender,
-        secondary: DesignColors.dustyRose,
+        primary: DesignColors.lavenderMist,
+        secondary: DesignColors.roseAsh,
         surface: Colors.white,
         error: DesignColors.error,
-        onPrimary: DesignColors.midnightInk,
-        onSurface: DesignColors.midnightInk,
+        onPrimary: DesignColors.ctaText,
+        onSurface: DesignColors.ctaText,
       ),
     );
   }

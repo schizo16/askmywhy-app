@@ -10,9 +10,9 @@ class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Cài đặt')),
+      appBar: AppBar(title: Text('Cài đặt')),
       body: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: EdgeInsets.all(20),
         children: [
           _buildMenuItem(
             context,
@@ -49,9 +49,9 @@ class SettingsScreen extends StatelessWidget {
             subtitle: 'Phiên bản 1.0.0',
             onTap: () {},
           ),
-          const SizedBox(height: 24),
+          SizedBox(height: 24),
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.all(16),
             child: Text(
               'Nội dung trong app chỉ mang tính tham khảo và hỗ trợ tự nhìn lại bản thân. App không thay thế tư vấn y tế hoặc trị liệu chuyên nghiệp.',
               style: AppTypography.bodySmall.copyWith(
@@ -78,7 +78,7 @@ class SettingsScreen extends StatelessWidget {
         leading: Icon(icon, color: AppColors.primary),
         title: Text(title, style: AppTypography.body.copyWith(fontWeight: FontWeight.w600)),
         subtitle: Text(subtitle, style: AppTypography.bodySmall),
-        trailing: const Icon(Icons.chevron_right, color: AppColors.textSecondary),
+        trailing: Icon(Icons.chevron_right, color: AppColors.textSecondary),
         onTap: onTap,
       ),
     );

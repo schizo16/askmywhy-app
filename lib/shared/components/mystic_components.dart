@@ -18,7 +18,7 @@ class MysticBackground extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
@@ -79,7 +79,7 @@ class RitualCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final card = Container(
-      padding: padding ?? const EdgeInsets.all(DesignSpacing.xl),
+      padding: padding ?? EdgeInsets.all(DesignSpacing.xl),
       decoration: DesignGradients.elevatedGlass(radius: DesignRadius.lg),
       child: child,
     );
@@ -90,7 +90,8 @@ class RitualCard extends StatelessWidget {
   }
 }
 
-/// Primary button — warm gold for ritual actions.
+/// Primary button — soft warm CTA for ritual actions.
+/// Refined for premium wellness feel — not casino gold, not Flutter default.
 class MysticButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
@@ -113,31 +114,51 @@ class MysticButton extends StatelessWidget {
       width: width ?? double.infinity,
       child: ElevatedButton(
         onPressed: isLoading ? null : onPressed,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: DesignColors.ritualGold,
-          foregroundColor: DesignColors.midnightInk,
-          disabledBackgroundColor: DesignColors.ritualGold.withValues(alpha: 0.4),
-          disabledForegroundColor: DesignColors.midnightInk.withValues(alpha: 0.4),
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(DesignRadius.lg),
+        style: ButtonStyle(
+          padding: const WidgetStatePropertyAll(
+            EdgeInsets.symmetric(vertical: 16, horizontal: 28),
           ),
-          elevation: 0,
-          shadowColor: DesignColors.ritualGold.withValues(alpha: 0.2),
+          shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(DesignRadius.md),
+            ),
+          ),
+          elevation: const WidgetStatePropertyAll(0),
+          backgroundColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.disabled)) {
+              return DesignColors.pearlCTA.withValues(alpha: 0.25);
+            }
+            if (states.contains(WidgetState.pressed)) {
+              return DesignColors.pearlCTA.withValues(alpha: 0.85);
+            }
+            return DesignColors.pearlCTA;
+          }),
+          foregroundColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.disabled)) {
+              return DesignColors.ctaText.withValues(alpha: 0.4);
+            }
+            return DesignColors.ctaText;
+          }),
+          overlayColor: WidgetStatePropertyAll(
+            DesignColors.ctaText.withValues(alpha: 0.05),
+          ),
+          shadowColor: WidgetStatePropertyAll(
+            DesignColors.pearlCTA.withValues(alpha: 0.15),
+          ),
         ),
         child: isLoading
-            ? const SizedBox(
+            ? SizedBox(
                 width: 20, height: 20,
                 child: CircularProgressIndicator(
-                  strokeWidth: 2, color: DesignColors.midnightInk))
+                  strokeWidth: 2, color: DesignColors.ctaText))
             : Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   if (icon != null) ...[
                     Icon(icon, size: 18),
-                    const SizedBox(width: 8),
+                    SizedBox(width: 8),
                   ],
-                  Text(label, style: DesignTypography.button),
+                  Text(label, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, letterSpacing: 0.2)),
                 ],
               ),
       ),
@@ -145,7 +166,8 @@ class MysticButton extends StatelessWidget {
   }
 }
 
-/// Ghost button — subtle lavender border.
+/// Ghost button — subtle lavender border, quiet CTA.
+/// For secondary actions — never competes with MysticButton.
 class GhostButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
@@ -164,19 +186,43 @@ class GhostButton extends StatelessWidget {
       width: double.infinity,
       child: OutlinedButton(
         onPressed: onPressed,
-        style: OutlinedButton.styleFrom(
-          foregroundColor: DesignColors.moonLavender,
-          side: BorderSide(color: DesignColors.moonLavender.withValues(alpha: 0.3)),
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(DesignRadius.lg),
+        style: ButtonStyle(
+          padding: const WidgetStatePropertyAll(
+            EdgeInsets.symmetric(vertical: 14, horizontal: 28),
           ),
+          shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(DesignRadius.md),
+            ),
+          ),
+          side: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.disabled)) {
+              return BorderSide(color: DesignColors.lavenderMist.withValues(alpha: 0.1));
+            }
+            return BorderSide(color: DesignColors.lavenderMist.withValues(alpha: 0.35));
+          }),
+          foregroundColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.disabled)) {
+              return DesignColors.lavenderMist.withValues(alpha: 0.3);
+            }
+            if (states.contains(WidgetState.pressed)) {
+              return DesignColors.lavenderMist;
+            }
+            return DesignColors.lavenderMist.withValues(alpha: 0.8);
+          }),
+          backgroundColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.pressed)) {
+              return DesignColors.lavenderMist.withValues(alpha: 0.08);
+            }
+            return Colors.transparent;
+          }),
+          overlayColor: WidgetStatePropertyAll(Colors.transparent),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            if (icon != null) ...[Icon(icon, size: 16), const SizedBox(width: 8)],
-            Text(label, style: DesignTypography.button),
+            if (icon != null) ...[Icon(icon, size: 16), SizedBox(width: 8)],
+            Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, letterSpacing: 0.2)),
           ],
         ),
       ),
@@ -199,17 +245,17 @@ class FloatingMysticNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.fromLTRB(DesignSpacing.lg, 0, DesignSpacing.lg, DesignSpacing.lg),
+      margin: EdgeInsets.fromLTRB(DesignSpacing.lg, 0, DesignSpacing.lg, DesignSpacing.lg),
       decoration: BoxDecoration(
-        color: DesignColors.surfaceRaised,
+        color: DesignColors.warmSurface,
         borderRadius: BorderRadius.circular(DesignRadius.xl),
-        border: Border.all(color: DesignColors.borderSoft),
+        border: Border.all(color: DesignColors.softBorder),
         boxShadow: DesignShadows.raised,
       ),
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: DesignSpacing.sm, vertical: DesignSpacing.sm),
+          padding: EdgeInsets.symmetric(horizontal: DesignSpacing.sm, vertical: DesignSpacing.sm),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: List.generate(items.length, (i) {
@@ -219,12 +265,12 @@ class FloatingMysticNav extends StatelessWidget {
                 onTap: item.onTap,
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 200),
-                  padding: const EdgeInsets.symmetric(
+                  padding: EdgeInsets.symmetric(
                     horizontal: DesignSpacing.md,
                     vertical: DesignSpacing.sm,
                   ),
                   decoration: BoxDecoration(
-                    color: active ? DesignColors.moonLavender.withValues(alpha: 0.12) : Colors.transparent,
+                    color: active ? DesignColors.lavenderMist.withValues(alpha: 0.12) : Colors.transparent,
                     borderRadius: BorderRadius.circular(DesignRadius.md),
                   ),
                   child: Column(
@@ -233,15 +279,15 @@ class FloatingMysticNav extends StatelessWidget {
                       Icon(
                         item.icon,
                         size: 20,
-                        color: active ? DesignColors.moonLavender : DesignColors.textMuted,
+                        color: active ? DesignColors.lavenderMist : DesignColors.softMuted,
                       ),
-                      const SizedBox(height: 2),
+                      SizedBox(height: 2),
                       Text(
                         item.label,
                         style: TextStyle(
                           fontSize: 10,
                           fontWeight: active ? FontWeight.w600 : FontWeight.w400,
-                          color: active ? DesignColors.moonLavender : DesignColors.textMuted,
+                          color: active ? DesignColors.lavenderMist : DesignColors.softMuted,
                         ),
                       ),
                     ],
@@ -305,7 +351,7 @@ class MoodAuraOrb extends StatelessWidget {
           child: Text(
             label,
             style: TextStyle(
-              color: selected ? color : DesignColors.textMuted,
+              color: selected ? color : DesignColors.softMuted,
               fontSize: selected ? 16 : 13,
               fontWeight: FontWeight.w600,
             ),
@@ -346,27 +392,27 @@ class RitualSteps extends StatelessWidget {
             height: 44,
             decoration: BoxDecoration(
               gradient: s.done
-                  ? const LinearGradient(colors: [DesignColors.ritualGold, Color(0xFFD4A55A)])
-                  : const LinearGradient(colors: DesignGradients.primary),
+                  ? LinearGradient(colors: [DesignColors.pearlCTA, Color(0xFFD4A55A)])
+                  : LinearGradient(colors: DesignGradients.primary),
               borderRadius: BorderRadius.circular(DesignRadius.sm),
               boxShadow: s.done ? DesignShadows.glowGold : DesignShadows.glowLavender,
             ),
             child: Center(
               child: s.done
-                  ? const Icon(Icons.check_rounded, color: DesignColors.midnightInk, size: 20)
+                  ? Icon(Icons.check_rounded, color: DesignColors.ctaText, size: 20)
                   : Text(s.number, style: DesignTypography.stepNumber),
             ),
           ),
-          const SizedBox(width: DesignSpacing.lg),
+          SizedBox(width: DesignSpacing.lg),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(s.title, style: DesignTypography.body.copyWith(
                   fontWeight: FontWeight.w600,
-                  color: DesignColors.textIvory,
+                  color: DesignColors.warmIvory,
                 )),
-                const SizedBox(height: 2),
+                SizedBox(height: 2),
                 Text(s.subtitle, style: DesignTypography.bodySmall),
               ],
             ),
@@ -374,13 +420,13 @@ class RitualSteps extends StatelessWidget {
           TextButton(
             onPressed: s.onTap,
             style: TextButton.styleFrom(
-              foregroundColor: s.done ? DesignColors.ritualGold : DesignColors.moonLavender,
-              backgroundColor: (s.done ? DesignColors.ritualGold : DesignColors.moonLavender)
+              foregroundColor: s.done ? DesignColors.pearlCTA : DesignColors.lavenderMist,
+              backgroundColor: (s.done ? DesignColors.pearlCTA : DesignColors.lavenderMist)
                   .withValues(alpha: 0.1),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(DesignRadius.sm),
               ),
-              padding: const EdgeInsets.symmetric(
+              padding: EdgeInsets.symmetric(
                 horizontal: DesignSpacing.lg,
                 vertical: DesignSpacing.sm,
               ),
@@ -388,7 +434,7 @@ class RitualSteps extends StatelessWidget {
             child: Text(
               s.action,
               style: DesignTypography.caption.copyWith(
-                color: s.done ? DesignColors.ritualGold : DesignColors.moonLavender,
+                color: s.done ? DesignColors.pearlCTA : DesignColors.lavenderMist,
               ),
             ),
           ),
@@ -424,22 +470,22 @@ class SafetyNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(DesignSpacing.lg),
+      padding: EdgeInsets.all(DesignSpacing.lg),
       decoration: BoxDecoration(
-        color: DesignColors.midnightInk.withValues(alpha: 0.5),
+        color: DesignColors.ctaText.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(DesignRadius.md),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.shield_outlined, color: DesignColors.textMuted, size: 14),
-          const SizedBox(width: DesignSpacing.sm),
+          Icon(Icons.shield_outlined, color: DesignColors.softMuted, size: 14),
+          SizedBox(width: DesignSpacing.sm),
           Expanded(
             child: Text(
               'Đây là một lời mời suy ngẫm, không phải lời tiên tri. '
               'Những điều bạn đọc được chỉ có giá trị khi nó giúp bạn nhìn rõ hơn về chính mình.',
               style: DesignTypography.bodySmall.copyWith(
-                color: DesignColors.textMuted,
+                color: DesignColors.softMuted,
                 fontSize: 12,
                 height: 1.5,
               ),
@@ -469,18 +515,18 @@ class PremiumEmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(DesignSpacing.xxl),
+        padding: EdgeInsets.all(DesignSpacing.xxl),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 40, color: DesignColors.textMuted.withValues(alpha: 0.5)),
-            const SizedBox(height: DesignSpacing.lg),
+            Icon(icon, size: 40, color: DesignColors.softMuted.withValues(alpha: 0.5)),
+            SizedBox(height: DesignSpacing.lg),
             Text(title,
-              style: DesignTypography.body.copyWith(color: DesignColors.textMuted),
+              style: DesignTypography.body.copyWith(color: DesignColors.softMuted),
               textAlign: TextAlign.center),
-            const SizedBox(height: DesignSpacing.sm),
+            SizedBox(height: DesignSpacing.sm),
             Text(subtitle,
-              style: DesignTypography.bodySmall.copyWith(color: DesignColors.textMuted.withValues(alpha: 0.7)),
+              style: DesignTypography.bodySmall.copyWith(color: DesignColors.softMuted.withValues(alpha: 0.7)),
               textAlign: TextAlign.center),
           ],
         ),
@@ -509,26 +555,26 @@ class ReasonTagChip extends StatelessWidget {
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(
+        padding: EdgeInsets.symmetric(
           horizontal: DesignSpacing.lg,
           vertical: DesignSpacing.sm,
         ),
         decoration: BoxDecoration(
           color: selected
-              ? DesignColors.moonLavender.withValues(alpha: 0.12)
-              : DesignColors.surfaceGlass,
+              ? DesignColors.lavenderMist.withValues(alpha: 0.12)
+              : DesignColors.plumTaupe,
           borderRadius: BorderRadius.circular(DesignRadius.pill),
           border: Border.all(
             color: selected
-                ? DesignColors.moonLavender.withValues(alpha: 0.3)
-                : DesignColors.borderSoft,
+                ? DesignColors.lavenderMist.withValues(alpha: 0.3)
+                : DesignColors.softBorder,
           ),
         ),
         child: Text(
           label,
           style: TextStyle(
             fontSize: 13,
-            color: selected ? DesignColors.moonLavender : DesignColors.textMist,
+            color: selected ? DesignColors.lavenderMist : DesignColors.mutedBeige,
             fontWeight: selected ? FontWeight.w500 : FontWeight.w400,
           ),
         ),

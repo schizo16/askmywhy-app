@@ -5,15 +5,15 @@ import '../core/design/design_colors.dart';
 import '../core/design/design_spacing.dart';
 import '../core/design/design_radius.dart';
 import '../core/design/design_typography.dart';
-import '../core/design/design_shadows.dart';
 import '../core/design/design_motion.dart';
-import '../core/design/design_gradients.dart';
 import '../core/storage/local_storage.dart';
 import '../shared/components/mystic_components.dart';
+import '../shared/visual_assets.dart';
 import '../core/utils/date_utils.dart';
 import '../features/mood_checkin/data/local_mood_checkin.dart';
 
-/// Premium ritual home — one question, one CTA, three steps, quiet luxury.
+/// Clean wellness Today screen — sans typography, muted tones, minimal glow.
+/// One question, one CTA, three steps. Quiet luxury, not fantasy tarot.
 class TodayScreen extends StatefulWidget {
   const TodayScreen({super.key});
 
@@ -30,7 +30,6 @@ class _TodayScreenState extends State<TodayScreen>
   int _streak = 0;
 
   late AnimationController _pulseCtrl;
-  late Animation<double> _pulseAnim;
 
   @override
   void initState() {
@@ -39,14 +38,10 @@ class _TodayScreenState extends State<TodayScreen>
       vsync: this,
       duration: const Duration(milliseconds: DesignMotion.normal * 3),
     )..repeat(reverse: true);
-    _pulseAnim = Tween<double>(begin: 0.96, end: 1.04).animate(
-      CurvedAnimation(parent: _pulseCtrl, curve: Curves.easeInOutSine),
-    );
     _loadStreak();
   }
 
   void _loadStreak() async {
-    // Need context — use WidgetsBinding for after build
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final storage = context.read<LocalStorage>();
       final s = await LocalMoodStore.streak(storage);
@@ -61,27 +56,26 @@ class _TodayScreenState extends State<TodayScreen>
   }
 
   void _switchTab(int index) {
-    if (index == 0) {
-      setState(() => _currentTab = 0);
-      return;
-    }
+    if (index == 0) { setState(() => _currentTab = 0); return; }
     final routes = ['', '/daily-reading', '/calm/breathing', '/insight', '/profile'];
     context.push(routes[index]);
   }
 
   @override
   Widget build(BuildContext context) {
-    return MysticBackground(
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [DesignColors.ctaText, DesignColors.nightPlum],
+        ),
+      ),
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: SafeArea(
           child: _currentTab == 0
-              ? Column(
-                  children: [
-                    _header(),
-                    Expanded(child: _body()),
-                  ],
-                )
+              ? Column(children: [_header(), Expanded(child: _body())])
               : const SizedBox.shrink(),
         ),
         bottomNavigationBar: _nav(),
@@ -92,32 +86,32 @@ class _TodayScreenState extends State<TodayScreen>
   // ─── HEADER ──────────────────────────────────────────────
   Widget _header() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(DesignSpacing.screen, DesignSpacing.lg, DesignSpacing.screen, 0),
+      padding: EdgeInsets.fromLTRB(DesignSpacing.screen, DesignSpacing.lg, DesignSpacing.screen, 0),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(AppDateUtils.greeting(),
-                style: DesignTypography.h1.copyWith(fontSize: 24)),
-              const SizedBox(height: DesignSpacing.xs),
-              Text(
-                _streak > 0
-                    ? 'Bạn đã lắng nghe mình $_streak ngày'
-                    : 'Hôm nay có thể là ngày đầu tiên bạn lắng nghe mình.',
-                style: DesignTypography.caption.copyWith(color: DesignColors.ritualGold)),
-            ],
-          ),
-          // Premium avatar orb
-          Container(
-            width: 40, height: 40,
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(colors: DesignGradients.primary),
-              borderRadius: BorderRadius.circular(DesignRadius.sm),
-              boxShadow: DesignShadows.glowLavender,
+          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(
+              AppDateUtils.greeting(),
+              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600, color: DesignColors.warmIvory, height: 1.2),
             ),
-            child: const Icon(Icons.spa_rounded, color: DesignColors.midnightInk, size: 20),
+            SizedBox(height: 4),
+            Text(
+              _streak > 0
+                  ? 'Bạn đã lắng nghe mình $_streak ngày'
+                  : 'Hôm nay có thể là ngày đầu tiên bạn lắng nghe mình.',
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w400, color: DesignColors.softMuted, height: 1.3),
+            ),
+          ]),
+          // Clean avatar — subtle, no glow
+          Container(
+            width: 38, height: 38,
+            decoration: BoxDecoration(
+              color: DesignColors.lavenderMist.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: DesignColors.lavenderMist.withValues(alpha: 0.15)),
+            ),
+            child: Icon(Icons.person_outline_rounded, color: DesignColors.lavenderMist, size: 20),
           ),
         ],
       ),
@@ -127,127 +121,122 @@ class _TodayScreenState extends State<TodayScreen>
   // ─── BODY ─────────────────────────────────────────────────
   Widget _body() {
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(DesignSpacing.screen, DesignSpacing.xl, DesignSpacing.screen, 100),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Poetic question
-          Padding(
-            padding: const EdgeInsets.only(bottom: DesignSpacing.xxl),
-            child: Text(
-              _checkedIn
-                  ? 'Tiếp tục hành trình lắng nghe bản thân'
-                  : 'Hôm nay bạn muốn lắng nghe điều gì trong mình?',
-              style: DesignTypography.quote.copyWith(fontSize: 18, color: DesignColors.textIvory),
-            ),
+      padding: EdgeInsets.fromLTRB(DesignSpacing.screen, DesignSpacing.xl, DesignSpacing.screen, 100),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        // Emotional question — clean sans, no serif/italic
+        Padding(
+          padding: EdgeInsets.only(bottom: DesignSpacing.xxl),
+          child: Text(
+            _checkedIn
+                ? 'Tiếp tục lắng nghe bản thân'
+                : 'Hôm nay bạn muốn lắng nghe điều gì trong mình?',
+            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w500, color: DesignColors.warmIvory, height: 1.4),
           ),
+        ),
 
-          // Before check-in: Ritual CTA
-          if (!_checkedIn) ...[
-            _ritualCTA(),
-          ],
-
-          // After check-in: 3-step ritual
-          if (_checkedIn) ...[
-            RitualSteps(steps: [
-              RitualStepData(
-                number: '01', title: 'Cảm xúc', subtitle: 'Bạn đang cảm thấy',
-                action: 'Xem lại', done: _checkedIn,
-                onTap: () => context.push('/mood-checkin'),
-              ),
-              RitualStepData(
-                number: '02', title: 'Bình tâm', subtitle: 'Bài tập nhẹ nhàng',
-                action: 'Bắt đầu', done: _hasCalmed,
-                onTap: () { setState(() => _hasCalmed = true); context.push('/calm/breathing'); },
-              ),
-              RitualStepData(
-                number: '03', title: 'Thông điệp', subtitle: 'Lắng nghe trực giác',
-                action: 'Mở bài', done: _hasRead,
-                onTap: () { setState(() => _hasRead = true); context.push('/daily-reading'); },
-              ),
-            ]),
-            const SizedBox(height: DesignSpacing.lg),
-            // Daily card preview
-            _dailyPreview(),
-          ],
+        if (!_checkedIn) _ritualCTA(),
+        if (_checkedIn) ...[
+          _cleanRitualSteps(),
+          SizedBox(height: DesignSpacing.lg),
+          _dailyPreview(),
         ],
-      ),
+      ]),
     );
   }
 
   // ─── RITUAL CTA ───────────────────────────────────────────
   Widget _ritualCTA() {
-    return Column(
-      children: [
-        // Glowing aura orb
-        AnimatedBuilder(
-          animation: _pulseAnim,
-          builder: (context, child) => Transform.scale(scale: _pulseAnim.value, child: child),
-          child: Container(
-            width: 160, height: 160,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: const RadialGradient(
-                colors: [
-                  Color(0x35A894FF),
-                  Color(0x15C9B8FF),
-                  Color(0x05FFFFFF),
-                ],
-              ),
-              border: Border.all(color: DesignColors.moonLavender.withValues(alpha: 0.07), width: 0.5),
-              boxShadow: [
-                BoxShadow(
-                  color: DesignColors.moonLavender.withValues(alpha: 0.10),
-                  blurRadius: 60, spreadRadius: 20,
-                ),
-              ],
+    return Column(children: [
+      WarmLunarHeroCard(onStartCheckin: () => context.push('/mood-checkin')),
+      SizedBox(height: DesignSpacing.xl),
+      // Daily preview
+      GestureDetector(
+        onTap: () => context.push('/daily-reading'),
+        child: Container(
+          padding: EdgeInsets.all(DesignSpacing.lg),
+          decoration: BoxDecoration(
+            color: DesignColors.plumTaupe,
+            borderRadius: BorderRadius.circular(DesignRadius.md),
+            border: Border.all(color: DesignColors.softBorder),
+          ),
+          child: Row(children: [
+            Icon(Icons.auto_stories_rounded, color: DesignColors.lavenderMist.withValues(alpha: 0.5), size: 18),
+            SizedBox(width: DesignSpacing.sm),
+            Expanded(
+              child: Text('Mở thông điệp hôm nay',
+                style: const TextStyle(fontSize: 13, color: DesignColors.mutedBeige)),
             ),
-            child: Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.spa_rounded, size: 48, color: DesignColors.moonLavender.withValues(alpha: 0.9)),
-                  const SizedBox(height: 8),
-                  Text('lắng nghe',
-                    style: DesignTypography.caption.copyWith(color: DesignColors.moonLavender, fontSize: 10)),
-                ],
-              ),
+            Icon(Icons.chevron_right, color: DesignColors.softMuted, size: 16),
+          ]),
+        ),
+      ),
+    ]);
+  }
+
+  // ─── CLEAN RITUAL STEPS ───────────────────────────────────
+  Widget _cleanRitualSteps() {
+    return Column(children: [
+      _step(number: '01', title: 'Cảm xúc', subtitle: 'Bạn đang cảm thấy', done: _checkedIn, action: 'Xem lại', onTap: () => context.push('/mood-checkin')),
+      SizedBox(height: DesignSpacing.md),
+      _step(number: '02', title: 'Bình tâm', subtitle: 'Bài tập nhẹ nhàng', done: _hasCalmed, action: 'Bắt đầu', onTap: () { setState(() => _hasCalmed = true); context.push('/calm/breathing'); }),
+      SizedBox(height: DesignSpacing.md),
+      _step(number: '03', title: 'Thông điệp', subtitle: 'Lắng nghe trực giác', done: _hasRead, action: 'Mở bài', onTap: () { setState(() => _hasRead = true); context.push('/daily-reading'); }),
+    ]);
+  }
+
+  Widget _step({
+    required String number, required String title, required String subtitle,
+    required bool done, required String action, required VoidCallback onTap,
+  }) {
+    return Container(
+      padding: EdgeInsets.all(DesignSpacing.lg),
+      decoration: BoxDecoration(
+        color: DesignColors.plumTaupe,
+        borderRadius: BorderRadius.circular(DesignRadius.md),
+        border: Border.all(color: DesignColors.softBorder),
+      ),
+      child: Row(children: [
+        // Step indicator
+        Container(
+          width: 42, height: 42,
+          decoration: BoxDecoration(
+            color: done
+                ? DesignColors.lavenderMist.withValues(alpha: 0.15)
+                : DesignColors.plumTaupe,
+            borderRadius: BorderRadius.circular(DesignRadius.sm),
+            border: Border.all(
+              color: done
+                  ? DesignColors.lavenderMist.withValues(alpha: 0.3)
+                  : DesignColors.softBorder,
             ),
           ),
+          child: Center(
+            child: done
+                ? Icon(Icons.check_rounded, color: DesignColors.lavenderMist, size: 20)
+                : Text(number, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: DesignColors.mutedBeige)),
+          ),
         ),
-        const SizedBox(height: DesignSpacing.xxl),
-        MysticButton(
-          label: 'Check-in cảm xúc',
-          icon: Icons.spa_outlined,
-          onPressed: () => context.push('/mood-checkin'),
+        SizedBox(width: DesignSpacing.md),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: DesignColors.warmIvory)),
+            SizedBox(height: 2),
+            Text(subtitle, style: const TextStyle(fontSize: 12, color: DesignColors.softMuted)),
+          ]),
         ),
-        const SizedBox(height: DesignSpacing.md),
-        Text(
-          'Chỉ mất vài giây. Không cần viết dài.',
-          style: DesignTypography.bodySmall.copyWith(color: DesignColors.textMuted),
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: DesignSpacing.xl),
-        // Subtle daily preview
+        // Action
         GestureDetector(
-          onTap: () => context.push('/daily-reading'),
+          onTap: onTap,
           child: Container(
-            padding: const EdgeInsets.all(DesignSpacing.lg),
-            decoration: DesignGradients.glass(),
-            child: Row(
-              children: [
-                Icon(Icons.auto_stories_rounded, color: DesignColors.moonLavender.withValues(alpha: 0.5), size: 18),
-                const SizedBox(width: DesignSpacing.sm),
-                Expanded(
-                  child: Text('Mở thông điệp hôm nay',
-                    style: DesignTypography.bodySmall.copyWith(color: DesignColors.textMist)),
-                ),
-                Icon(Icons.chevron_right, color: DesignColors.textMuted, size: 16),
-              ],
+            padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: DesignColors.lavenderMist.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(DesignRadius.sm),
             ),
+            child: Text(action, style: const TextStyle(fontSize: 11, color: DesignColors.lavenderMist, fontWeight: FontWeight.w500)),
           ),
         ),
-      ],
+      ]),
     );
   }
 
@@ -255,36 +244,35 @@ class _TodayScreenState extends State<TodayScreen>
   Widget _dailyPreview() {
     return GestureDetector(
       onTap: () => context.push('/daily-reading'),
-      child: MysticCard(
-        glow: true,
-        child: Row(
-          children: [
-            Container(
-              width: 48, height: 48,
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(colors: DesignGradients.primary),
-                borderRadius: BorderRadius.circular(DesignRadius.sm),
-                boxShadow: DesignShadows.glowLavender,
-              ),
-              child: const Icon(Icons.auto_stories_rounded, color: DesignColors.midnightInk, size: 22),
-            ),
-            const SizedBox(width: DesignSpacing.lg),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Thông điệp hôm nay',
-                    style: DesignTypography.body.copyWith(
-                      fontWeight: FontWeight.w600, color: DesignColors.textIvory)),
-                  const SizedBox(height: 2),
-                  Text('Mở bài tarot để nhìn lại',
-                    style: DesignTypography.bodySmall),
-                ],
-              ),
-            ),
-            Icon(Icons.chevron_right, color: DesignColors.textMuted, size: 18),
-          ],
+      child: Container(
+        padding: EdgeInsets.all(DesignSpacing.lg),
+        decoration: BoxDecoration(
+          color: DesignColors.plumTaupe,
+          borderRadius: BorderRadius.circular(DesignRadius.md),
+          border: Border.all(color: DesignColors.softBorder),
         ),
+        child: Row(children: [
+          Container(
+            width: 44, height: 44,
+            decoration: BoxDecoration(
+              color: DesignColors.lavenderMist.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(DesignRadius.sm),
+              border: Border.all(color: DesignColors.lavenderMist.withValues(alpha: 0.2)),
+            ),
+            child: Icon(Icons.auto_stories_rounded, color: DesignColors.lavenderMist, size: 22),
+          ),
+          SizedBox(width: DesignSpacing.md),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('Thông điệp hôm nay',
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: DesignColors.warmIvory)),
+              SizedBox(height: 2),
+              Text('Mở bài tarot để nhìn lại',
+                style: TextStyle(fontSize: 12, color: DesignColors.softMuted)),
+            ]),
+          ),
+          Icon(Icons.chevron_right, color: DesignColors.softMuted.withValues(alpha: 0.5), size: 18),
+        ]),
       ),
     );
   }

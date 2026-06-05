@@ -6,7 +6,6 @@ import '../../../core/design/design_colors.dart';
 import '../../../core/design/design_spacing.dart';
 import '../../../core/design/design_radius.dart';
 import '../../../core/design/design_typography.dart';
-import '../../../core/design/design_shadows.dart';
 import '../../../core/design/design_motion.dart';
 
 /// Premium breathing exercise — sensory silence, one focus object.
@@ -100,19 +99,19 @@ class _BreathingScreenState extends State<BreathingScreen>
     return Column(children: [
       // Top bar
       Padding(
-        padding: const EdgeInsets.fromLTRB(DesignSpacing.screen, DesignSpacing.sm, DesignSpacing.screen, 0),
+        padding: EdgeInsets.fromLTRB(DesignSpacing.screen, DesignSpacing.sm, DesignSpacing.screen, 0),
         child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
           GestureDetector(
             onTap: () => context.pop(),
-            child: const Icon(Icons.close, color: DesignColors.textMuted, size: 22),
+            child: Icon(Icons.close, color: DesignColors.softMuted, size: 22),
           ),
           Text('$_cycleCount/$_totalCycles',
-            style: DesignTypography.caption.copyWith(color: DesignColors.textMuted)),
+            style: DesignTypography.caption.copyWith(color: DesignColors.softMuted)),
         ]),
       ),
 
       if (_running) ...[
-        const Spacer(flex: 2),
+        Spacer(flex: 2),
         // Breathing orb — large, focused, glowing
         AnimatedBuilder(
           animation: _scaleAnim,
@@ -121,14 +120,14 @@ class _BreathingScreenState extends State<BreathingScreen>
             width: 200, height: 200,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              gradient: const RadialGradient(colors: [
+              gradient: RadialGradient(colors: [
                 Color(0x30A894FF),
                 Color(0x10312E81),
                 Colors.transparent,
               ]),
               boxShadow: [
                 BoxShadow(
-                  color: DesignColors.moonLavender.withValues(alpha: 0.06),
+                  color: DesignColors.lavenderMist.withValues(alpha: 0.06),
                   blurRadius: 60, spreadRadius: 20,
                 ),
               ],
@@ -136,68 +135,68 @@ class _BreathingScreenState extends State<BreathingScreen>
             child: Center(
               child: Text(_phase,
                 style: DesignTypography.caption.copyWith(
-                  color: DesignColors.moonLavender, fontSize: 14, letterSpacing: 2)),
+                  color: DesignColors.lavenderMist, fontSize: 14, letterSpacing: 2)),
             ),
           ),
         ),
-        const Spacer(flex: 2),
+        Spacer(flex: 2),
         // Stop
         TextButton(
           onPressed: () { _phaseTimer?.cancel(); _animCtrl.stop(); setState(() => _running = false); },
-          child: const Text('Dừng', style: TextStyle(color: DesignColors.textMuted, fontSize: 13)),
+          child: Text('Dừng', style: TextStyle(color: DesignColors.softMuted, fontSize: 13)),
         ),
       ] else ...[
-        const Spacer(flex: 2),
+        Spacer(flex: 2),
         // Quiet instruction
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: DesignSpacing.xxl),
+          padding: EdgeInsets.symmetric(horizontal: DesignSpacing.xxl),
           child: Text(
             'Không cần giải quyết mọi thứ ngay lúc này.\nMình chỉ cần quay lại với hơi thở.',
             textAlign: TextAlign.center,
             style: DesignTypography.quote.copyWith(
-              color: DesignColors.textMist, fontSize: 15, height: 1.6),
+              color: DesignColors.mutedBeige, fontSize: 15, height: 1.6),
           ),
         ),
-        const SizedBox(height: DesignSpacing.section),
+        SizedBox(height: DesignSpacing.section),
         // Preview orb (static)
         Container(
           width: 120, height: 120,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            gradient: const RadialGradient(colors: [
+            gradient: RadialGradient(colors: [
               Color(0x18A894FF),
               Color(0x08312E81),
               Colors.transparent,
             ]),
-            border: Border.all(color: DesignColors.borderSoft, width: 0.5),
+            border: Border.all(color: DesignColors.softBorder, width: 0.5),
           ),
-          child: const Center(
-            child: Icon(Icons.spa_rounded, color: DesignColors.textMuted, size: 36),
+          child: Center(
+            child: Icon(Icons.spa_rounded, color: DesignColors.softMuted, size: 36),
           ),
         ),
-        const Spacer(flex: 2),
+        Spacer(flex: 2),
         // Start
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: DesignSpacing.screen),
+          padding: EdgeInsets.symmetric(horizontal: DesignSpacing.screen),
           child: SizedBox(
             width: double.infinity,
             child: ElevatedButton(
               onPressed: _start,
               style: ElevatedButton.styleFrom(
-                backgroundColor: DesignColors.moonLavender.withValues(alpha: 0.12),
-                foregroundColor: DesignColors.moonLavender,
-                side: BorderSide(color: DesignColors.moonLavender.withValues(alpha: 0.2)),
-                padding: const EdgeInsets.symmetric(vertical: 16),
+                backgroundColor: DesignColors.lavenderMist.withValues(alpha: 0.12),
+                foregroundColor: DesignColors.lavenderMist,
+                side: BorderSide(color: DesignColors.lavenderMist.withValues(alpha: 0.2)),
+                padding: EdgeInsets.symmetric(vertical: 16),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(DesignRadius.lg),
                 ),
                 elevation: 0,
               ),
-              child: const Text('Bắt đầu', style: DesignTypography.button),
+              child: Text('Bắt đầu', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, letterSpacing: 0.2)),
             ),
           ),
         ),
-        const SizedBox(height: DesignSpacing.screen),
+        SizedBox(height: DesignSpacing.screen),
       ],
     ]);
   }
@@ -205,24 +204,24 @@ class _BreathingScreenState extends State<BreathingScreen>
   Widget _completeView() {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(DesignSpacing.xxl),
+        padding: EdgeInsets.all(DesignSpacing.xxl),
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
           Container(
             width: 72, height: 72,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: DesignColors.tenderGreen.withValues(alpha: 0.1),
-              border: Border.all(color: DesignColors.tenderGreen.withValues(alpha: 0.2)),
+              color: DesignColors.moodPeaceful.withValues(alpha: 0.1),
+              border: Border.all(color: DesignColors.moodPeaceful.withValues(alpha: 0.2)),
             ),
-            child: const Icon(Icons.check_rounded, color: DesignColors.tenderGreen, size: 32),
+            child: Icon(Icons.check_rounded, color: DesignColors.moodPeaceful, size: 32),
           ),
-          const SizedBox(height: DesignSpacing.xl),
-          const Text('Hoàn thành',
-            style: DesignTypography.h2, textAlign: TextAlign.center),
-          const SizedBox(height: DesignSpacing.sm),
-          const Text('Bạn đã dành thời gian cho chính mình.',
+          SizedBox(height: DesignSpacing.xl),
+          Text('Hoàn thành',
+            style: DesignTypography.heading, textAlign: TextAlign.center),
+          SizedBox(height: DesignSpacing.sm),
+          Text('Bạn đã dành thời gian cho chính mình.',
             style: DesignTypography.bodySmall, textAlign: TextAlign.center),
-          const SizedBox(height: DesignSpacing.xxl),
+          SizedBox(height: DesignSpacing.xxl),
           MysticButton(
             label: 'Trở về',
             onPressed: () => context.pop(),
@@ -241,11 +240,11 @@ class MysticQuietScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [DesignColors.midnightInk, DesignColors.deepPlum],
+          colors: [DesignColors.ctaText, DesignColors.nightPlum],
         ),
       ),
       child: Scaffold(

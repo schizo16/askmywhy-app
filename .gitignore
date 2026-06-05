@@ -33,3 +33,8 @@ node_modules/
 # Dart
 .pub-cache/
 .pub/
+*.png
+.playwright-mcp/
+.fvm/
+*.yml
+fix-*.png

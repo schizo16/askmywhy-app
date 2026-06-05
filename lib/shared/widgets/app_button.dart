@@ -37,7 +37,7 @@ class AppButton extends StatelessWidget {
         else ...[
           if (icon != null) ...[
             Icon(icon, size: 20),
-            const SizedBox(width: 8),
+            SizedBox(width: 8),
           ],
           Text(label),
         ],
@@ -89,7 +89,7 @@ class AppCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         child: Container(
           height: height,
-          padding: padding ?? const EdgeInsets.all(20),
+          padding: padding ?? EdgeInsets.all(20),
           child: child,
         ),
       ),

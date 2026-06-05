@@ -1,16 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:go_router/go_router.dart';
-import '../../../core/design/design_colors.dart';
-import '../../../core/design/design_spacing.dart';
-import '../../../core/design/design_radius.dart';
-import '../../../core/design/design_typography.dart';
-import '../../../core/design/design_gradients.dart';
 import '../../../core/storage/local_storage.dart';
 import '../../../features/mood_checkin/domain/mood.dart';
 import '../data/onboarding_repository.dart';
 import '../domain/onboarding_state.dart';
 
+// ─── WARM LUNAR PALETTE — unique to Ask My Why ─────────
+// Aubergine/plum base + warm ivory + pearl CTA.
+// Warm, premium, feminine, slightly lunar — not fantasy, not brown.
+class _Warm {
+  static const Color bg = Color(0xFF261D2B);       // deepAubergine
+  static const Color surface = Color(0xFF362936);    // plumTaupe
+  static const Color surface2 = Color(0xFF453640);   // lighter plum
+  static const Color ivory = Color(0xFFF4EDE7);      // warmIvory
+  static const Color muted = Color(0xFFBFAFA8);      // muted beige
+  static const Color cream = Color(0xFFEEE1D6);      // pearlCTA
+  static const Color textDark = Color(0xFF2B2227);   // near-black
+  static const Color line = Color(0xFF5A4651);       // plum border
+  static const Color accent = Color(0xFFB9A7D8);     // lavenderMist (subtle)
+}
+
+/// Warm editorial onboarding — mocha bg, cream CTA, serif heading, premium rows.
 class OnboardingScreen extends StatefulWidget {
   final LocalStorage storage;
   const OnboardingScreen({super.key, required this.storage});
@@ -20,10 +31,10 @@ class OnboardingScreen extends StatefulWidget {
 }
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
-  final _controller = PageController();
+  final _ctrl = PageController();
   OnboardingRepository get _repo => OnboardingRepository(widget.storage);
 
-  int _currentPage = 0;
+  int _page = 0;
   final List<String> _goals = [];
   MoodType? _recentMood;
   final _nicknameCtrl = TextEditingController();
@@ -33,15 +44,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   String? _gender;
   final List<String> _preferredSupport = [];
 
-  final _goalOptions = [
-    'Giảm stress', 'Ngủ tốt hơn', 'Hiểu cảm xúc bản thân',
+  final _goalOptions = ['Giảm stress', 'Ngủ tốt hơn', 'Hiểu cảm xúc bản thân',
     'Cân bằng tình cảm', 'Tập trung học tập/công việc',
-    'Có nơi để nhìn lại bản thân', 'Khám phá tarot/tử vi',
-  ];
-  final _moodOptions = [
-    'Bình thường', 'Hay mệt', 'Dễ lo', 'Căng thẳng',
-    'Thiếu động lực', 'Khó ngủ', 'Cảm xúc lên xuống thất thường',
-  ];
+    'Có nơi để nhìn lại bản thân', 'Khám phá tarot/tử vi'];
+  final _moodOptions = ['Bình thường', 'Hay mệt', 'Dễ lo', 'Căng thẳng',
+    'Thiếu động lực', 'Khó ngủ', 'Cảm xúc lên xuống thất thường'];
   MoodType? _moodFromLabel(String label) {
     switch (label) {
       case 'Bình thường': return MoodType.neutral;
@@ -54,27 +61,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       default: return null;
     }
   }
-  final _supportOptions = [
-    'Thở chậm', 'Nhạc thư giãn', 'Câu hỏi reflection',
-    'Tarot/tử vi nhẹ nhàng', 'Gợi ý hành động nhỏ',
-    'Không chắc, app tự đề xuất',
-  ];
+  final _supportOptions = ['Thở chậm', 'Nhạc thư giãn', 'Câu hỏi reflection',
+    'Tarot/tử vi nhẹ nhàng', 'Gợi ý hành động nhỏ', 'Không chắc, app tự đề xuất'];
   final _genderOptions = ['Nam', 'Nữ', 'Khác'];
 
-  @override
-  void dispose() {
-    _controller.dispose();
-    _nicknameCtrl.dispose();
-    _birthPlaceCtrl.dispose();
-    super.dispose();
-  }
+  @override void dispose() { _ctrl.dispose(); _nicknameCtrl.dispose(); _birthPlaceCtrl.dispose(); super.dispose(); }
 
-  void _nextPage() {
-    if (_currentPage < 4) {
-      _controller.nextPage(duration: const Duration(milliseconds: 400), curve: Curves.easeInOut);
-    } else {
-      _finish();
-    }
+  void _next() {
+    if (_page < 4) { _ctrl.nextPage(duration: const Duration(milliseconds: 400), curve: Curves.easeInOut); }
+    else { _finish(); }
   }
 
   void _finish() async {
@@ -90,311 +85,498 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     if (mounted) context.go('/home');
   }
 
+  // ─── BUILD ──────────────────────────────────────────────
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter, end: Alignment.bottomCenter,
-          colors: DesignGradients.background,
-        ),
-      ),
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        body: SafeArea(
-          child: Column(children: [
-            if (_currentPage > 0)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(DesignSpacing.lg, DesignSpacing.lg, DesignSpacing.lg, DesignSpacing.sm),
-                child: Row(children: [
-                  GestureDetector(
-                    onTap: () => _controller.previousPage(duration: const Duration(milliseconds: 300), curve: Curves.easeInOut),
-                    child: const Icon(Icons.arrow_back_rounded, color: DesignColors.textMuted),
-                  ),
-                  const SizedBox(width: DesignSpacing.sm),
-                  Expanded(
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
-                      child: LinearProgressIndicator(
-                        value: (_currentPage + 1) / 5,
-                        backgroundColor: DesignColors.borderSoft,
-                        valueColor: const AlwaysStoppedAnimation(DesignColors.moonLavender),
-                        minHeight: 4,
-                      ),
-                    ),
-                  ),
-                ]),
-              ),
-            Expanded(
-              child: PageView(
-                controller: _controller, onPageChanged: (p) => setState(() => _currentPage = p),
-                physics: const NeverScrollableScrollPhysics(),
-                children: [
-                  _buildWelcomePage(), _buildGoalPage(), _buildMoodPage(),
-                  _buildBirthProfilePage(), _buildSupportPage(),
-                ],
-              ),
-            ),
-          ]),
-        ),
-      ),
-    );
-  }
-
-  // ─── STEP 1: WELCOME ──────────────────────────────────
-  Widget _buildWelcomePage() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: DesignSpacing.xxl),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+    return _WarmScaffold(
+      currentPage: _page,
+      totalPages: 5,
+      onBack: _page > 0 ? () => _ctrl.previousPage(duration: const Duration(milliseconds: 300), curve: Curves.easeInOut) : null,
+      child: PageView(
+        controller: _ctrl, onPageChanged: (p) => setState(() => _page = p),
+        physics: const NeverScrollableScrollPhysics(),
         children: [
-          const Spacer(flex: 2),
-          Text('Ask My Why',
-            style: DesignTypography.h1.copyWith(color: DesignColors.moonLavender, fontSize: 36)),
-          const SizedBox(height: DesignSpacing.lg),
-          Text(
-            'Hiểu cảm xúc hôm nay.\nTìm ra "vì sao" của chính mình.',
-            textAlign: TextAlign.center,
-            style: DesignTypography.bodyLarge.copyWith(color: DesignColors.textMist, height: 1.6)),
-          const Spacer(flex: 2),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: _nextPage,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: DesignColors.moonLavender,
-                foregroundColor: DesignColors.midnightInk,
-                padding: const EdgeInsets.symmetric(vertical: DesignSpacing.lg),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DesignRadius.lg)),
-              ),
-              child: Text('Bắt đầu', style: DesignTypography.button),
-            ),
-          ),
-          const SizedBox(height: DesignSpacing.xxl),
+          _buildWelcome(), _buildGoals(), _buildMood(),
+          _buildBirth(), _buildSupport(),
         ],
       ),
     );
   }
 
-  // ─── STEP 2: GOALS ─────────────────────────────────────
-  Widget _buildGoalPage() {
+  // ─── WELCOME ─────────────────────────────────────────
+  Widget _buildWelcome() {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: DesignSpacing.xl),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const SizedBox(height: DesignSpacing.xxl),
-        Text('Bạn muốn app giúp điều gì nhất?', style: DesignTypography.h2),
-        const SizedBox(height: DesignSpacing.sm),
-        Text('Chọn một hoặc nhiều mục tiêu', style: DesignTypography.bodySmall),
-        const SizedBox(height: DesignSpacing.xl),
-        Expanded(
-          child: SingleChildScrollView(
-            child: Wrap(spacing: 10, runSpacing: 10, children: _goalOptions.map((g) {
-              final sel = _goals.contains(g);
-              return ChoiceChip(
-                label: Text(g, style: TextStyle(fontSize: 13, color: sel ? DesignColors.moonLavender : DesignColors.textMist)),
-                selected: sel,
-                onSelected: (v) => setState(() { if (v) { _goals.add(g); } else { _goals.remove(g); } }),
-                selectedColor: DesignColors.moonLavender.withValues(alpha: 0.15),
-                backgroundColor: DesignColors.surfaceGlass,
-                side: BorderSide(color: sel ? DesignColors.moonLavender : DesignColors.borderSoft),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DesignRadius.pill)),
-              );
-            }).toList()),
+      padding: EdgeInsets.symmetric(horizontal: 32),
+      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+        Spacer(flex: 1),
+        // Mini ritual preview card
+        Container(
+          padding: EdgeInsets.symmetric(horizontal: 28, vertical: 20),
+          decoration: BoxDecoration(
+            color: _Warm.surface,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: _Warm.line),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              _miniStep(number: '1', label: 'Cảm xúc', active: true),
+              Container(width: 20, height: 1, color: _Warm.muted.withValues(alpha: 0.2)),
+              _miniStep(number: '2', label: 'Bình tâm', active: false),
+              Container(width: 20, height: 1, color: _Warm.muted.withValues(alpha: 0.2)),
+              _miniStep(number: '3', label: 'Thông điệp', active: false),
+            ],
           ),
         ),
-        SafeArea(child: Padding(
-          padding: const EdgeInsets.only(bottom: DesignSpacing.lg),
-          child: SizedBox(width: double.infinity, child: ElevatedButton(
-            onPressed: _nextPage,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: DesignColors.moonLavender,
-              foregroundColor: DesignColors.midnightInk,
-              padding: const EdgeInsets.symmetric(vertical: DesignSpacing.lg),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DesignRadius.lg)),
-            ),
-            child: const Text('Tiếp theo'),
-          )),
-        )),
-      ]),
-    );
-  }
-
-  // ─── STEP 3: MOOD ──────────────────────────────────────
-  Widget _buildMoodPage() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: DesignSpacing.xl),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const SizedBox(height: DesignSpacing.xxl),
-        Text('Gần đây bạn thường cảm thấy thế nào?', style: DesignTypography.h2),
-        const SizedBox(height: DesignSpacing.xl),
-        Expanded(
-          child: SingleChildScrollView(
-            child: Wrap(spacing: 10, runSpacing: 10, children: _moodOptions.map((m) {
-              final sel = _moodFromLabel(m) == _recentMood;
-              return ChoiceChip(
-                label: Text(m, style: TextStyle(fontSize: 13, color: sel ? DesignColors.moonLavender : DesignColors.textMist)),
-                selected: sel,
-                onSelected: (v) => setState(() => _recentMood = v ? _moodFromLabel(m) : null),
-                selectedColor: DesignColors.moonLavender.withValues(alpha: 0.15),
-                backgroundColor: DesignColors.surfaceGlass,
-                side: BorderSide(color: sel ? DesignColors.moonLavender : DesignColors.borderSoft),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DesignRadius.pill)),
-              );
-            }).toList()),
-          ),
-        ),
-        SafeArea(child: Padding(
-          padding: const EdgeInsets.only(bottom: DesignSpacing.lg),
-          child: SizedBox(width: double.infinity, child: ElevatedButton(
-            onPressed: _nextPage,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: DesignColors.moonLavender,
-              foregroundColor: DesignColors.midnightInk,
-              padding: const EdgeInsets.symmetric(vertical: DesignSpacing.lg),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DesignRadius.lg)),
-            ),
-            child: const Text('Tiếp theo'),
-          )),
-        )),
-      ]),
-    );
-  }
-
-  // ─── STEP 4: BIRTH PROFILE ────────────────────────────
-  Widget _buildBirthProfilePage() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: DesignSpacing.xl),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const SizedBox(height: DesignSpacing.xxl),
-        Text('Thông tin cá nhân', style: DesignTypography.h2),
-        const SizedBox(height: DesignSpacing.sm),
+        SizedBox(height: 32),
         Text(
-          'Nếu muốn, bạn có thể nhập thông tin sinh để app cá nhân hóa lá số và thông điệp hằng ngày.',
-          style: DesignTypography.bodySmall),
-        const SizedBox(height: DesignSpacing.xl),
+          'Chào bạn,',
+          style: TextStyle(
+            fontFamily: 'serif', fontSize: 30, fontWeight: FontWeight.w600,
+            color: _Warm.ivory, height: 1.2,
+          ),
+        ),
+        SizedBox(height: 8),
+        Text(
+          'cùng nhau tạo một khoảng nhỏ\nđể lắng nghe mình mỗi ngày.',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontFamily: 'serif', fontSize: 18, fontWeight: FontWeight.w400,
+            color: _Warm.muted, height: 1.4,
+          ),
+        ),
+        SizedBox(height: 14),
+        Text(
+          'Check-in nhanh mỗi ngày.\nNhận một thông điệp nhẹ để hiểu mình hơn.',
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 14, color: _Warm.muted.withValues(alpha: 0.7), height: 1.5),
+        ),
+        Spacer(flex: 2),
+        _WarmCTA(label: 'Bắt đầu', onTap: _next),
+        SizedBox(height: 12),
+        Text('Không cần tài khoản',
+          style: TextStyle(fontSize: 12, color: _Warm.muted.withValues(alpha: 0.5))),
+        SizedBox(height: 24),
+      ]),
+    );
+  }
+
+  // ─── GOALS ───────────────────────────────────────────
+  Widget _buildGoals() {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 24),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        SizedBox(height: 40),
+        Text('Bạn muốn app giúp điều gì nhất?',
+          style: TextStyle(fontFamily: 'serif', fontSize: 24, fontWeight: FontWeight.w600, color: _Warm.ivory, height: 1.2)),
+        SizedBox(height: 6),
+        Text('Chọn vài điều để Ask My Why hiểu bạn hơn.',
+          style: TextStyle(fontSize: 15, color: _Warm.muted)),
+        SizedBox(height: 24),
+        Expanded(
+          child: ListView.separated(
+            itemCount: _goalOptions.length,
+            separatorBuilder: (_, __) => SizedBox(height: 10),
+            itemBuilder: (_, i) {
+              final g = _goalOptions[i];
+              final sel = _goals.contains(g);
+              return GestureDetector(
+                onTap: () => setState(() { if (sel) { _goals.remove(g); } else { _goals.add(g); } }),
+                child: Container(
+                  padding: EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+                  decoration: BoxDecoration(
+                    color: sel ? _Warm.surface2 : _Warm.surface,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: sel ? _Warm.ivory.withValues(alpha: 0.15) : _Warm.line,
+                    ),
+                  ),
+                  child: Row(children: [
+                    Expanded(
+                      child: Text(g,
+                        style: TextStyle(
+                          fontSize: 15, color: sel ? _Warm.ivory : _Warm.muted,
+                          fontWeight: sel ? FontWeight.w500 : FontWeight.w400)),
+                    ),
+                    Container(
+                      width: 22, height: 22,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: sel ? _Warm.cream : Colors.transparent,
+                        border: Border.all(color: sel ? _Warm.cream : _Warm.muted.withValues(alpha: 0.3)),
+                      ),
+                      child: sel
+                          ? Icon(Icons.check, size: 14, color: _Warm.textDark)
+                          : null,
+                    ),
+                  ]),
+                ),
+              );
+            },
+          ),
+        ),
+        SafeArea(child: Padding(
+          padding: EdgeInsets.only(bottom: 16),
+          child: _WarmCTA(label: 'Tiếp tục', onTap: _next),
+        )),
+      ]),
+    );
+  }
+
+  // ─── MOOD ────────────────────────────────────────────
+  Widget _buildMood() {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 24),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        SizedBox(height: 40),
+        Text('Gần đây bạn thường cảm thấy thế nào?',
+          style: TextStyle(fontFamily: 'serif', fontSize: 24, fontWeight: FontWeight.w600, color: _Warm.ivory, height: 1.2)),
+        SizedBox(height: 6),
+        Text('Chọn một trạng thái.',
+          style: TextStyle(fontSize: 15, color: _Warm.muted)),
+        SizedBox(height: 24),
         Expanded(
           child: SingleChildScrollView(
             child: Column(children: [
-              TextField(
-                controller: _nicknameCtrl,
-                style: const TextStyle(color: DesignColors.textIvory),
-                decoration: const InputDecoration(labelText: 'Nickname', hintText: 'Tên gọi của bạn'),
-              ),
-              const SizedBox(height: DesignSpacing.lg),
-              InkWell(
-                onTap: () async {
-                  final date = await showDatePicker(context: context, initialDate: DateTime(1990), firstDate: DateTime(1920), lastDate: DateTime.now());
-                  if (date != null) setState(() => _birthDate = date);
-                },
-                child: InputDecorator(
-                  decoration: const InputDecoration(labelText: 'Ngày sinh'),
-                  child: Text(_birthDate != null ? DateFormat('dd/MM/yyyy').format(_birthDate!) : 'Chọn ngày sinh',
-                    style: const TextStyle(color: DesignColors.textMist)),
-                ),
-              ),
-              const SizedBox(height: DesignSpacing.lg),
-              InkWell(
-                onTap: () async {
-                  final time = await showTimePicker(context: context, initialTime: const TimeOfDay(hour: 7, minute: 0));
-                  if (time != null) setState(() => _birthTime = time);
-                },
-                child: InputDecorator(
-                  decoration: const InputDecoration(labelText: 'Giờ sinh'),
-                  child: Text(_birthTime != null ? '${_birthTime!.hour.toString().padLeft(2, '0')}:${_birthTime!.minute.toString().padLeft(2, '0')}' : 'Chọn giờ sinh (không bắt buộc)',
-                    style: const TextStyle(color: DesignColors.textMist)),
-                ),
-              ),
-              const SizedBox(height: DesignSpacing.lg),
-              TextField(
-                controller: _birthPlaceCtrl,
-                style: const TextStyle(color: DesignColors.textIvory),
-                decoration: const InputDecoration(labelText: 'Nơi sinh', hintText: 'Ví dụ: Hà Nội'),
-              ),
-              const SizedBox(height: DesignSpacing.lg),
-              DropdownButtonFormField<String>(
-                value: _gender,
-                dropdownColor: DesignColors.deepPlum,
-                style: const TextStyle(color: DesignColors.textIvory),
-                decoration: const InputDecoration(labelText: 'Giới tính'),
-                items: _genderOptions.map((g) => DropdownMenuItem(
-                  value: g == 'Nam' ? 'nam' : g == 'Nữ' ? 'nữ' : 'khác',
-                  child: Text(g, style: const TextStyle(color: DesignColors.textIvory)),
-                )).toList(),
-                onChanged: (v) => setState(() => _gender = v),
-              ),
-              const SizedBox(height: DesignSpacing.lg),
-              Text('Bạn có thể bỏ qua và cập nhật sau.', style: DesignTypography.bodySmall),
+              ..._moodOptions.map((m) {
+                final sel = _moodFromLabel(m) == _recentMood;
+                return Padding(
+                  padding: EdgeInsets.only(bottom: 10),
+                  child: GestureDetector(
+                    onTap: () => setState(() => _recentMood = sel ? null : _moodFromLabel(m)),
+                    child: Container(
+                      padding: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                      decoration: BoxDecoration(
+                        color: sel ? _Warm.surface2 : _Warm.surface,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: sel ? _Warm.ivory.withValues(alpha: 0.15) : _Warm.line,
+                        ),
+                      ),
+                      child: Row(children: [
+                        Expanded(
+                          child: Text(m,
+                            style: TextStyle(
+                              fontSize: 15, color: sel ? _Warm.ivory : _Warm.muted,
+                              fontWeight: sel ? FontWeight.w500 : FontWeight.w400)),
+                        ),
+                        Container(
+                          width: 22, height: 22,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: sel ? _Warm.cream : Colors.transparent,
+                            border: Border.all(color: sel ? _Warm.cream : _Warm.muted.withValues(alpha: 0.3)),
+                          ),
+                          child: sel
+                              ? Icon(Icons.check, size: 14, color: _Warm.textDark)
+                              : null,
+                        ),
+                      ]),
+                    ),
+                  ),
+                );
+              }),
             ]),
           ),
         ),
         SafeArea(child: Padding(
-          padding: const EdgeInsets.only(bottom: DesignSpacing.lg),
+          padding: EdgeInsets.only(bottom: 16),
+          child: _WarmCTA(label: 'Tiếp tục', onTap: _next),
+        )),
+      ]),
+    );
+  }
+
+  // ─── BIRTH PROFILE ───────────────────────────────────
+  Widget _buildBirth() {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 24),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        SizedBox(height: 40),
+        Text('Thông tin sinh',
+          style: TextStyle(fontFamily: 'serif', fontSize: 24, fontWeight: FontWeight.w600, color: _Warm.ivory, height: 1.2)),
+        SizedBox(height: 6),
+        Text('Giúp cá nhân hóa lá số và thông điệp hằng ngày.',
+          style: TextStyle(fontSize: 15, color: _Warm.muted)),
+        SizedBox(height: 24),
+        Expanded(
+          child: SingleChildScrollView(
+            child: Column(children: [
+              _warmField(
+                child: TextField(
+                  controller: _nicknameCtrl,
+                  style: const TextStyle(color: _Warm.ivory, fontSize: 15),
+                  decoration: const InputDecoration(
+                    hintText: 'Tên gọi của bạn',
+                    hintStyle: TextStyle(color: _Warm.muted),
+                    border: InputBorder.none,
+                    contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  ),
+                ),
+              ),
+              SizedBox(height: 12),
+              _warmField(
+                child: InkWell(
+                  onTap: () async {
+                    final d = await showDatePicker(context: context, initialDate: DateTime(1990), firstDate: DateTime(1920), lastDate: DateTime.now());
+                    if (d != null) setState(() => _birthDate = d);
+                  },
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                    child: Row(children: [
+                      Text('Ngày sinh', style: TextStyle(color: _Warm.muted, fontSize: 14)),
+                      Spacer(),
+                      Text(_birthDate != null ? DateFormat('dd/MM/yyyy').format(_birthDate!) : 'Chọn',
+                        style: TextStyle(color: _birthDate != null ? _Warm.ivory : _Warm.muted.withValues(alpha: 0.5), fontSize: 14)),
+                    ]),
+                  ),
+                ),
+              ),
+              SizedBox(height: 12),
+              _warmField(
+                child: InkWell(
+                  onTap: () async {
+                    final t = await showTimePicker(context: context, initialTime: const TimeOfDay(hour: 7, minute: 0));
+                    if (t != null) setState(() => _birthTime = t);
+                  },
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                    child: Row(children: [
+                      Text('Giờ sinh', style: TextStyle(color: _Warm.muted, fontSize: 14)),
+                      Spacer(),
+                      Text(_birthTime != null ? '${_birthTime!.hour.toString().padLeft(2, '0')}:${_birthTime!.minute.toString().padLeft(2, '0')}' : 'Không bắt buộc',
+                        style: TextStyle(color: _birthTime != null ? _Warm.ivory : _Warm.muted.withValues(alpha: 0.5), fontSize: 14)),
+                    ]),
+                  ),
+                ),
+              ),
+              SizedBox(height: 12),
+              _warmField(
+                child: TextField(
+                  controller: _birthPlaceCtrl,
+                  style: const TextStyle(color: _Warm.ivory, fontSize: 15),
+                  decoration: const InputDecoration(
+                    hintText: 'Nơi sinh (ví dụ: Hà Nội)',
+                    hintStyle: TextStyle(color: _Warm.muted),
+                    border: InputBorder.none,
+                    contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  ),
+                ),
+              ),
+              SizedBox(height: 12),
+              _warmField(
+                child: DropdownButtonHideUnderline(
+                  child: DropdownButton<String>(
+                    value: _gender,
+                    dropdownColor: _Warm.surface2,
+                    hint: Text('Giới tính', style: TextStyle(color: _Warm.muted.withValues(alpha: 0.5), fontSize: 14)),
+                    style: const TextStyle(color: _Warm.ivory, fontSize: 14),
+                    isExpanded: true,
+                    padding: EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                    items: _genderOptions.map((g) => DropdownMenuItem(
+                      value: g == 'Nam' ? 'nam' : g == 'Nữ' ? 'nữ' : 'khác',
+                      child: Text(g),
+                    )).toList(),
+                    onChanged: (v) => setState(() => _gender = v),
+                  ),
+                ),
+              ),
+              SizedBox(height: 12),
+              Text('Bạn có thể bỏ qua và cập nhật sau.',
+                style: TextStyle(fontSize: 13, color: _Warm.muted.withValues(alpha: 0.6))),
+            ]),
+          ),
+        ),
+        SafeArea(child: Padding(
+          padding: EdgeInsets.only(bottom: 16),
           child: Row(children: [
-            Expanded(child: OutlinedButton(
-              onPressed: _nextPage,
-              style: OutlinedButton.styleFrom(
-                foregroundColor: DesignColors.moonLavender,
-                side: const BorderSide(color: DesignColors.moonLavender),
-                padding: const EdgeInsets.symmetric(vertical: DesignSpacing.lg),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DesignRadius.lg)),
-              ),
-              child: const Text('Bỏ qua'),
-            )),
-            const SizedBox(width: DesignSpacing.md),
-            Expanded(child: ElevatedButton(
-              onPressed: _nextPage,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: DesignColors.moonLavender,
-                foregroundColor: DesignColors.midnightInk,
-                padding: const EdgeInsets.symmetric(vertical: DesignSpacing.lg),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DesignRadius.lg)),
-              ),
-              child: const Text('Tiếp theo'),
-            )),
+            Expanded(child: _WarmOutline(label: 'Bỏ qua', onTap: _next)),
+            SizedBox(width: 12),
+            Expanded(child: _WarmCTA(label: 'Lưu', onTap: _next)),
           ]),
         )),
       ]),
     );
   }
 
-  // ─── STEP 5: SUPPORT ───────────────────────────────────
-  Widget _buildSupportPage() {
+  // ─── SUPPORT ─────────────────────────────────────────
+  Widget _buildSupport() {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: DesignSpacing.xl),
+      padding: EdgeInsets.symmetric(horizontal: 24),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const SizedBox(height: DesignSpacing.xxl),
-        Text('Khi không ổn, bạn muốn app hỗ trợ theo cách nào?', style: DesignTypography.h2),
-        const SizedBox(height: DesignSpacing.xl),
+        SizedBox(height: 40),
+        Text('Khi không ổn, bạn muốn\nđược hỗ trợ thế nào?',
+          style: TextStyle(fontFamily: 'serif', fontSize: 24, fontWeight: FontWeight.w600, color: _Warm.ivory, height: 1.2)),
+        SizedBox(height: 6),
+        Text('Chọn tất cả những gì phù hợp với bạn.',
+          style: TextStyle(fontSize: 15, color: _Warm.muted)),
+        SizedBox(height: 24),
         Expanded(
           child: SingleChildScrollView(
-            child: Wrap(spacing: 10, runSpacing: 10, children: _supportOptions.map((s) {
-              final sel = _preferredSupport.contains(s);
-              return ChoiceChip(
-                label: Text(s, style: TextStyle(fontSize: 13, color: sel ? DesignColors.moonLavender : DesignColors.textMist)),
-                selected: sel,
-                onSelected: (v) => setState(() { if (v) { _preferredSupport.add(s); } else { _preferredSupport.remove(s); } }),
-                selectedColor: DesignColors.moonLavender.withValues(alpha: 0.15),
-                backgroundColor: DesignColors.surfaceGlass,
-                side: BorderSide(color: sel ? DesignColors.moonLavender : DesignColors.borderSoft),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DesignRadius.pill)),
-              );
-            }).toList()),
+            child: Wrap(spacing: 10, runSpacing: 10,
+              children: _supportOptions.map((s) {
+                final sel = _preferredSupport.contains(s);
+                return GestureDetector(
+                  onTap: () => setState(() { if (sel) { _preferredSupport.remove(s); } else { _preferredSupport.add(s); } }),
+                  child: Container(
+                    padding: EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                    decoration: BoxDecoration(
+                      color: sel ? _Warm.surface2 : _Warm.surface,
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(
+                        color: sel ? _Warm.ivory.withValues(alpha: 0.15) : _Warm.line,
+                      ),
+                    ),
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      Text(s,
+                        style: TextStyle(
+                          fontSize: 14, color: sel ? _Warm.ivory : _Warm.muted,
+                          fontWeight: sel ? FontWeight.w500 : FontWeight.w400)),
+                      SizedBox(width: 8),
+                      Icon(
+                        sel ? Icons.check_circle : Icons.add_circle_outline,
+                        size: 18,
+                        color: sel ? _Warm.cream : _Warm.muted.withValues(alpha: 0.5),
+                      ),
+                    ]),
+                  ),
+                );
+              }).toList(),
+            ),
           ),
         ),
         SafeArea(child: Padding(
-          padding: const EdgeInsets.only(bottom: DesignSpacing.lg),
-          child: SizedBox(width: double.infinity, child: ElevatedButton(
-            onPressed: _finish,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: DesignColors.ritualGold,
-              foregroundColor: DesignColors.midnightInk,
-              padding: const EdgeInsets.symmetric(vertical: DesignSpacing.lg),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DesignRadius.lg)),
-            ),
-            child: Text('Hoàn thành', style: DesignTypography.button),
-          )),
+          padding: EdgeInsets.only(bottom: 16),
+          child: _WarmCTA(label: 'Hoàn tất', onTap: _next),
         )),
       ]),
     );
   }
+}
+
+// ─── WARM COMPONENTS ─────────────────────────────────────
+
+Widget _miniStep({required String number, required String label, required bool active}) {
+  return Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Container(
+        width: 28, height: 28,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: active ? _Warm.cream : Colors.transparent,
+          border: Border.all(
+            color: active ? _Warm.cream : _Warm.muted.withValues(alpha: 0.2),
+          ),
+        ),
+        child: Center(
+          child: Text(number,
+            style: TextStyle(
+              fontSize: 12, fontWeight: FontWeight.w600,
+              color: active ? _Warm.textDark : _Warm.muted.withValues(alpha: 0.3),
+            )),
+        ),
+      ),
+      SizedBox(height: 6),
+      Text(label,
+        style: TextStyle(
+          fontSize: 11, fontWeight: FontWeight.w400,
+          color: active ? _Warm.ivory : _Warm.muted.withValues(alpha: 0.3),
+        )),
+    ],
+  );
+}
+
+class _WarmScaffold extends StatelessWidget {
+  final int currentPage;
+  final int totalPages;
+  final VoidCallback? onBack;
+  final Widget child;
+  const _WarmScaffold({required this.currentPage, required this.totalPages, this.onBack, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: _Warm.bg,
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: SafeArea(
+          child: Column(children: [
+            if (currentPage > 0)
+              Padding(
+                padding: EdgeInsets.fromLTRB(16, 12, 16, 4),
+                child: Row(children: [
+                  if (onBack != null)
+                    GestureDetector(
+                      onTap: onBack,
+                      child: Icon(Icons.chevron_left, color: _Warm.muted.withValues(alpha: 0.7), size: 28),
+                    ),
+                  Spacer(),
+                  // Page dots
+                  Row(mainAxisSize: MainAxisSize.min, children:
+                    List.generate(totalPages, (i) => Container(
+                      width: 6, height: 6,
+                      margin: EdgeInsets.symmetric(horizontal: 3),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: i == currentPage ? _Warm.cream : _Warm.muted.withValues(alpha: 0.2),
+                      ),
+                    )),
+                  ),
+                  Spacer(),
+                  SizedBox(width: 28), // balance back button
+                ]),
+              ),
+            Expanded(child: child),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+Widget _WarmCTA({required String label, required VoidCallback onTap}) {
+  return SizedBox(
+    width: double.infinity,
+    child: ElevatedButton(
+      onPressed: onTap,
+      style: ButtonStyle(
+        padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: 16)),
+        shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(28))),
+        backgroundColor: const WidgetStatePropertyAll(_Warm.cream),
+        foregroundColor: const WidgetStatePropertyAll(_Warm.textDark),
+        elevation: const WidgetStatePropertyAll(0),
+        overlayColor: WidgetStatePropertyAll(_Warm.textDark.withValues(alpha: 0.05)),
+      ),
+      child: Text(label, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+    ),
+  );
+}
+
+Widget _WarmOutline({required String label, required VoidCallback onTap}) {
+  return SizedBox(
+    width: double.infinity,
+    child: OutlinedButton(
+      onPressed: onTap,
+      style: ButtonStyle(
+        padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: 16)),
+        shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(28))),
+        side: WidgetStatePropertyAll(BorderSide(color: _Warm.muted.withValues(alpha: 0.3))),
+        foregroundColor: const WidgetStatePropertyAll(_Warm.muted),
+        overlayColor: WidgetStatePropertyAll(_Warm.muted.withValues(alpha: 0.05)),
+      ),
+      child: Text(label, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
+    ),
+  );
+}
+
+Widget _warmField({required Widget child}) {
+  return Container(
+    decoration: BoxDecoration(
+      color: _Warm.surface,
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: _Warm.line),
+    ),
+    child: child,
+  );
 }

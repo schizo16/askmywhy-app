@@ -37,12 +37,12 @@ class _GroundingScreenState extends State<GroundingScreen> {
     return Scaffold(
       backgroundColor: _softNightBg,
       appBar: AppBar(
-        title: const Text('Grounding'),
+        title: Text('Grounding'),
         backgroundColor: Colors.transparent,
       ),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: EdgeInsets.all(24),
           child: Column(
             children: [
               // Progress
@@ -50,7 +50,7 @@ class _GroundingScreenState extends State<GroundingScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: List.generate(_steps.length, (i) {
                   return Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 3),
+                    margin: EdgeInsets.symmetric(horizontal: 3),
                     width: i == _currentStep ? 24 : 8,
                     height: 8,
                     decoration: BoxDecoration(
@@ -62,7 +62,7 @@ class _GroundingScreenState extends State<GroundingScreen> {
                   );
                 }),
               ),
-              const SizedBox(height: 48),
+              SizedBox(height: 48),
 
               // Step content
               Expanded(
@@ -71,7 +71,7 @@ class _GroundingScreenState extends State<GroundingScreen> {
                   children: [
                     Icon(step['icon'] as IconData,
                         size: 64, color: AppColors.primaryLight),
-                    const SizedBox(height: 24),
+                    SizedBox(height: 24),
                     Text(
                       step['label'] as String,
                       style: const TextStyle(
@@ -80,7 +80,7 @@ class _GroundingScreenState extends State<GroundingScreen> {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    SizedBox(height: 16),
                     Text(
                       step['prompt'] as String,
                       textAlign: TextAlign.center,
@@ -102,12 +102,12 @@ class _GroundingScreenState extends State<GroundingScreen> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primaryLight,
                     foregroundColor: AppColors.surface,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    padding: EdgeInsets.symmetric(vertical: 16),
                   ),
                   child: Text(isLast ? 'Hoàn thành' : 'Tiếp theo'),
                 ),
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16),
             ],
           ),
         ),

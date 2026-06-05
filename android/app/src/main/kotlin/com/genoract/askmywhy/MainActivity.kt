@@ -1,4 +1,4 @@
-package com.example.ask_my_why
+package com.genoract.askmywhy
 
 import io.flutter.embedding.android.FlutterActivity
 

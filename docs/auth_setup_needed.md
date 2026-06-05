@@ -60,5 +60,5 @@
 |-------|-------|--------|
 | issuer | `https://accounts.genoract.com` | ✅ From backend `.env` |
 | clientId | `2043707086356877312` | ✅ From backend `.env` |
-| redirectUri (Flutter) | `com.example.ask_my_why://callback` | ⚠️ Needs registration at accounts.genoract.com |
+| redirectUri (Flutter) | `com.genoract.askmywhy://callback` | ⚠️ Needs registration at accounts.genoract.com |
 | scopes | `openid profile email` | ✅ From backend `.env` |
