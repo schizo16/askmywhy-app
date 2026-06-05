@@ -310,4 +310,20 @@ class LocalReminderService {
       ),
     );
   }
+
+  /// Inactivity-aware notification candidates.
+  /// Returns gentle reminders when user hasn't checked in for 2+ days.
+  static List<String> inactivityCandidates() {
+    return [
+      'Mấy hôm rồi mình chưa gặp bạn. Hôm nay chỉ cần chọn một cảm xúc thôi.',
+      'Hôm nay bạn đang thấy thế nào?',
+      'Mình có một gợi ý nhỏ cho hôm nay.',
+    ];
+  }
+
+  /// Returns true if the last check-in was 2 or more days ago.
+  static bool shouldSendInactivityNudge(DateTime? lastCheckinDate) {
+    if (lastCheckinDate == null) return false;
+    return DateTime.now().difference(lastCheckinDate).inDays >= 2;
+  }
 }

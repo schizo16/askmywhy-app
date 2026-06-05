@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../../core/storage/local_storage.dart';
 import '../../../core/auth/auth_state.dart';
@@ -302,6 +303,24 @@ class _WeeklyInsightScreenState extends State<WeeklyInsightScreen> {
               ),
             ),
           ]),
+        ),
+        SizedBox(height: DesignSpacing.md),
+        GestureDetector(
+          onTap: () => context.push('/calendar'),
+          child: Container(
+            padding: EdgeInsets.all(DesignSpacing.md),
+            decoration: BoxDecoration(
+              color: DesignColors.plumTaupe.withValues(alpha: 0.5),
+              borderRadius: BorderRadius.circular(DesignRadius.sm),
+            ),
+            child: Row(children: [
+              Icon(Icons.calendar_month, color: DesignColors.softMuted, size: 14),
+              SizedBox(width: 8),
+              Text('Xem lịch cảm xúc', style: TextStyle(fontSize: 12, color: DesignColors.softMuted)),
+              Spacer(),
+              Icon(Icons.chevron_right, color: DesignColors.softMuted, size: 14),
+            ]),
+          ),
         ),
         SizedBox(height: DesignSpacing.xxl),
       ],

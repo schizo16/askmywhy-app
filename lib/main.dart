@@ -9,24 +9,13 @@ import 'core/notifications/local_reminder_service.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Lock orientation to portrait
   await SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
   ]);
 
-  // Initialize locale data for DateFormat (vi, en)
-  await initializeDateFormatting('vi');
-  await initializeDateFormatting('en');
-
-  // Initialize storage
   final storage = await LocalStorage.getInstance();
-
-  // Initialize API client
   final apiClient = ApiClient();
-
-  // Initialize local notification service
-  await LocalReminderService().init();
 
   runApp(
     AskMyWhyApp(
@@ -34,4 +23,11 @@ void main() async {
       apiClient: apiClient,
     ),
   );
+
+  // Defer non-critical init to after first frame
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    initializeDateFormatting('vi');
+    initializeDateFormatting('en');
+    LocalReminderService().init();
+  });
 }

@@ -7,6 +7,7 @@ import '../domain/mood_checkin.dart';
 import '../domain/checkin_result.dart';
 import 'mood_recommendation_engine.dart';
 import 'mood_checkin_model.dart';
+import '../../recommendation/data/listening_progress.dart';
 
 /// Repository for mood check-in operations.
 /// Local-first: saves to local storage, optionally syncs to backend.
@@ -59,6 +60,9 @@ class MoodCheckinRepository {
     all.add(checkin);
     await _storage.setMoodData(MoodCheckinModel.encodeList(all));
     await _storage.setString('latest_checkin', jsonEncode(MoodCheckinModel.toMap(checkin)));
+
+    final todayDate = '${DateTime.now().year}-${DateTime.now().month.toString().padLeft(2, '0')}-${DateTime.now().day.toString().padLeft(2, '0')}';
+    await ListeningProgressStore.recordCheckin(_storage, todayDate);
 
     // Generate recommendation using rule engine
     final result = MoodRecommendationEngine.recommend(mood, reasonTags);

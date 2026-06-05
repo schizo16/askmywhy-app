@@ -18,7 +18,7 @@ class ReflectHubScreen extends StatelessWidget {
         backgroundColor: Colors.transparent,
         appBar: AppBar(
           backgroundColor: Colors.transparent,
-          title: Text('Khám phá bản thân', style: DesignTypography.title),
+          title: Text('Khám phá', style: DesignTypography.title),
           leading: GestureDetector(
             onTap: () => context.safePop(),
             child: Icon(Icons.close, color: DesignColors.softMuted, size: 22),
@@ -29,12 +29,20 @@ class ReflectHubScreen extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             // Subtitle
             Text(
-              'Chọn một cách nhẹ nhàng để nhìn lại mình hôm nay.',
+              'Chọn một cách nhẹ để nhìn lại mình sâu hơn.',
               style: TextStyle(fontSize: 14, color: DesignColors.softMuted, height: 1.5),
             ),
             SizedBox(height: DesignSpacing.xxl),
 
             // Feature cards
+            _featureCard(
+              context,
+              icon: Icons.auto_stories_rounded,
+              title: 'Tarot hằng ngày',
+              subtitle: 'Mở thông điệp dành riêng cho hôm nay.',
+              route: '/daily-reading',
+            ),
+            SizedBox(height: DesignSpacing.md),
             _featureCard(
               context,
               icon: Icons.favorite_outline_rounded,
@@ -65,14 +73,6 @@ class ReflectHubScreen extends StatelessWidget {
               title: 'Nhật ký phản tư',
               subtitle: 'Ghi lại một vài dòng để giữ lại điều bạn vừa nhận ra.',
               route: '/journal',
-            ),
-            SizedBox(height: DesignSpacing.md),
-            _featureCard(
-              context,
-              icon: Icons.water_drop_outlined,
-              title: 'Chăm mình hôm nay',
-              subtitle: 'Một vài điều nhỏ để cơ thể và cảm xúc được nhẹ hơn.',
-              route: '/daily-care',
             ),
           ]),
         ),

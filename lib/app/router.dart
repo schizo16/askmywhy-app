@@ -29,6 +29,7 @@ import '../features/reflect/presentation/reflect_hub_screen.dart';
 import '../features/journal/presentation/journal_home_screen.dart';
 import '../features/journal/presentation/journal_editor_screen.dart';
 import '../features/journal/presentation/journal_detail_screen.dart';
+import '../features/care_hub/presentation/care_hub_screen.dart';
 import '../features/daily_care/presentation/daily_care_screen.dart';
 import '../features/sleep_winddown/presentation/sleep_winddown_screen.dart';
 import 'today_screen.dart';
@@ -59,6 +60,10 @@ GoRouter createRouter(LocalStorage storage) {
       GoRoute(
         path: '/daily-reading',
         builder: (context, state) => const DailyTarotScreen(),
+      ),
+      GoRoute(
+        path: '/care-hub',
+        builder: (context, state) => const CareHubScreen(),
       ),
       GoRoute(
         path: '/calm',
